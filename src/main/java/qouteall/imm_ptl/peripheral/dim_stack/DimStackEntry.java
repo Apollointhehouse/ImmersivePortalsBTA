@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.dim_stack;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import qouteall.q_misc_util.Helper;
@@ -20,18 +20,18 @@ public class DimStackEntry {
     public String bedrockReplacementStr = "minecraft:obsidian";
     public boolean connectsPrevious = true;
     public boolean connectsNext = true;
-    
-    public DimStackEntry(ResourceKey<Level> dimension) {
+
+    public DimStackEntry(ResourceKey<World> dimension) {
         this.dimensionIdStr = dimension.location().toString();
     }
-    
+
     public DimStackEntry() {}
-    
-    public ResourceKey<Level> getDimension() {
+
+    public ResourceKey<World> getDimension() {
         Validate.notNull(dimensionIdStr);
         return Helper.dimIdToKey(dimensionIdStr);
     }
-    
+
     public DimStackEntry copy() {
         DimStackEntry copy = new DimStackEntry();
         copy.dimensionIdStr = dimensionIdStr;

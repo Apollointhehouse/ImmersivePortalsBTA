@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import org.jetbrains.annotations.Nullable;
@@ -35,23 +35,23 @@ import java.util.Set;
 
 @Mixin(CreateWorldScreen.class)
 public abstract class MixinCreateWorldScreen_CVB extends Screen implements IECreateWorldScreen {
-    
+
     @Shadow
     @Final
     private static Logger LOGGER;
-    
+
     @Shadow
     @Final
     private WorldCreationUiState uiState;
-    
+
     @Nullable
     private DimStackGuiController ip_dimStackController;
-    
+
     protected MixinCreateWorldScreen_CVB(Component title) {
         super(title);
         throw new RuntimeException();
     }
-    
+
     @Inject(
         method = "<init>",
         at = @At("RETURN")
@@ -65,7 +65,7 @@ public abstract class MixinCreateWorldScreen_CVB extends Screen implements IECre
             LOGGER.info("[ImmPtl] Applying dimension stack preset");
         }
     }
-    
+
     @Override
     public void ip_openDimStackScreen() {
         if (ip_dimStackController == null) {
@@ -80,34 +80,34 @@ public abstract class MixinCreateWorldScreen_CVB extends Screen implements IECre
             );
             ip_dimStackController.initializeAsDefault();
         }
-        
+
         Minecraft.getInstance().setScreen(ip_dimStackController.view);
     }
-    
-    private List<ResourceKey<Level>> portal_getDimensionList() {
+
+    private List<ResourceKey<World>> portal_getDimensionList() {
         Helper.log("Getting the dimension list");
-        
-        Set<ResourceKey<Level>> result = new LinkedHashSet<>();
-        
+
+        Set<ResourceKey<World>> result = new LinkedHashSet<>();
+
         try {
             WorldCreationContext settings = uiState.getSettings();
-            
+
             RegistryAccess.Frozen registryAccess = settings.worldgenLoadContext();
-            
+
             WorldDimensions selectedDimensions = settings.selectedDimensions();
-            
+
             // add vanilla dimensions
             for (var entry : selectedDimensions.dimensions().entrySet()) {
                 result.add(Helper.dimIdToKey(entry.getKey().location()));
             }
-            
+
             // add datapack dimensions
             for (var entry : settings.datapackDimensions().entrySet()) {
                 result.add(Helper.dimIdToKey(entry.getKey().location()));
             }
-            
+
             // add other dimensions via the event
-            Collection<ResourceKey<Level>> other =
+            Collection<ResourceKey<World>> other =
                 DimensionStackAPI.DIMENSION_STACK_CANDIDATE_COLLECTION_EVENT
                     .invoker().getExtraDimensionKeys(
                         registryAccess, settings.options()
@@ -120,7 +120,7 @@ public abstract class MixinCreateWorldScreen_CVB extends Screen implements IECre
                 result.add(Helper.dimIdToKey("error:error"));
             }
         }
-        
+
         return new ArrayList<>(result);
     }
 }

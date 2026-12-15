@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,13 +30,13 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
             Codec.BOOL.fieldOf("generate_frame_if_not_found").forGetter(o -> o.generateFrameIfNotFound)
         ).apply(instance, instance.stable(ScalingSquareForm::new));
     });
-    
+
     public final Block fromFrameBlock;
     public final Block areaBlock;
     public final Block toFrameBlock;
     public final int fromLength;
     public final int toLength;
-    
+
     public ScalingSquareForm(
         Block fromFrameBlock, Block areaBlock, Block toFrameBlock,
         int fromLength, int toLength, boolean generateFrameIfNotFound
@@ -48,12 +48,12 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
         this.fromLength = fromLength;
         this.toLength = toLength;
     }
-    
+
     @Override
     public MapCodec<? extends PortalGenForm> getCodec() {
         return CODEC;
     }
-    
+
     @Override
     public PortalGenForm getReverse() {
         return new ScalingSquareForm(
@@ -61,20 +61,20 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
             toLength, fromLength, generateFrameIfNotFound
         );
     }
-    
+
     @Override
-    public boolean testThisSideShape(ServerLevel fromWorld, BlockPortalShape fromShape) {
+    public boolean testThisSideShape(World fromWorld, BlockPortalShape fromShape) {
         boolean isSquareShape = BlockPortalShape.isSquareShape(fromShape, fromLength);
         return isSquareShape;
     }
-    
+
     @Override
     public FrameSearching.FrameSearchingFunc<PortalGenInfo> getFrameMatchingFunc(
-        ServerLevel fromWorld, ServerLevel toWorld, BlockPortalShape fromShape
+        World fromWorld, World toWorld, BlockPortalShape fromShape
     ) {
         BlockPortalShape template = getTemplateToShape(fromShape);
         FastBlockPortalShape fastTemplate = FastBlockPortalShape.fromBlockPortalShape(template);
-        
+
         Predicate<BlockState> areaPredicate = getAreaPredicate();
         Predicate<BlockState> otherSideFramePredicate = getOtherSideFramePredicate();
         BlockPos.MutableBlockPos temp2 = new BlockPos.MutableBlockPos();
@@ -89,7 +89,7 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
                     && x == fastTemplate.basePosX()
                     && y == fastTemplate.basePosY()
                     && z == fastTemplate.basePosZ();
-                
+
                 if (!matchToSelf) {
                     return new PortalGenInfo(
                         fromWorld.dimension(),
@@ -103,27 +103,27 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
             return null;
         };
     }
-    
+
     private double getScale() {
         return ((double) toLength) / fromLength;
     }
-    
+
     private BlockPortalShape getTemplateToShape(BlockPortalShape fromShape) {
         return BlockPortalShape.getSquareShapeTemplate(
             fromShape.axis,
             toLength
         );
     }
-    
+
     @Override
-    public void generateNewFrame(ServerLevel fromWorld, BlockPortalShape fromShape, ServerLevel toWorld, BlockPortalShape toShape) {
+    public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
         for (BlockPos blockPos : toShape.frameAreaWithCorner) {
             toWorld.setBlockAndUpdate(blockPos, toFrameBlock.defaultBlockState());
         }
     }
-    
+
     @Override
-    public @Nullable PortalGenInfo getNewPortalPlacement(ServerLevel toWorld, BlockPos toPos, ServerLevel fromWorld, BlockPortalShape fromShape, @Nullable Entity triggeringEntity) {
+    public @Nullable PortalGenInfo getNewPortalPlacement(World toWorld, BlockPos toPos, World fromWorld, BlockPortalShape fromShape, @Nullable Entity triggeringEntity) {
         BlockPortalShape templateShape = getTemplateToShape(fromShape);
         @Nullable IntBox airCubePlacement =
             NetherPortalGeneration.findAirCubePlacement(
@@ -131,15 +131,15 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
                 templateShape.axis, templateShape.totalAreaBox.getSize(),
                 true
             );
-        
+
         if (airCubePlacement == null) {
             return null;
         }
-        
+
         BlockPortalShape placedShape = templateShape.getShapeWithMovedTotalAreaBox(
             airCubePlacement
         );
-        
+
         return new PortalGenInfo(
             fromWorld.dimension(),
             toWorld.dimension(),
@@ -149,17 +149,17 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
             getScale()
         );
     }
-    
+
     @Override
     public Predicate<BlockState> getOtherSideFramePredicate() {
         return s -> s.getBlock() == toFrameBlock;
     }
-    
+
     @Override
     public Predicate<BlockState> getThisSideFramePredicate() {
         return s -> s.getBlock() == fromFrameBlock;
     }
-    
+
     @Override
     public Predicate<BlockState> getAreaPredicate() {
         return s -> s.getBlock() == areaBlock;

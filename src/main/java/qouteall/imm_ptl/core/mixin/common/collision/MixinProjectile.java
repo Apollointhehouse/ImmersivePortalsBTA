@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.common.collision;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,21 +10,21 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(Projectile.class)
 public abstract class MixinProjectile extends MixinEntity {
-    
+
     // make it recognize the owner in another dimension
     @Redirect(
         method = "getOwner",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerLevel;getEntity(Ljava/util/UUID;)Lnet/minecraft/world/entity/Entity;"
+            target = "Lnet/minecraft/server/level/World;getEntity(Ljava/util/UUID;)Lnet/minecraft/world/entity/Entity;"
         )
     )
     private Entity redirectGetEntityFromUuid(
-        net.minecraft.server.level.ServerLevel serverLevel,
+        net.minecraft.server.level.World serverLevel,
         java.util.UUID uuid
     ) {
         MinecraftServer server = serverLevel.getServer();
-        for (ServerLevel world : server.getAllLevels()) {
+        for (World world : server.getAllLevels()) {
             Entity entity = world.getEntity(uuid);
             if (entity != null) {
                 return entity;
@@ -32,7 +32,7 @@ public abstract class MixinProjectile extends MixinEntity {
         }
         return null;
     }
-    
+
 //    @Shadow
 //    public abstract void onHit(HitResult hitResult);
 //
@@ -49,5 +49,5 @@ public abstract class MixinProjectile extends MixinEntity {
 //        }
 //    }
 //
-    
+
 }

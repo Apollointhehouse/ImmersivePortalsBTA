@@ -19,8 +19,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.World;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +32,7 @@ import qouteall.q_misc_util.dimension.DimensionIntId;
 
 public class MiscNetworking {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static record DimIdSyncPacket(
         CompoundTag dimIntIdTag,
         CompoundTag dimTypeTag
@@ -41,26 +41,26 @@ public class MiscNetworking {
             new CustomPacketPayload.Type<>(
                 McHelper.newResourceLocation("imm_ptl:dim_int_id_sync")
             );
-        
+
         public static final StreamCodec<FriendlyByteBuf, DimIdSyncPacket> CODEC =
             StreamCodec.of(
                 (b, p) -> p.write(b), DimIdSyncPacket::read
             );
-        
+
         public static DimIdSyncPacket createFromServer(MinecraftServer server) {
             DimIntIdMap rec = DimensionIntId.getServerMap(server);
             CompoundTag dimIntIdTag = rec.toTag(dim -> true);
-            
+
             RegistryAccess registryManager = server.registryAccess();
             Registry<DimensionType> dimensionTypes = registryManager.registryOrThrow(Registries.DIMENSION_TYPE);
-            
+
             CompoundTag dimIdToDimTypeIdTag = new CompoundTag();
-            for (ServerLevel world : server.getAllLevels()) {
-                ResourceKey<Level> dimId = world.dimension();
-                
+            for (World world : server.getAllLevels()) {
+                ResourceKey<World> dimId = world.dimension();
+
                 DimensionType dimType = world.dimensionType();
                 ResourceLocation dimTypeId = dimensionTypes.getKey(dimType);
-                
+
                 if (dimTypeId == null) {
                     LOGGER.error("Cannot find dimension type for {}", dimId.location());
                     LOGGER.error(
@@ -68,44 +68,44 @@ public class MiscNetworking {
                     );
                     dimTypeId = BuiltinDimensionTypes.OVERWORLD.location();
                 }
-                
+
                 dimIdToDimTypeIdTag.putString(
                     dimId.location().toString(),
                     dimTypeId.toString()
                 );
             }
-            
+
             return new DimIdSyncPacket(dimIntIdTag, dimIdToDimTypeIdTag);
         }
-        
+
         public static Packet<ClientCommonPacketListener> createPacket(MinecraftServer server) {
             return ServerPlayNetworking.createS2CPacket(
                 DimIdSyncPacket.createFromServer(server)
             );
         }
-        
+
         public void write(FriendlyByteBuf buf) {
             buf.writeNbt(dimIntIdTag);
             buf.writeNbt(dimTypeTag);
         }
-        
+
         public static DimIdSyncPacket read(FriendlyByteBuf buf) {
             CompoundTag idMapTag = buf.readNbt();
             CompoundTag typeTag = buf.readNbt();
-            
+
             return new DimIdSyncPacket(idMapTag, typeTag);
         }
-        
+
         public void handle() {
             DimIntIdMap rec = DimIntIdMap.fromTag(dimIntIdTag);
             LOGGER.info("Client received dim id sync packet\n{}", rec);
             DimensionIntId.clientRecord = rec;
-            
-            ImmutableMap.Builder<ResourceKey<Level>, ResourceKey<DimensionType>> builder =
+
+            ImmutableMap.Builder<ResourceKey<World>, ResourceKey<DimensionType>> builder =
                 new ImmutableMap.Builder<>();
-            
+
             for (String key : dimTypeTag.getAllKeys()) {
-                ResourceKey<Level> dimId = ResourceKey.create(
+                ResourceKey<World> dimId = ResourceKey.create(
                     Registries.DIMENSION,
                     McHelper.newResourceLocation(key)
                 );
@@ -116,7 +116,7 @@ public class MiscNetworking {
                 );
                 builder.put(dimId, dimType);
             }
-            
+
             var dimTypeMap = builder.build();
             ClientWorldLoader.dimIdToDimTypeId = dimTypeMap;
             LOGGER.info(
@@ -124,13 +124,13 @@ public class MiscNetworking {
                 dimTypeMap
             );
         }
-        
+
         @Override
         public @NotNull Type<? extends CustomPacketPayload> type() {
             return TYPE;
         }
     }
-    
+
     @Environment(EnvType.CLIENT)
     public static void initClient() {
         ClientPlayNetworking.registerGlobalReceiver(
@@ -140,7 +140,7 @@ public class MiscNetworking {
             }
         );
     }
-    
+
     public static void init() {
         PayloadTypeRegistry.playS2C().register(
             DimIdSyncPacket.TYPE, DimIdSyncPacket.CODEC

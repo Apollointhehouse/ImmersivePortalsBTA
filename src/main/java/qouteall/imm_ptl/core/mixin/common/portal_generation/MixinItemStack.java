@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.mixin.common.portal_generation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,12 +18,12 @@ public class MixinItemStack {
         at = @At("RETURN")
     )
     private void onUseOnBlockEnded(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
-        Level world = context.getLevel();
-        
+        World world = context.getLevel();
+
         if (!world.isClientSide()) {
             CustomPortalGenManager customPortalGenManager =
                 IPPerServerInfo.of(world.getServer()).customPortalGenManager;
-            
+
             if (customPortalGenManager != null) {
                 customPortalGenManager.onItemUse(context, cir.getReturnValue());
             }

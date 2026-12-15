@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,35 +32,35 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
     @Shadow
     @Final
     private ClientPacketListener connection;
-    
+
     @Shadow
     @Final
     private Minecraft minecraft;
-    
+
     // the player level field is not being switched now
     @Redirect(
         method = "method_41930", // lambda in startDestroyBlock
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;level()Lnet/minecraft/world/level/Level;"
+            target = "Lnet/minecraft/client/player/LocalPlayer;level()Lnet/minecraft/world/level/World;"
         )
     )
-    private Level redirectPlayerLevel1(LocalPlayer instance) {
+    private World redirectPlayerLevel1(LocalPlayer instance) {
         return Minecraft.getInstance().level;
     }
-    
+
     // the player level field is not being switched now
     @Redirect(
         method = "continueDestroyBlock",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;level()Lnet/minecraft/world/level/Level;"
+            target = "Lnet/minecraft/client/player/LocalPlayer;level()Lnet/minecraft/world/level/World;"
         )
     )
-    private Level redirectPlayerLevel2(LocalPlayer instance) {
+    private World redirectPlayerLevel2(LocalPlayer instance) {
         return Minecraft.getInstance().level;
     }
-    
+
     // use another constructor that does not use player level
     @Redirect(
         method = "performUseItemOn",
@@ -78,7 +78,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
             blockHitResult
         );
     }
-    
+
     @ModifyArg(
         method = "startPrediction",
         at = @At(
@@ -89,7 +89,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
     private Packet<?> modifyPacketInStartPrediction(Packet<?> packet) {
         return ip_redirectPacket(packet);
     }
-    
+
     @ModifyArg(
         method = "startDestroyBlock",
         at = @At(
@@ -100,7 +100,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
     private Packet redirectSendInStartDestroyBlock(Packet packet) {
         return ip_redirectPacket(packet);
     }
-    
+
     @ModifyArg(
         method = "stopDestroyBlock",
         at = @At(
@@ -111,15 +111,15 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
     private Packet redirectSendInStopDestroyBlock(Packet packet) {
         return ip_redirectPacket(packet);
     }
-    
+
     private static Packet<?> ip_redirectPacket(Packet<?> packet) {
         if (ClientWorldLoader.getIsWorldSwitched()) {
-            ResourceKey<Level> dimension = Minecraft.getInstance().level.dimension();
+            ResourceKey<World> dimension = Minecraft.getInstance().level.dimension();
             if (packet instanceof ServerboundPlayerActionPacket playerActionPacket) {
                 if (BlockManipulationServer.isAttackingAction(playerActionPacket.getAction())) {
                     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
                     ServerboundPlayerActionPacket.STREAM_CODEC.encode(buf, playerActionPacket);
-                    
+
                     return McRemoteProcedureCall.createPacketToSendToServer(
                         "qouteall.imm_ptl.core.block_manipulation.BlockManipulationServer.RemoteCallables.processPlayerActionPacket",
                         dimension,
@@ -130,7 +130,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
             else if (packet instanceof ServerboundUseItemOnPacket useItemOnPacket) {
                 FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
                 ServerboundUseItemOnPacket.STREAM_CODEC.encode(buf, useItemOnPacket);
-                
+
                 return McRemoteProcedureCall.createPacketToSendToServer(
                     "qouteall.imm_ptl.core.block_manipulation.BlockManipulationServer.RemoteCallables.processUseItemOnPacket",
                     dimension,
@@ -139,8 +139,8 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
             }
             // ServerboundUseItemPacket is not redirected
         }
-        
+
         return packet;
     }
-    
+
 }

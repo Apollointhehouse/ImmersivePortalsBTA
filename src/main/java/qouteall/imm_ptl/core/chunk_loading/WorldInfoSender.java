@@ -4,10 +4,10 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.apache.commons.lang3.Validate;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.network.PacketRedirection;
@@ -20,15 +20,15 @@ public class WorldInfoSender {
             server.getProfiler().push("portal_send_world_info");
             if (McHelper.getServerGameTime() % 100 == 42) {
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    Set<ResourceKey<Level>> visibleDimensions = ImmPtlChunkTracking.getVisibleDimensions(player);
-                    
+                    Set<ResourceKey<World>> visibleDimensions = ImmPtlChunkTracking.getVisibleDimensions(player);
+
                     // sync overworld status when the player is not in overworld
-                    if (player.level().dimension() != Level.OVERWORLD) {
-                        ServerLevel overworld = server.getLevel(Level.OVERWORLD);
+                    if (player.level().dimension() != World.OVERWORLD) {
+                        World overworld = server.getLevel(World.OVERWORLD);
                         Validate.notNull(overworld, "missing overworld");
                         sendWorldInfo(player, overworld);
                     }
-                    
+
                     server.getAllLevels().forEach(thisWorld -> {
                         if (isNonOverworldSurfaceDimension(thisWorld)) {
                             if (visibleDimensions.contains(thisWorld.dimension())) {
@@ -36,17 +36,17 @@ public class WorldInfoSender {
                             }
                         }
                     });
-                    
+
                 }
             }
             server.getProfiler().pop();
         });
     }
-    
+
     //send the daytime and weather info to player when player is in nether
-    public static void sendWorldInfo(ServerPlayer player, ServerLevel world) {
-        ResourceKey<Level> remoteDimension = world.dimension();
-        
+    public static void sendWorldInfo(ServerPlayer player, World world) {
+        ResourceKey<World> remoteDimension = world.dimension();
+
         PacketRedirection.sendRedirectedMessage(
             player,
             remoteDimension,
@@ -58,9 +58,9 @@ public class WorldInfoSender {
                 )
             )
         );
-        
+
         /**{@link net.minecraft.client.network.ClientPlayNetworkHandler#onGameStateChange(GameStateChangeS2CPacket)}*/
-        
+
         if (world.isRaining()) {
             PacketRedirection.sendRedirectedMessage(
                 player,
@@ -75,7 +75,7 @@ public class WorldInfoSender {
             //if the weather is already not raining when the player logs in then no need to sync
             //if the weather turned to not raining then elsewhere syncs it
         }
-        
+
         PacketRedirection.sendRedirectedMessage(
             player,
             world.dimension(),
@@ -93,8 +93,8 @@ public class WorldInfoSender {
             )
         );
     }
-    
-    public static boolean isNonOverworldSurfaceDimension(Level world) {
-        return world.dimensionType().hasSkyLight() && world.dimension() != Level.OVERWORLD;
+
+    public static boolean isNonOverworldSurfaceDimension(World world) {
+        return world.dimensionType().hasSkyLight() && world.dimension() != World.OVERWORLD;
     }
 }

@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -26,18 +26,18 @@ public class FlippingFloorSquareNewForm extends HeterogeneousForm {
             SimpleBlockPredicate.CODEC.fieldOf("frame_block").forGetter(o -> o.frameBlock)
         ).apply(instance, FlippingFloorSquareNewForm::new);
     });
-    
+
     public FlippingFloorSquareNewForm(
         boolean generateFrameIfNotFound, SimpleBlockPredicate areaBlock,
         SimpleBlockPredicate frameBlock
     ) {
         super(generateFrameIfNotFound, areaBlock, frameBlock);
     }
-    
+
     @Override
     public BreakablePortalEntity[] generatePortalEntitiesAndPlaceholder(PortalGenInfo info) {
-        ServerLevel fromWorld = McHelper.getServerWorld(info.from);
-        ServerLevel toWorld = McHelper.getServerWorld(info.to);
+        World fromWorld = McHelper.getServerWorld(info.from);
+        World toWorld = McHelper.getServerWorld(info.to);
         NetherPortalGeneration.fillInPlaceHolderBlocks(fromWorld, info.fromShape);
         NetherPortalGeneration.fillInPlaceHolderBlocks(toWorld, info.toShape);
         return FlippingFloorSquareForm.createPortals(
@@ -46,25 +46,25 @@ public class FlippingFloorSquareNewForm extends HeterogeneousForm {
             info.fromShape, info.toShape
         );
     }
-    
+
     @Override
-    public boolean testThisSideShape(ServerLevel fromWorld, BlockPortalShape fromShape) {
+    public boolean testThisSideShape(World fromWorld, BlockPortalShape fromShape) {
         // only horizontal shape
         if (fromShape.axis != Direction.Axis.Y) {
             return false;
         }
-    
+
         IntBox box = fromShape.innerAreaBox;
         BlockPos boxSize = box.getSize();
         // must be square
         return boxSize.getX() == boxSize.getZ() &&
             boxSize.getX() * boxSize.getZ() == fromShape.area.size();
     }
-    
+
     @Override
     public PortalGenInfo getNewPortalPlacement(
-        ServerLevel toWorld, BlockPos toPos,
-        ServerLevel fromWorld, BlockPortalShape fromShape,
+        World toWorld, BlockPos toPos,
+        World fromWorld, BlockPortalShape fromShape,
         @Nullable Entity triggeringEntity
     ) {
         IntBox portalPlacement = FlippingFloorSquareForm.findPortalPlacement(
@@ -72,9 +72,9 @@ public class FlippingFloorSquareNewForm extends HeterogeneousForm {
             fromShape.totalAreaBox.getSize(),
             toPos
         );
-    
+
         BlockPortalShape placedShape = fromShape.getShapeWithMovedTotalAreaBox(portalPlacement);
-    
+
         return new PortalGenInfo(
             fromWorld.dimension(), toWorld.dimension(),
             fromShape, placedShape,
@@ -83,14 +83,14 @@ public class FlippingFloorSquareNewForm extends HeterogeneousForm {
                 180
             ), 1.0
         );
-        
+
     }
-    
+
     @Override
     public MapCodec<? extends PortalGenForm> getCodec() {
         return CODEC;
     }
-    
+
     @Override
     public PortalGenForm getReverse() {
         return new FlippingFloorSquareNewForm(

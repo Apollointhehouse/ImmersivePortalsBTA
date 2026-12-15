@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
@@ -23,52 +23,52 @@ import java.util.function.Predicate;
 
 public abstract class NetherPortalLikeForm extends PortalGenForm {
     public final boolean generateFrameIfNotFound;
-    
+
     public NetherPortalLikeForm(boolean generateFrameIfNotFound) {
         this.generateFrameIfNotFound = generateFrameIfNotFound;
     }
-    
+
     @Override
     public boolean perform(
         CustomPortalGeneration cpg,
-        ServerLevel fromWorld, BlockPos startingPos,
-        ServerLevel toWorld,
+        World fromWorld, BlockPos startingPos,
+        World toWorld,
         @Nullable Entity triggeringEntity
     ) {
         if (!NetherPortalGeneration.checkPortalGeneration(fromWorld, startingPos)) {
             return false;
         }
-        
+
         Predicate<BlockState> areaPredicate = getAreaPredicate();
         Predicate<BlockState> thisSideFramePredicate = getThisSideFramePredicate();
         Predicate<BlockState> otherSideFramePredicate = getOtherSideFramePredicate();
-        
+
         BlockPortalShape fromShape = NetherPortalGeneration.findFrameShape(
             fromWorld, startingPos,
             areaPredicate, thisSideFramePredicate
         );
-        
+
         if (fromShape == null) {
             return false;
         }
-        
+
         if (!testThisSideShape(fromWorld, fromShape)) {
             return false;
         }
-        
+
         if (NetherPortalGeneration.isOtherGenerationRunning(fromWorld, fromShape.innerAreaBox.getCenterVec())) {
             return false;
         }
-        
+
         // clear the area
         if (generateFrameIfNotFound) {
             for (BlockPos areaPos : fromShape.area) {
                 fromWorld.setBlockAndUpdate(areaPos, Blocks.AIR.defaultBlockState());
             }
         }
-        
+
         BlockPos toPos = cpg.mapPosition(fromShape.innerAreaBox.getCenter(), fromWorld, toWorld);
-        
+
         FrameSearching.FrameSearchingFunc<PortalGenInfo> frameMatchingFunc =
             getFrameMatchingFunc(fromWorld, toWorld, fromShape);
         NetherPortalGeneration.startGeneratingPortal(
@@ -84,7 +84,7 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
             info -> {
                 //generate portal entity
                 Portal[] result = generatePortalEntitiesAndPlaceholder(info);
-                
+
                 cpg.onPortalsGenerated(result);
             },
             () -> {
@@ -92,7 +92,7 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
                 if (!generateFrameIfNotFound) {
                     return null;
                 }
-                
+
                 return getNewPortalPlacement(toWorld, toPos, fromWorld, fromShape, triggeringEntity);
             },
             () -> {
@@ -103,19 +103,19 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
             },
             frameMatchingFunc
         );
-        
+
         return true;
     }
-    
+
     public FrameSearching.FrameSearchingFunc<PortalGenInfo> getFrameMatchingFunc(
-        ServerLevel fromWorld, ServerLevel toWorld,
+        World fromWorld, World toWorld,
         BlockPortalShape fromShape
     ) {
         Predicate<BlockState> areaPredicate = getAreaPredicate();
         Predicate<BlockState> otherSideFramePredicate = getOtherSideFramePredicate();
-        
+
         FastBlockPortalShape fastFromShape = FastBlockPortalShape.fromBlockPortalShape(fromShape);
-        
+
         return (blockAccess, x, y, z) -> {
             boolean matches = fastFromShape.matchShape(
                 x, y, z,
@@ -127,10 +127,10 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
                     && x == fastFromShape.basePosX()
                     && y == fastFromShape.basePosY()
                     && z == fastFromShape.basePosZ();
-                    
+
                 if (!matchToSelf) {
                     FastBlockPortalShape moved = fastFromShape.withNewBase(x, y, z);
-                    
+
                     return new PortalGenInfo(
                         fromWorld.dimension(),
                         toWorld.dimension(),
@@ -141,11 +141,11 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
             return null;
         };
     }
-    
+
     @Nullable
     public PortalGenInfo getNewPortalPlacement(
-        ServerLevel toWorld, BlockPos toPos,
-        ServerLevel fromWorld, BlockPortalShape fromShape,
+        World toWorld, BlockPos toPos,
+        World fromWorld, BlockPortalShape fromShape,
         @Nullable Entity triggeringEntity
     ) {
         boolean canForcePlace = false;
@@ -154,14 +154,14 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
                 canForcePlace = true;
             }
         }
-        
+
         IntBox airCubePlacement =
             NetherPortalGeneration.findAirCubePlacement(
                 toWorld, toPos,
                 fromShape.axis, fromShape.totalAreaBox.getSize(),
                 canForcePlace
             );
-    
+
         if (!canForcePlace && airCubePlacement == null) {
             if (triggeringEntity instanceof ServerPlayer player) {
                 player.displayClientMessage(
@@ -170,15 +170,15 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
                 );
             }
         }
-    
+
         if (airCubePlacement == null) {
             return null;
         }
-        
+
         BlockPortalShape placedShape = fromShape.getShapeWithMovedTotalAreaBox(
             airCubePlacement
         );
-        
+
         return new PortalGenInfo(
             fromWorld.dimension(),
             toWorld.dimension(),
@@ -186,26 +186,26 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
             placedShape
         );
     }
-    
+
     public Portal[] generatePortalEntitiesAndPlaceholder(PortalGenInfo info) {
         info.generatePlaceholderBlocks();
         return info.generateBiWayBiFacedPortal(GeneralBreakablePortal.ENTITY_TYPE);
     }
-    
+
     public abstract void generateNewFrame(
-        ServerLevel fromWorld,
+        World fromWorld,
         BlockPortalShape fromShape,
-        ServerLevel toWorld,
+        World toWorld,
         BlockPortalShape toShape
     );
-    
+
     public abstract Predicate<BlockState> getOtherSideFramePredicate();
-    
+
     public abstract Predicate<BlockState> getThisSideFramePredicate();
-    
+
     public abstract Predicate<BlockState> getAreaPredicate();
-    
-    public boolean testThisSideShape(ServerLevel fromWorld, BlockPortalShape fromShape) {
+
+    public boolean testThisSideShape(World fromWorld, BlockPortalShape fromShape) {
         return true;
     }
 }

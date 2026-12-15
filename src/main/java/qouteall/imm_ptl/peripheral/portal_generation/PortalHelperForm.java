@@ -3,7 +3,7 @@ package qouteall.imm_ptl.peripheral.portal_generation;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,9 +24,9 @@ public class PortalHelperForm extends AbstractDiligentForm {
     public PortalHelperForm() {
         super(true);
     }
-    
+
     @Override
-    public void generateNewFrame(ServerLevel fromWorld, BlockPortalShape fromShape, ServerLevel toWorld, BlockPortalShape toShape) {
+    public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
         for (BlockPos blockPos : toShape.frameAreaWithoutCorner) {
             toWorld.setBlockAndUpdate(blockPos, PeripheralModMain.portalHelperBlock.defaultBlockState());
         }
@@ -43,53 +43,53 @@ public class PortalHelperForm extends AbstractDiligentForm {
             );
         });
     }
-    
+
     @Override
     public Portal[] generatePortalEntitiesAndPlaceholder(PortalGenInfo info) {
-        ServerLevel world = McHelper.getServerWorld(info.from);
-        
+        World world = McHelper.getServerWorld(info.from);
+
         for (BlockPos blockPos : info.fromShape.area) {
             world.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
         }
-        
+
         world.setBlockAndUpdate(info.fromShape.firstFramePos, Blocks.AIR.defaultBlockState());
         world.setBlockAndUpdate(info.toShape.firstFramePos, Blocks.AIR.defaultBlockState());
-        
+
         Portal portal = info.createTemplatePortal(Portal.ENTITY_TYPE);
         PortalExtension.get(portal).bindCluster = true;
         Portal flipped = PortalManipulation.createFlippedPortal(portal, Portal.ENTITY_TYPE);
         Portal reverse = PortalManipulation.createReversePortal(portal, Portal.ENTITY_TYPE);
         Portal parallel = PortalManipulation.createReversePortal(flipped, Portal.ENTITY_TYPE);
-        
+
         Portal[] portals = {portal, flipped, reverse, parallel};
-        
+
         for (Portal p : portals) {
             McHelper.spawnServerEntity(p);
         }
-        
+
         return portals;
     }
-    
+
     @Override
     public Predicate<BlockState> getOtherSideFramePredicate() {
         return blockState -> blockState.getBlock() == PeripheralModMain.portalHelperBlock;
     }
-    
+
     @Override
     public Predicate<BlockState> getThisSideFramePredicate() {
         return blockState -> blockState.getBlock() == PeripheralModMain.portalHelperBlock;
     }
-    
+
     @Override
     public Predicate<BlockState> getAreaPredicate() {
         return blockState -> blockState.isAir();
     }
-    
+
     @Override
     public MapCodec<? extends PortalGenForm> getCodec() {
         throw new RuntimeException();
     }
-    
+
     @Override
     public PortalGenForm getReverse() {
         return this;

@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.client;
 
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.player.AbstractClientPlayer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,10 +13,10 @@ public class MixinAbstractClientPlayer implements IEAbstractClientPlayer {
     @Shadow
     @Final
     @Mutable
-    public ClientLevel clientLevel;
-    
+    public World clientLevel;
+
     @Override
-    public void ip_setClientLevel(ClientLevel clientWorld) {
+    public void ip_setClientLevel(World clientWorld) {
         clientLevel = clientWorld;
     }
 }

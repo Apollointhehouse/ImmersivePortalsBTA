@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.DistanceManager;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.Ticket;
 import net.minecraft.server.level.TicketType;
@@ -30,7 +30,7 @@ import net.minecraft.util.SortedArraySet;
 import net.minecraft.util.profiling.ActiveProfiler;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -76,11 +76,11 @@ import static qouteall.imm_ptl.core.chunk_loading.ImmPtlChunkTickets.getDistance
 
 public class PortalDebugCommands {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     static void registerDebugCommands(
         LiteralArgumentBuilder<CommandSourceStack> builder
     ) {
-        
+
         builder.then(Commands
             .literal("gui_portal")
             .then(Commands.argument("dim", DimensionArgument.dimension())
@@ -95,29 +95,29 @@ public class PortalDebugCommands {
                     })
                 )
             ));
-        
+
         builder.then(Commands
             .literal("isometric_enable")
             .then(Commands.argument("viewLength", FloatArgumentType.floatArg())
                 .executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
-                    
+
                     float viewLength = FloatArgumentType.getFloat(context, "viewLength");
-                    
+
                     Validate.isTrue(Math.abs(viewLength) > 0.1);
-                    
+
                     /**{@link qouteall.imm_ptl.core.render.TransformationManager.RemoteCallables#enableIsometricView(float)}*/
                     McRemoteProcedureCall.tellClientToInvoke(
                         player,
                         "qouteall.imm_ptl.core.render.TransformationManager.RemoteCallables.enableIsometricView",
                         viewLength
                     );
-                    
+
                     return 0;
                 })
             )
         );
-        
+
         builder.then(Commands
             .literal("isometric_disable")
             .executes(context -> {
@@ -130,29 +130,29 @@ public class PortalDebugCommands {
                 return 0;
             })
         );
-        
+
         builder.then(Commands
             .literal("align")
             .executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
-                
+
                 Vec3 pos = player.position();
-                
+
                 Vec3 newPos = new Vec3(
                     Math.round(pos.x * 2) / 2.0,
                     Math.round(pos.y * 2) / 2.0,
                     Math.round(pos.z * 2) / 2.0
                 );
-                
+
                 player.connection.teleport(
                     newPos.x, newPos.y, newPos.z,
                     45, 30
                 );
-                
+
                 return 0;
             })
         );
-        
+
         builder.then(Commands.literal("profile")
             .then(Commands
                 .literal("set_lag_logging_threshold")
@@ -161,7 +161,7 @@ public class PortalDebugCommands {
                     .executes(context -> {
                         int ms = IntegerArgumentType.getInteger(context, "ms");
                         ActiveProfiler.WARNING_TIME_NANOS = Duration.ofMillis(ms).toNanos();
-                        
+
                         return 0;
                     })
                 )
@@ -170,24 +170,24 @@ public class PortalDebugCommands {
                 .requires(serverCommandSource -> serverCommandSource.hasPermission(4))
                 .executes(context -> {
                     System.gc();
-                    
+
                     long l = Runtime.getRuntime().maxMemory();
                     long m = Runtime.getRuntime().totalMemory();
                     long n = Runtime.getRuntime().freeMemory();
                     long o = m - n;
-                    
+
                     context.getSource().sendSuccess(
                         () -> Component.literal(
                             String.format("Memory: % 2d%% %03d/%03dMB", o * 100L / l, toMiB(o), toMiB(l))
                         ),
                         false
                     );
-                    
+
                     return 0;
                 })
             )
         );
-        
+
         builder.then(Commands
             .literal("create_command_stick")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
@@ -201,7 +201,7 @@ public class PortalDebugCommands {
                 })
             )
         );
-        
+
         builder.then(Commands
             .literal("accelerate")
             .requires(PortalCommand::canUsePortalCommand)
@@ -220,7 +220,7 @@ public class PortalDebugCommands {
                 })
             )
         );
-        
+
         builder.then(Commands
             .literal("accelerate_along")
             .requires(PortalCommand::canUsePortalCommand)
@@ -237,38 +237,38 @@ public class PortalDebugCommands {
                 })
             )
         );
-        
+
         builder.then(Commands.literal("test")
             .executes(context -> {
                 return 0;
             })
         );
-        
+
         builder.then(Commands
             .literal("erase_chunk")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(3))
             .then(Commands.argument("rChunks", IntegerArgumentType.integer())
                 .executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
-                    
+
                     ChunkPos center = new ChunkPos(BlockPos.containing(player.position()));
-                    
+
                     invokeEraseChunk(
                         player.level(), center,
                         IntegerArgumentType.getInteger(context, "rChunks"),
                         McHelper.getMinY(player.level()), McHelper.getMaxYExclusive(player.level())
                     );
-                    
+
                     return 0;
                 })
                 .then(Commands.argument("downY", IntegerArgumentType.integer())
                     .then(Commands.argument("upY", IntegerArgumentType.integer())
                         .executes(context -> {
-                            
+
                             ServerPlayer player = context.getSource().getPlayerOrException();
-                            
+
                             ChunkPos center = new ChunkPos(BlockPos.containing(player.position()));
-                            
+
                             invokeEraseChunk(
                                 player.level(), center,
                                 IntegerArgumentType.getInteger(context, "rChunks"),
@@ -281,7 +281,7 @@ public class PortalDebugCommands {
                 )
             )
         );
-        
+
         builder.then(Commands
             .literal("report_chunk_loaders")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(3))
@@ -298,7 +298,7 @@ public class PortalDebugCommands {
                 return 0;
             })
         );
-        
+
         builder.then(Commands
             .literal("report_server_entities_nearby")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(3))
@@ -314,15 +314,15 @@ public class PortalDebugCommands {
                 return 0;
             })
         );
-        
+
         builder.then(Commands
             .literal("report_loaded_portals")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(3))
             .executes(context -> {
                 CommandSourceStack source = context.getSource();
                 MinecraftServer server = source.getServer();
-                
-                for (ServerLevel world : server.getAllLevels()) {
+
+                for (World world : server.getAllLevels()) {
                     for (Entity entity : world.getAllEntities()) {
                         if (entity instanceof Portal portal) {
                             source.sendSuccess(
@@ -332,11 +332,11 @@ public class PortalDebugCommands {
                         }
                     }
                 }
-                
+
                 return 0;
             })
         );
-        
+
         builder.then(Commands.literal("is_chunk_loaded")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
             .then(Commands.argument("dim", DimensionArgument.dimension())
@@ -345,40 +345,40 @@ public class PortalDebugCommands {
                         .executes(context -> {
                             int chunkX = IntegerArgumentType.getInteger(context, "chunkX");
                             int chunkZ = IntegerArgumentType.getInteger(context, "chunkZ");
-                            ServerLevel world = DimensionArgument.getDimension(context, "dim");
+                            World world = DimensionArgument.getDimension(context, "dim");
                             ServerPlayer player = context.getSource().getPlayerOrException();
-                            
+
                             doReportChunkStatus(chunkX, chunkZ, world, player);
-                            
+
                             return 0;
                         })
                     )
                 )
             )
         );
-        
+
         builder.then(Commands.literal("report_chunk_at")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
             .then(Commands.argument("dim", DimensionArgument.dimension())
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                     .executes(context -> {
-                        ServerLevel world = DimensionArgument.getDimension(context, "dim");
+                        World world = DimensionArgument.getDimension(context, "dim");
                         ServerPlayer player = context.getSource().getPlayerOrException();
                         BlockPos pos = BlockPosArgument.getBlockPos(context, "pos");
                         ChunkPos chunkPos = new ChunkPos(pos);
-                        
+
                         doReportChunkStatus(chunkPos.x, chunkPos.z, world, player);
-                        
+
                         return 0;
                     })
                 )
             )
         );
-        
+
         builder.then(Commands.literal("report_player_status")
             .executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
-                
+
                 CHelper.printChat(
                     String.format(
                         "On Server %s %s removal:%s added:%s age:%s",
@@ -389,25 +389,25 @@ public class PortalDebugCommands {
                         player.tickCount
                     )
                 );
-                
+
                 McRemoteProcedureCall.tellClientToInvoke(
                     player,
                     "qouteall.imm_ptl.core.commands.ClientDebugCommand.RemoteCallables.reportClientPlayerStatus"
                 );
-                
+
                 return 0;
             })
         );
-        
+
         builder.then(Commands.literal("list_portals")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(3))
             .executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
-                
+
                 StringBuilder result = new StringBuilder();
                 result.append("Server Portals\n");
-                
-                for (ServerLevel world : MiscHelper.getServer().getAllLevels()) {
+
+                for (World world : MiscHelper.getServer().getAllLevels()) {
                     result.append(world.dimension().location().toString() + "\n");
                     for (Entity entity : world.getAllEntities()) {
                         for (Entity e : world.getAllEntities()) {
@@ -418,9 +418,9 @@ public class PortalDebugCommands {
                         }
                     }
                 }
-                
+
                 McHelper.serverLog(player, result.toString());
-                
+
                 McRemoteProcedureCall.tellClientToInvoke(
                     player,
                     "qouteall.imm_ptl.core.commands.ClientDebugCommand.RemoteCallables.doListPortals"
@@ -428,48 +428,48 @@ public class PortalDebugCommands {
                 return 0;
             })
         );
-        
+
         builder.then(Commands.literal("report_resource_consumption")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
             .executes(context -> {
                 StringBuilder str = new StringBuilder();
-                
+
                 str.append("Server Tracked Chunks:\n");
                 MiscHelper.getServer().getAllLevels().forEach(
                     world -> {
                         str.append(getServerWorldResourceConsumption(world));
                     }
                 );
-                
+
                 McHelper.serverLog(context.getSource().getPlayerOrException(), str.toString());
-                
+
                 McRemoteProcedureCall.tellClientToInvoke(
                     context.getSource().getPlayerOrException(),
                     "qouteall.imm_ptl.core.commands.ClientDebugCommand.RemoteCallables.reportResourceConsumption"
                 );
-                
+
                 return 0;
             })
         );
-        
+
         builder.then(Commands.literal("report_chunk_ticket_stat")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
             .executes(context -> {
-                ServerLevel world = context.getSource().getLevel();
+                World world = context.getSource().getLevel();
                 Iterable<ChunkHolder> chunkHolders = ((IEChunkMap_Accessor) world.getChunkSource().chunkMap).ip_getChunks();
-                
+
                 Object2IntOpenHashMap<TicketType<?>> stat = new Object2IntOpenHashMap<>();
                 for (ChunkHolder chunkHolder : chunkHolders) {
                     long chunkPos = chunkHolder.getPos().toLong();
                     SortedArraySet<Ticket<?>> chunkTickets =
                         ((IEDistanceManager) getDistanceManager(world))
                             .portal_getTicketSet(chunkPos);
-                    
+
                     for (Ticket<?> ticket : chunkTickets) {
                         stat.addTo(ticket.getType(), 1);
                     }
                 }
-                
+
                 context.getSource().sendSuccess(() -> Component.literal(""), false);
                 for (Object2IntMap.Entry<TicketType<?>> entry : stat.object2IntEntrySet()) {
                     TicketType<?> ticketType = entry.getKey();
@@ -478,24 +478,24 @@ public class PortalDebugCommands {
                         false
                     );
                 }
-                
+
                 return 0;
             })
         );
-        
+
         builder.then(Commands.literal("report_per_player_chunk_loading")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
             .executes(context -> {
                 List<ServerPlayer> players = MiscHelper.getServer().getPlayerList().getPlayers();
                 for (ServerPlayer player : players) {
-                    PlayerChunkLoading playerInfo = ImmPtlChunkTracking.getPlayerInfo(player);
+                    PlayerChunkLoading playerInfo = ImmPtlChunkTracking.getPlayerProfile(player);
                     String text = "%s %d".formatted(player.getName().getString(), playerInfo.loadedChunks);
                     context.getSource().sendSuccess(() -> Component.literal(text), true);
                 }
                 return 0;
             })
         );
-        
+
         builder.then(Commands.literal("save_all_chunks")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
             .executes(context -> {
@@ -504,13 +504,13 @@ public class PortalDebugCommands {
                 return 0;
             })
         );
-        
+
         builder.then(Commands
             .literal("simplify_portal_mesh")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 PortalShape portalShape = portal.getPortalShape();
-                
+
                 if (portalShape instanceof SpecialFlatPortalShape s) {
                     s.mesh.simplifySteps(1);
                     portal.reloadPortal();
@@ -536,7 +536,7 @@ public class PortalDebugCommands {
 //        builder.then(Commands.literal("report_chunk_level_stat")
 //            .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
 //            .executes(context -> {
-//                ServerLevel world = context.getSource().getLevel();
+//                World world = context.getSource().getLevel();
 //                Iterable<ChunkHolder> chunkHolders = ((IEChunkMap_Accessor) world.getChunkSource().chunkMap).ip_getChunks();
 //
 //                Int2IntAVLTreeMap ticketLevelStat = new Int2IntAVLTreeMap();
@@ -549,7 +549,7 @@ public class PortalDebugCommands {
 //                    queueLevelStat.addTo(queueLevel, 1);
 //                }
 //
-//                context.getSource().sendSuccess(() -> Component.literal("Ticket Level Stat:"), true);
+//                context.getSource().sendSuccess(() -> Component.literal("Ticket World Stat:"), true);
 //                for (Int2IntMap.Entry entry : ticketLevelStat.int2IntEntrySet()) {
 //                    int level = entry.getIntKey();
 //                    int count = entry.getIntValue();
@@ -559,7 +559,7 @@ public class PortalDebugCommands {
 //                    );
 //                }
 //
-//                context.getSource().sendSuccess(() -> Component.literal("Queue Level Stat:"), true);
+//                context.getSource().sendSuccess(() -> Component.literal("Queue World Stat:"), true);
 //                for (Int2IntMap.Entry entry : queueLevelStat.int2IntEntrySet()) {
 //                    int level = entry.getIntKey();
 //                    int count = entry.getIntValue();
@@ -572,7 +572,7 @@ public class PortalDebugCommands {
 //                return 0;
 //            })
 //        );
-        
+
         builder.then(Commands
             .literal("check_biome_registry")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(3))
@@ -585,7 +585,7 @@ public class PortalDebugCommands {
                     int intId = biomes.getId(entry.getValue());
                     map.put(strId, intId);
                 }
-                
+
                 /**{@link qouteall.imm_ptl.core.ClientWorldLoader.RemoteCallables#checkBiomeRegistry(Map)}*/
                 McRemoteProcedureCall.tellClientToInvoke(
                     context.getSource().getPlayerOrException(),
@@ -636,7 +636,7 @@ public class PortalDebugCommands {
 //                return 0;
 //            })
 //        );
-        
+
         builder.then(Commands
             .literal("nofog_enable")
             .executes(context -> {
@@ -648,7 +648,7 @@ public class PortalDebugCommands {
                 return 0;
             })
         );
-        
+
         builder.then(Commands
             .literal("nofog_disable")
             .executes(context -> {
@@ -660,13 +660,13 @@ public class PortalDebugCommands {
                 return 0;
             })
         );
-        
+
         builder.then(Commands
             .literal("report_air")
             .executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
                 BlockState blockState = player.level().getBlockState(player.blockPosition());
-                
+
                 context.getSource().sendSuccess(
                     () -> blockState.getBlock().getName(),
                     false
@@ -674,7 +674,7 @@ public class PortalDebugCommands {
                 return 0;
             })
         );
-        
+
         builder.then(Commands
             .literal("test_invalid_rpc")
             .executes(context -> {
@@ -686,15 +686,15 @@ public class PortalDebugCommands {
             })
         );
     }
-    
-    private static void doReportChunkStatus(int chunkX, int chunkZ, ServerLevel world, ServerPlayer player) {
+
+    private static void doReportChunkStatus(int chunkX, int chunkZ, World world, ServerPlayer player) {
         LevelChunk chunk = McHelper.getServerChunkIfPresent(
             world,
             chunkX, chunkZ
         );
-        
+
         boolean loaded = chunk != null && !(chunk instanceof EmptyLevelChunk);
-        
+
         long longChunkPos = ChunkPos.asLong(chunkX, chunkZ);
         if (loaded) {
             boolean shouldTickEntities =
@@ -709,11 +709,11 @@ public class PortalDebugCommands {
         else {
             McHelper.serverLog(player, "Server chunk not loaded");
         }
-        
+
         ChunkHolder chunkHolder = McHelper.getIEChunkMap(world.dimension()).ip_getChunkHolder(
             longChunkPos
         );
-        
+
         if (chunkHolder == null) {
             McHelper.serverLog(player, "no chunk holder");
         }
@@ -726,7 +726,7 @@ public class PortalDebugCommands {
                     chunk == null ? "" : chunk.getFullStatus()
                 )
             );
-            
+
             DistanceManager distanceManager =
                 ((IEServerChunkCache) world.getChunkSource()).ip_getDistanceManager();
             SortedArraySet<Ticket<?>> tickets = ((IEDistanceManager) distanceManager).portal_getTicketSet(longChunkPos);
@@ -737,20 +737,20 @@ public class PortalDebugCommands {
                 );
             }
         }
-        
+
         McRemoteProcedureCall.tellClientToInvoke(
             player,
             "qouteall.imm_ptl.core.commands.ClientDebugCommand.RemoteCallables.reportClientChunkLoadStatus",
             world.dimension(), chunkX, chunkZ
         );
     }
-    
-    public static String getServerWorldResourceConsumption(ServerLevel world) {
+
+    public static String getServerWorldResourceConsumption(World world) {
         StringBuilder subStr = new StringBuilder();
-        
+
         ImmPtlChunkTickets dimTicketManager = ImmPtlChunkTickets.get(world);
         LevelEntityGetter<Entity> entityLookup = ((IEWorld) world).portal_getEntityLookup();
-        
+
         subStr.append(String.format(
             "%s:\nImmPtl Tracked Chunks: %s\nImmPtl Loading Ticket:%s\nChunks: %s\nEntities:%s Entity Sections:%s\n",
             world.dimension().location(),
@@ -760,25 +760,25 @@ public class PortalDebugCommands {
             ((IELevelEntityGetterAdapter) entityLookup).getIndex().count(),
             ((IELevelEntityGetterAdapter) entityLookup).getCache().count()
         ));
-        
+
         PersistentEntitySectionManager<Entity> entityManager = ((IEServerWorld) world).ip_getEntityManager();
         entityManager.saveAll();
         subStr.append(String.format(
             "Entity Manager: %s\n",
             entityManager.gatherStats()
         ));
-        
+
         subStr.append("\n");
-        
+
         String result = subStr.toString();
         return result;
     }
-    
+
     public static long toMiB(long bytes) {
         return bytes / 1024L / 1024L;
     }
-    
-    public static void invokeEraseChunk(Level world, ChunkPos center, int r, int downY, int upY) {
+
+    public static void invokeEraseChunk(World world, ChunkPos center, int r, int downY, int upY) {
         ArrayList<ChunkPos> poses = new ArrayList<>();
         for (int x = -r; x <= r; x++) {
             for (int z = -r; z <= r; z++) {
@@ -788,7 +788,7 @@ public class PortalDebugCommands {
         poses.sort(Comparator.comparingDouble(c ->
             Vec3.atLowerCornerOf(center.getWorldPosition()).distanceTo(Vec3.atLowerCornerOf(c.getWorldPosition()))
         ));
-        
+
         ServerTaskList.of(world.getServer()).addTask(MyTaskList.chainTasks(
             poses.stream().map(chunkPos -> (MyTaskList.MyTask) () -> {
                 eraseChunk(
@@ -798,8 +798,8 @@ public class PortalDebugCommands {
             }).iterator()
         ));
     }
-    
-    public static void eraseChunk(ChunkPos chunkPos, Level world, int yStart, int yEnd) {
+
+    public static void eraseChunk(ChunkPos chunkPos, World world, int yStart, int yEnd) {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = yStart; y < yEnd; y++) {
@@ -815,6 +815,6 @@ public class PortalDebugCommands {
             }
         }
     }
-    
-    
+
+
 }

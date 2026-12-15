@@ -10,7 +10,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -33,13 +33,13 @@ import java.util.UUID;
 
 public class CustomPortalGenManager {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     private final Multimap<Item, CustomPortalGeneration> useItemGen = HashMultimap.create();
     private final Multimap<Item, CustomPortalGeneration> throwItemGen = HashMultimap.create();
-    
+
     private final ArrayList<CustomPortalGeneration> convGen = new ArrayList<>();
     private final Map<UUID, WithDim<Vec3>> playerPosBeforeTravel = new HashMap<>();
-    
+
     public static void init() {
         DynamicRegistries.register(
             CustomPortalGeneration.REGISTRY_KEY,
@@ -49,32 +49,32 @@ public class CustomPortalGenManager {
             CustomPortalGeneration.LEGACY_REGISTRY_KEY,
             CustomPortalGeneration.CODEC
         );
-        
+
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register(
             (server, resourceManager, success) -> onDataPackReloaded(server)
         );
-        
+
         ServerLifecycleEvents.SERVER_STARTED.register(CustomPortalGenManager::onDataPackReloaded);
     }
-    
+
     private static void onDataPackReloaded(MinecraftServer server) {
         if (!IPGlobal.enableDatapackPortalGen) {
             return;
         }
-        
+
         LOGGER.info("Processing custom portal generation");
-        
+
         CustomPortalGenManager manager = new CustomPortalGenManager();
-        
+
         Registry<CustomPortalGeneration> registry = server.registryAccess()
             .registryOrThrow(CustomPortalGeneration.REGISTRY_KEY);
         Registry<CustomPortalGeneration> legacyRegistry = server.registryAccess()
             .registryOrThrow(CustomPortalGeneration.LEGACY_REGISTRY_KEY);
-        
+
         for (var entry : registry.entrySet()) {
             manager.addEntry(server, entry.getKey(), entry.getValue());
         }
-        
+
         for (var entry : legacyRegistry.entrySet()) {
             manager.addEntry(server, entry.getKey(), entry.getValue());
 //            ResourceLocation location = entry.getKey().location();
@@ -94,31 +94,31 @@ public class CustomPortalGenManager {
 //                );
 //            LOGGER.warn("{}", text);
         }
-        
+
         IPPerServerInfo perServerInfo = IPPerServerInfo.of(server);
         perServerInfo.customPortalGenManager = manager;
     }
-    
+
     private void addEntry(
         MinecraftServer server,
         ResourceKey<CustomPortalGeneration> key,
         CustomPortalGeneration gen
     ) {
         gen.identifier = key.location();
-        
+
         CustomPortalGeneration.InitializationResult r1 = gen.initAndCheck(server);
         if (!(r1 instanceof CustomPortalGeneration.InitializationOk)) {
             LOGGER.info("Custom portal generation is not activated: {}\n{}", r1, gen.toString());
             return;
         }
-        
+
         LOGGER.info("Loaded Custom Portal Generation {}", key.location());
-        
+
         load(gen);
-        
+
         if (gen.reversible) {
             CustomPortalGeneration reverse = gen.getReverse();
-            
+
             if (reverse != null) {
                 reverse.identifier = key.location();
                 CustomPortalGeneration.InitializationResult r2 = reverse.initAndCheck(server);
@@ -140,7 +140,7 @@ public class CustomPortalGenManager {
             }
         }
     }
-    
+
     private void load(CustomPortalGeneration gen) {
         PortalGenTrigger trigger = gen.trigger;
         if (trigger instanceof PortalGenTrigger.UseItemTrigger) {
@@ -156,21 +156,21 @@ public class CustomPortalGenManager {
             convGen.add(gen);
         }
     }
-    
+
     public void onItemUse(UseOnContext context, InteractionResult actionResult) {
         if (context.getLevel().isClientSide()) {
             return;
         }
-        
+
         MinecraftServer server = context.getLevel().getServer();
-        
+
         Item item = context.getItemInHand().getItem();
         if (useItemGen.containsKey(item)) {
             // perform it in the second tick
             ServerTaskList.of(server).addTask(() -> {
                 for (CustomPortalGeneration gen : useItemGen.get(item)) {
                     boolean result = gen.perform(
-                        ((ServerLevel) context.getLevel()),
+                        ((World) context.getLevel()),
                         context.getClickedPos().relative(context.getClickedFace()),
                         context.getPlayer()
                     );
@@ -187,27 +187,27 @@ public class CustomPortalGenManager {
             });
         }
     }
-    
+
     // only called when the item has a thrower.
     // avoid lagging when many non-thrown item entities exist (can come from things like tnt)
     // also does not check after pick-up delay, to reduce lagging
     public void onItemTick(ItemEntity entity) {
         Validate.isTrue(!entity.level().isClientSide());
-        
+
         if (!entity.hasPickUpDelay()) {
             return;
         }
-        
+
         Item item = entity.getItem().getItem();
         Collection<CustomPortalGeneration> gens = throwItemGen.get(item);
         if (gens.isEmpty()) {
             return;
         }
-        
+
         ServerTaskList.of(entity.getServer()).addTask(() -> {
             for (CustomPortalGeneration gen : gens) {
                 boolean result = gen.perform(
-                    ((ServerLevel) entity.level()),
+                    ((World) entity.level()),
                     entity.blockPosition(),
                     entity
                 );
@@ -219,7 +219,7 @@ public class CustomPortalGenManager {
             return true;
         });
     }
-    
+
     public void onBeforeConventionalDimensionChange(
         ServerPlayer player
     ) {
@@ -227,25 +227,25 @@ public class CustomPortalGenManager {
             player.getUUID(), new WithDim<>(player.level().dimension(), player.position())
         );
     }
-    
+
     public void onAfterConventionalDimensionChange(
         ServerPlayer player
     ) {
         UUID uuid = player.getUUID();
         if (playerPosBeforeTravel.containsKey(uuid)) {
             WithDim<Vec3> startCoord = playerPosBeforeTravel.get(uuid);
-            
-            ServerLevel startWorld = player.server.getLevel(startCoord.dimension());
+
+            World startWorld = player.server.getLevel(startCoord.dimension());
             if (startWorld == null) {
                 LOGGER.error("Cannot find world {}", startCoord.dimension());
                 return;
             }
-            
+
             BlockPos startPos = BlockPos.containing(startCoord.value());
-            
+
             for (CustomPortalGeneration gen : convGen) {
                 boolean succeeded = gen.perform(startWorld, startPos, player);
-                
+
                 if (succeeded) {
                     playerPosBeforeTravel.remove(uuid);
                     return;

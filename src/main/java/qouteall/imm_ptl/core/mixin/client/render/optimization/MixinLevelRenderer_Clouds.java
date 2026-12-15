@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.mixin.client.render.optimization;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -23,29 +23,29 @@ import qouteall.imm_ptl.core.render.context_management.RenderStates;
 // avoiding rebuild the cloud mesh every time
 @Mixin(LevelRenderer.class)
 public abstract class MixinLevelRenderer_Clouds {
-    
+
     @Shadow
     private int prevCloudX;
-    
+
     @Shadow
     private int prevCloudY;
-    
+
     @Shadow
     private int prevCloudZ;
-    
+
     @Shadow
     @Nullable
     private VertexBuffer cloudBuffer;
-    
+
     @Shadow
-    private ClientLevel level;
-    
+    private World level;
+
     @Shadow
     private boolean generateClouds;
-    
+
     @Shadow
     private int ticks;
-    
+
     @Inject(
         method = "renderClouds",
         at = @At("HEAD")
@@ -56,12 +56,12 @@ public abstract class MixinLevelRenderer_Clouds {
         if (RenderStates.getRenderedPortalNum() == 0) {
             return;
         }
-        
+
         if (IPGlobal.cloudOptimization) {
             portal_onBeginCloudRendering(partialTick, camX, camY, camZ);
         }
     }
-    
+
     @Inject(
         method = "renderClouds",
         at = @At("RETURN")
@@ -70,37 +70,37 @@ public abstract class MixinLevelRenderer_Clouds {
         if (RenderStates.getRenderedPortalNum() == 0) {
             return;
         }
-        
+
         if (IPGlobal.cloudOptimization) {
             portal_onEndCloudRendering();
         }
     }
-    
+
     private void portal_yieldCloudContext(CloudContext context) {
         Vec3 cloudsColor = this.level.getCloudColor(RenderStates.getPartialTick());
-        
+
         context.lastCloudsBlockX = prevCloudX;
         context.lastCloudsBlockY = prevCloudY;
         context.lastCloudsBlockZ = prevCloudZ;
         context.cloudsBuffer = cloudBuffer;
         context.dimension = level.dimension();
         context.cloudColor = cloudsColor;
-        
+
         cloudBuffer = null;
         generateClouds = true;
     }
-    
+
     private void portal_loadCloudContext(CloudContext context) {
         Validate.isTrue(context.dimension == level.dimension());
-        
+
         prevCloudX = context.lastCloudsBlockX;
         prevCloudY = context.lastCloudsBlockY;
         prevCloudZ = context.lastCloudsBlockZ;
         cloudBuffer = context.cloudsBuffer;
-        
+
         generateClouds = false;
     }
-    
+
     /**
      * {@link LevelRenderer#renderClouds}
      */
@@ -125,21 +125,21 @@ public abstract class MixinLevelRenderer_Clouds {
         int kx = (int) Math.floor(i);
         int ky = (int) Math.floor(j / 4.0D);
         int kz = (int) Math.floor(k);
-        
+
         @Nullable CloudContext context = CloudContext.findAndTakeContext(
             kx, ky, kz, level.dimension(), cloudsColor
         );
-        
+
         if (context != null) {
             portal_loadCloudContext(context);
         }
     }
-    
+
     private void portal_onEndCloudRendering() {
         if (!generateClouds) {
             final CloudContext newContext = new CloudContext();
             portal_yieldCloudContext(newContext);
-            
+
             CloudContext.appendContext(newContext);
         }
     }

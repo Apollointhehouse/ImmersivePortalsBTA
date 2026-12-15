@@ -24,7 +24,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.IPGlobal;
@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 
 public class CommandStickItem extends Item {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static final Codec<Data> DATA_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
             Codec.STRING.fieldOf("command").forGetter(Data::command),
@@ -46,12 +46,12 @@ public class CommandStickItem extends Item {
                 .forGetter(Data::descriptionTranslationKeys)
         ).apply(instance, Data::new)
     );
-    
+
     public static final DataComponentType<Data> COMPONENT_TYPE =
         DataComponentType.<Data>builder()
             .persistent(DATA_CODEC)
             .build();
-    
+
     public record Data(
         String command, String nameTranslationKey, List<String> descriptionTranslationKeys
     ) {
@@ -64,13 +64,13 @@ public class CommandStickItem extends Item {
             }
             tag.put("descriptionTranslationKeys", listTag);
         }
-        
+
         public CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
             serialize(tag);
             return tag;
         }
-        
+
         public static Data deserialize(CompoundTag tag) {
             return new Data(
                 tag.getString("command"),
@@ -85,66 +85,66 @@ public class CommandStickItem extends Item {
             );
         }
     }
-    
+
     public static final LinkedHashMap<String, Data> BUILT_IN_COMMAND_STICK_TYPES = new LinkedHashMap<>();
-    
+
     public static void registerBuiltInCommandStick(Data data) {
         BUILT_IN_COMMAND_STICK_TYPES.put(data.command, data);
     }
-    
+
     public static final CommandStickItem instance = new CommandStickItem(
         new Item.Properties()
     );
-    
+
     public CommandStickItem(Properties settings) {
         super(settings);
     }
-    
+
     // display enchantment glint
     @Override
     public boolean isFoil(ItemStack stack) {
         return true;
     }
-    
+
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(World world, Player player, InteractionHand hand) {
         doUse(player, player.getItemInHand(hand));
         return super.use(world, player, hand);
     }
-    
+
     private void doUse(Player player, ItemStack stack) {
         if (player.level().isClientSide()) {
             return;
         }
-        
+
         if (canUseCommand(player)) {
             Data data = stack.get(COMPONENT_TYPE);
-            
+
             if (data == null) {
                 LOGGER.error("Missing component in command stick item {}", stack);
                 return;
             }
-            
+
             CommandSourceStack commandSource = player.createCommandSourceStack().withPermission(2);
-            
+
             MinecraftServer server = player.getServer();
             assert server != null;
             Commands commandManager = server.getCommands();
-            
+
             String command = data.command;
-            
+
             if (command.startsWith("/")) {
                 // it seems not accepting "/" in the beginning
                 command = command.substring(1);
             }
-            
+
             commandManager.performPrefixedCommand(commandSource, command);
         }
         else {
             sendMessage(player, Component.literal("No Permission"));
         }
     }
-    
+
     private static boolean canUseCommand(Player player) {
         if (IPGlobal.easeCommandStickPermission) {
             return true;// any player regardless of gamemode can use
@@ -153,68 +153,68 @@ public class CommandStickItem extends Item {
             return player.hasPermissions(2) || player.isCreative();
         }
     }
-    
+
     @Override
     public void appendHoverText(
         ItemStack stack, Item.TooltipContext tooltipContext,
         List<Component> tooltip, TooltipFlag tooltipFlag
     ) {
         super.appendHoverText(stack, tooltipContext, tooltip, tooltipFlag);
-        
+
         Data data = stack.get(COMPONENT_TYPE);
-        
+
         if (data == null) {
             return;
         }
-        
+
         Iterable<String> splitCommand = Splitter.fixedLength(40).split(data.command);
-        
+
         for (String commandPortion : splitCommand) {
             tooltip.add(Component.literal(commandPortion).withStyle(ChatFormatting.GOLD));
         }
-        
+
         for (String descriptionTranslationKey : data.descriptionTranslationKeys) {
             tooltip.add(Component.translatable(descriptionTranslationKey).withStyle(ChatFormatting.AQUA));
         }
-        
+
         tooltip.add(Component.translatable("imm_ptl.command_stick").withStyle(ChatFormatting.GRAY));
     }
-    
+
     @Override
     public @NotNull String getDescriptionId(ItemStack stack) {
         Data data = stack.get(COMPONENT_TYPE);
-        
+
         if (data == null) {
             return "";
         }
-        
+
         return data.nameTranslationKey;
     }
-    
+
     public static void sendMessage(Player player, Component message) {
         ((ServerPlayer) player).sendSystemMessage(message);
     }
-    
+
     public static void init() {
         Registry.register(
             BuiltInRegistries.DATA_COMPONENT_TYPE,
             "iportal:command_stick_data",
             COMPONENT_TYPE
         );
-        
+
         PortalCommand.createCommandStickCommandSignal.connect((player, command) -> {
             ItemStack itemStack = new ItemStack(instance, 1);
             Data data = new Data(
                 command, command, new ArrayList<>()
             );
-            
+
             itemStack.set(COMPONENT_TYPE, data);
-            
+
             player.getInventory().add(itemStack);
             player.inventoryMenu.broadcastChanges();
         });
     }
-    
+
     public static void addIntoCreativeTag(CreativeModeTab.Output entries) {
         for (Data data : BUILT_IN_COMMAND_STICK_TYPES.values()) {
             ItemStack stack = new ItemStack(instance);
@@ -222,7 +222,7 @@ public class CommandStickItem extends Item {
             entries.accept(stack);
         }
     }
-    
+
     public static void registerCommandStickTypes() {
         registerPortalSubCommandStick("delete_portal");
         registerPortalSubCommandStick("remove_connected_portals");
@@ -289,14 +289,14 @@ public class CommandStickItem extends Item {
         registerPortalSubCommandStick(
             "disable_default_animation", "nbt {defaultAnimation:{durationTicks:0}}"
         );
-        
+
         registerPortalSubCommandStick(
             "pause_animation", "animation pause"
         );
         registerPortalSubCommandStick(
             "resume_animation", "animation resume"
         );
-        
+
         registerPortalSubCommandStick(
             "rotate_around_y", "animation rotate_infinitely @s 0 1 0 1.0"
         );
@@ -316,14 +316,14 @@ public class CommandStickItem extends Item {
         registerPortalSubCommandStick(
             "clear_animation", "animation clear"
         );
-        
+
         registerPortalSubCommandStick(
             "sculpt", "shape sculpt"
         );
         registerPortalSubCommandStick(
             "reset_shape", "shape reset"
         );
-        
+
         registerBuiltInCommandStick(new Data(
             "/attribute @s minecraft:generic.scale modifier remove iportal:scaling",
             "imm_ptl.command.reset_iportal_scale",
@@ -344,7 +344,7 @@ public class CommandStickItem extends Item {
             "imm_ptl.command.block_on_feet",
             List.of()
         ));
-        
+
         registerPortalSubCommandStick(
             "goback"
         );
@@ -352,11 +352,11 @@ public class CommandStickItem extends Item {
             "show_wiki", "wiki"
         );
     }
-    
+
     private static Data registerPortalSubCommandStick(String name) {
         return registerPortalSubCommandStick(name, name);
     }
-    
+
     private static Data registerPortalSubCommandStick(String name, String subCommand) {
         Data data = new Data(
             "/portal " + subCommand,
@@ -366,5 +366,5 @@ public class CommandStickItem extends Item {
         registerBuiltInCommandStick(data);
         return data;
     }
-    
+
 }

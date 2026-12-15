@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Tuple;
@@ -19,7 +19,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -41,17 +41,17 @@ import java.util.function.Predicate;
 @SuppressWarnings("resource")
 public class BlockManipulationServer {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static record Context(
-        ServerLevel world,
+        World world,
         @Nullable BlockHitResult blockHitResult
     ) {
-    
+
     }
-    
+
     public static final ThreadLocal<Context> REDIRECT_CONTEXT =
         ThreadLocal.withInitial(() -> null);
-    
+
     /**
      * Use this event to conditionally disable cross portal block interaction.
      * The result will be ANDed.
@@ -66,18 +66,18 @@ public class BlockManipulationServer {
                 }
                 return true;
             });
-    
+
     private static boolean canPlayerReach(
-        ResourceKey<Level> dimension,
+        ResourceKey<World> dimension,
         ServerPlayer player,
         BlockPos requestPos
     ) {
         if (!canDoCrossPortalInteractionEvent.invoker().test(player)) {
             return false;
         }
-        
+
         double playerScale = ScaleUtils.computeBlockReachScale(player);
-        
+
         Vec3 pos = Vec3.atCenterOf(requestPos);
         Vec3 playerPos = player.position();
         double distanceSquare = 6 * 6 * 4 * 4 * playerScale * playerScale;
@@ -96,18 +96,18 @@ public class BlockManipulationServer {
                     distanceSquare * portal.getScale() * portal.getScale()
         );
     }
-    
-    public static Tuple<BlockHitResult, ResourceKey<Level>> getHitResultForPlacing(
-        Level world,
+
+    public static Tuple<BlockHitResult, ResourceKey<World>> getHitResultForPlacing(
+        World world,
         BlockHitResult blockHitResult
     ) {
         Direction side = blockHitResult.getDirection();
         Vec3 sideVec = Vec3.atLowerCornerOf(side.getNormal());
         BlockPos hitPos = blockHitResult.getBlockPos();
         Vec3 hitCenter = Vec3.atCenterOf(hitPos);
-        
+
         List<Portal> globalPortals = GlobalPortalStorage.getGlobalPortals(world);
-        
+
         Portal portal = globalPortals.stream().filter(p ->
             p.getNormal().dot(sideVec) < -0.9
                 && p.getPortalShape().isBoxInPortalProjection(
@@ -115,24 +115,24 @@ public class BlockManipulationServer {
                 new AABB(hitPos)
             ) && p.getDistanceToPlane(hitCenter) < 0.6
         ).findFirst().orElse(null);
-        
+
         if (portal == null) {
             return new Tuple<>(blockHitResult, world.dimension());
         }
-        
+
         Vec3 newCenter = portal.transformPoint(hitCenter.add(sideVec.scale(0.501)));
         BlockPos placingBlockPos = BlockPos.containing(newCenter);
-        
+
         BlockHitResult newHitResult = new BlockHitResult(
             Vec3.ZERO,
             side.getOpposite(),
             placingBlockPos,
             blockHitResult.isInside()
         );
-        
+
         return new Tuple<>(newHitResult, portal.getDestDim());
     }
-    
+
     public static class RemoteCallables {
         /**
          * {@link qouteall.imm_ptl.core.mixin.client.interaction.MixinMultiPlayerGameMode#ip_redirectPacket}
@@ -140,15 +140,15 @@ public class BlockManipulationServer {
         @SuppressWarnings("JavadocReference")
         public static void processPlayerActionPacket(
             ServerPlayer player,
-            ResourceKey<Level> dimension,
+            ResourceKey<World> dimension,
             byte[] packetBytes
         ) {
             FriendlyByteBuf buf = IPMcHelper.bytesToBuf(packetBytes);
             ServerboundPlayerActionPacket packet = ServerboundPlayerActionPacket.STREAM_CODEC.decode(buf);
-            
-            ServerLevel world = player.server.getLevel(dimension);
+
+            World world = player.server.getLevel(dimension);
             Validate.notNull(world, "missing %s", dimension.location());
-            
+
             withRedirect(
                 new Context(world, null),
                 () -> {
@@ -156,22 +156,22 @@ public class BlockManipulationServer {
                 }
             );
         }
-        
+
         /**
          * {@link qouteall.imm_ptl.core.mixin.client.interaction.MixinMultiPlayerGameMode#ip_redirectPacket}
          */
         @SuppressWarnings("JavadocReference")
         public static void processUseItemOnPacket(
             ServerPlayer player,
-            ResourceKey<Level> dimension,
+            ResourceKey<World> dimension,
             byte[] packetBytes
         ) {
             FriendlyByteBuf buf = IPMcHelper.bytesToBuf(packetBytes);
             ServerboundUseItemOnPacket packet = ServerboundUseItemOnPacket.STREAM_CODEC.decode(buf);
-            
-            ServerLevel world = player.server.getLevel(dimension);
+
+            World world = player.server.getLevel(dimension);
             Validate.notNull(world, "missing %s", dimension.location());
-            
+
             withRedirect(
                 new Context(world, packet.getHitResult()),
                 () -> {
@@ -180,11 +180,11 @@ public class BlockManipulationServer {
             );
         }
     }
-    
+
     public static void init() {
-    
+
     }
-    
+
     private static void withRedirect(
         Context context,
         Runnable runnable
@@ -200,21 +200,21 @@ public class BlockManipulationServer {
             REDIRECT_CONTEXT.set(original);
         }
     }
-    
+
     /**
      * {@link ServerGamePacketListenerImpl#handlePlayerAction(ServerboundPlayerActionPacket)}
      */
     @IPVanillaCopy
-    private static void doProcessPlayerAction(ServerLevel world, ServerPlayer player, ServerboundPlayerActionPacket packet) {
+    private static void doProcessPlayerAction(World world, ServerPlayer player, ServerboundPlayerActionPacket packet) {
         player.resetLastActionTime();
         BlockPos blockPos = packet.getPos();
         ServerboundPlayerActionPacket.Action action = packet.getAction();
-        
+
         if (!canPlayerReach(world.dimension(), player, blockPos)) {
             LOGGER.error("Reject cross-portal action {} {} {}", player, world, blockPos);
             return;
         }
-        
+
         if (isAttackingAction(action)) {
             player.gameMode.handleBlockBreakAction(
                 blockPos, action, packet.getDirection(),
@@ -223,31 +223,31 @@ public class BlockManipulationServer {
             player.connection.ackBlockChangesUpTo(packet.getSequence());
         }
     }
-    
+
     public static boolean isAttackingAction(ServerboundPlayerActionPacket.Action action) {
         return action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK ||
             action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK ||
             action == ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK;
     }
-    
+
     /**
      * {@link ServerGamePacketListenerImpl#handleUseItemOn(ServerboundUseItemOnPacket)}
      */
     @IPVanillaCopy
     private static void doProcessUseItemOn(
-        ServerLevel world, ServerPlayer player, ServerboundUseItemOnPacket packet
+        World world, ServerPlayer player, ServerboundUseItemOnPacket packet
     ) {
         player.connection.ackBlockChangesUpTo(packet.getSequence());
         InteractionHand hand = packet.getHand();
         BlockHitResult blockHitResult = packet.getHitResult();
-        ResourceKey<Level> dimension = world.dimension();
-        
+        ResourceKey<World> dimension = world.dimension();
+
         ItemStack itemStack = player.getItemInHand(hand);
-        
+
         if (!itemStack.isItemEnabled(world.enabledFeatures())) {
             return;
         }
-        
+
         BlockPos blockPos = blockHitResult.getBlockPos();
         Direction direction = blockHitResult.getDirection();
         player.resetLastActionTime();
@@ -256,7 +256,7 @@ public class BlockManipulationServer {
                 LOGGER.error("Reject cross-portal action {} {} {}", player, world, blockPos);
                 return;
             }
-            
+
             InteractionResult actionResult = player.gameMode.useItemOn(
                 player,
                 world,
@@ -268,13 +268,13 @@ public class BlockManipulationServer {
                 player.swing(hand, true);
             }
         }
-        
+
         PacketRedirection.sendRedirectedMessage(
             player,
             dimension,
             new ClientboundBlockUpdatePacket(world, blockPos)
         );
-        
+
         BlockPos offseted = blockPos.relative(direction);
         if (offseted.getY() >= world.getMinBuildHeight() && offseted.getY() < world.getMaxBuildHeight()) {
             PacketRedirection.sendRedirectedMessage(
@@ -284,8 +284,8 @@ public class BlockManipulationServer {
             );
         }
     }
-    
-    public static boolean validateReach(Player player, Level targetWorld, BlockPos targetPos) {
+
+    public static boolean validateReach(Player player, World targetWorld, BlockPos targetPos) {
         PortalUtils.PortalAwareRaytraceResult result = PortalUtils.portalAwareRayTrace(
             player.level(),
             player.getEyePosition(),
@@ -294,10 +294,10 @@ public class BlockManipulationServer {
             player,
             ClipContext.Block.COLLIDER
         );
-        
+
         return result != null
             && result.world() == targetWorld
             && result.hitResult().getBlockPos().distManhattan(targetPos) < 8;
     }
-    
+
 }

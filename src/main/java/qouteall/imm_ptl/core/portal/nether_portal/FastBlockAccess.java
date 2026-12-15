@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.nether_portal;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkSource;
@@ -29,10 +29,10 @@ public record FastBlockAccess(
     LevelChunkSection[] sections,
     int lowerCX, int lowerCY, int lowerCZ,
     int lX, int lY, int lZ,
-    Level world
+    World world
 ) {
     public static FastBlockAccess from(
-        Level world,
+        World world,
         ChunkPos centerChunkPos,
         int radiusChunks
     ) {
@@ -42,16 +42,16 @@ public record FastBlockAccess(
         int upperCX = centerChunkPos.x + radiusChunks;
         int upperCY = world.getMaxSection();
         int upperCZ = centerChunkPos.z + radiusChunks;
-        
+
         return from(world, lowerCX, upperCX, lowerCY, upperCY, lowerCZ, upperCZ);
     }
-    
+
     /**
      * Note: the upper chunk coord is inclusive.
      */
     @NotNull
     public static FastBlockAccess from(
-        Level world,
+        World world,
         int lowerCX, int upperCXExclusive,
         int lowerCY, int upperCYExclusive,
         int lowerCZ, int upperCZExclusive
@@ -59,7 +59,7 @@ public record FastBlockAccess(
         int lX = upperCXExclusive - lowerCX;
         int lY = upperCYExclusive - lowerCY;
         int lZ = upperCZExclusive - lowerCZ;
-        
+
         int minSectionY = world.getMinSection();
         int maxSectionYExclusive = world.getMaxSection();
         Validate.isTrue(
@@ -70,7 +70,7 @@ public record FastBlockAccess(
             upperCYExclusive <= maxSectionYExclusive,
             "Max section Y out of range"
         );
-        
+
         ChunkSource chunkSource = world.getChunkSource();
         LevelChunkSection[] sections = new LevelChunkSection[lX * lY * lZ];
         for (int cx = lowerCX; cx < upperCXExclusive; cx++) {
@@ -90,28 +90,28 @@ public record FastBlockAccess(
                 }
             }
         }
-        
+
         return new FastBlockAccess(
             sections, lowerCX, lowerCY, lowerCZ, lX, lY, lZ, world
         );
     }
-    
+
     public @NotNull BlockState getBlockState(
         int x, int y, int z
     ) {
         int cx = x >> 4;
         int cy = y >> 4;
         int cz = z >> 4;
-        
+
         LevelChunkSection section = getSection(cx, cy, cz);
-        
+
         if (section == null) {
             return Blocks.AIR.defaultBlockState();
         }
-        
+
         return section.getBlockState(x & 15, y & 15, z & 15);
     }
-    
+
     public @Nullable LevelChunkSection getSection(
         int cx, int cy, int cz
     ) {
@@ -121,14 +121,14 @@ public record FastBlockAccess(
         ) {
             return null;
         }
-        
+
         int index = (cx - lowerCX) +
             (cy - lowerCY) * lX +
             (cz - lowerCZ) * lX * lY;
-        
+
         return sections[index];
     }
-    
+
     public Stream<SectionPos> sectionPoses() {
         return IntStream.range(0, lY).boxed()
             .flatMap(y -> IntStream.range(0, lZ).boxed()
@@ -139,7 +139,7 @@ public record FastBlockAccess(
                 )
             );
     }
-    
+
     public Stream<ChunkPos> chunkPoses() {
         return IntStream.range(0, lZ)
             .boxed()
@@ -149,41 +149,41 @@ public record FastBlockAccess(
                 ))
             );
     }
-    
+
     public int minSectionX() {
         return lowerCX;
     }
-    
+
     public int minSectionY() {
         return lowerCY;
     }
-    
+
     public int minSectionZ() {
         return lowerCZ;
     }
-    
+
     public int maxSectionXInclusive() {
         return lowerCX + lX - 1;
     }
-    
+
     public int maxSectionYInclusive() {
         return lowerCY + lY - 1;
     }
-    
+
     public int maxSectionZInclusive() {
         return lowerCZ + lZ - 1;
     }
-    
+
     public int maxSectionXExclusive() {
         return lowerCX + lX;
     }
-    
+
     public int maxSectionYExclusive() {
         return lowerCY + lY;
     }
-    
+
     public int maxSectionZExclusive() {
         return lowerCZ + lZ;
     }
-    
+
 }

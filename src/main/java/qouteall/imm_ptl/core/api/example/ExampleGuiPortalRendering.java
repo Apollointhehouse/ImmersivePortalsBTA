@@ -10,10 +10,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import qouteall.imm_ptl.core.CHelper;
@@ -59,13 +59,13 @@ public class ExampleGuiPortalRendering {
      */
     @Environment(EnvType.CLIENT)
     private static RenderTarget frameBuffer;
-    
+
     /**
      * A weak hash map storing ChunkLoader objects for each players
      */
     private static final WeakHashMap<ServerPlayer, ChunkLoader>
         chunkLoaderMap = new WeakHashMap<>();
-    
+
     /**
      * Remove the GUI portal chunk loader for a player
      */
@@ -75,21 +75,21 @@ public class ExampleGuiPortalRendering {
             PortalAPI.removeChunkLoaderForPlayer(player, chunkLoader);
         }
     }
-    
-    public static void onCommandExecuted(ServerPlayer player, ServerLevel world, Vec3 pos) {
+
+    public static void onCommandExecuted(ServerPlayer player, World world, Vec3 pos) {
         removeChunkLoaderFor(player);
-        
+
         ChunkLoader chunkLoader = new ChunkLoader(
             new DimensionalChunkPos(
                 world.dimension(), new ChunkPos(BlockPos.containing(pos))
             ),
             8
         );
-        
+
         // Add the per-player additional chunk loader
         PortalAPI.addChunkLoaderForPlayer(player, chunkLoader);
         chunkLoaderMap.put(player, chunkLoader);
-        
+
         // Tell the client to open the screen
         McRemoteProcedureCall.tellClientToInvoke(
             player,
@@ -99,11 +99,11 @@ public class ExampleGuiPortalRendering {
         );
         /**{@link RemoteCallables#clientActivateExampleGuiPortal(ResourceKey, Vec3)}*/
     }
-    
+
     public static class RemoteCallables {
         @Environment(EnvType.CLIENT)
         public static void clientActivateExampleGuiPortal(
-            ResourceKey<Level> dimension,
+            ResourceKey<World> dimension,
             Vec3 position
         ) {
             if (frameBuffer == null) {
@@ -111,45 +111,45 @@ public class ExampleGuiPortalRendering {
                 // because it will be automatically resized when rendering
                 frameBuffer = new TextureTarget(2, 2, true, true);
             }
-            
+
             Minecraft.getInstance().setScreen(new GuiPortalScreen(dimension, position));
         }
-        
+
         public static void serverRemoveChunkLoader(ServerPlayer player) {
             removeChunkLoaderFor(player);
         }
     }
-    
+
     @Environment(EnvType.CLIENT)
     public static class GuiPortalScreen extends Screen {
-        
-        private final ResourceKey<Level> viewingDimension;
-        
+
+        private final ResourceKey<World> viewingDimension;
+
         private final Vec3 viewingPosition;
-        
-        public GuiPortalScreen(ResourceKey<Level> viewingDimension, Vec3 viewingPosition) {
+
+        public GuiPortalScreen(ResourceKey<World> viewingDimension, Vec3 viewingPosition) {
             super(Component.literal("GUI Portal Example"));
             this.viewingDimension = viewingDimension;
             this.viewingPosition = viewingPosition;
         }
-        
+
         @Override
         public void onClose() {
             super.onClose();
-            
+
             // Tell the server to remove the additional chunk loader
             McRemoteProcedureCall.tellServerToInvoke(
                 "qouteall.imm_ptl.core.api.example.ExampleGuiPortalRendering.RemoteCallables.serverRemoveChunkLoader"
             );
         }
-        
+
         @Override
         public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
             super.render(guiGraphics, mouseX, mouseY, delta);
-            
+
             double t1 = CHelper.getSmoothCycles(503);
             double t2 = CHelper.getSmoothCycles(197);
-            
+
             // Determine the camera transformation
             Matrix4f cameraTransformation = new Matrix4f();
             cameraTransformation.identity();
@@ -159,12 +159,12 @@ public class ExampleGuiPortalRendering {
                     t1 * 360
                 ).toMatrix()
             );
-            
+
             // Determine the camera position
             Vec3 cameraPosition = this.viewingPosition.add(
                 new Vec3(Math.cos(t2 * 2 * Math.PI), 0, Math.sin(t2 * 2 * Math.PI)).scale(30)
             );
-            
+
             // Create the world render info
             WorldRenderInfo worldRenderInfo = new WorldRenderInfo.Builder()
                 .setWorld(ClientWorldLoader.getWorld(viewingDimension))
@@ -178,10 +178,10 @@ public class ExampleGuiPortalRendering {
                 .setDoRenderSky(false)
                 .setHasFog(false)
                 .build();
-            
+
             // Ask it to render the world into the framebuffer the next frame
             GuiPortalRendering.submitNextFrameRendering(worldRenderInfo, frameBuffer);
-            
+
             // Draw the framebuffer
             int h = minecraft.getWindow().getHeight();
             int w = minecraft.getWindow().getWidth();
@@ -192,29 +192,29 @@ public class ExampleGuiPortalRendering {
                 (int) (w * 0.2f), (int) (w * 0.8f),
                 (int) (h * 0.2f), (int) (h * 0.8f)
             );
-            
+
             guiGraphics.drawCenteredString(
                 this.font, this.title, this.width / 2, 70, 16777215
             );
         }
-        
+
         @Override
         public boolean isPauseScreen() {
             return false;
         }
-        
+
         // close when E is pressed
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (super.keyPressed(keyCode, scanCode, modifiers)) {
                 return true;
             }
-            
+
             if (minecraft.options.keyInventory.matches(keyCode, scanCode)) {
                 this.onClose();
                 return true;
             }
-            
+
             return false;
         }
     }

@@ -4,7 +4,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
@@ -33,7 +33,7 @@ import java.util.Stack;
  */
 @Environment(EnvType.CLIENT)
 public class VisibleSectionDiscovery {
-    
+
     private static ImmPtlViewArea builtChunks;
     private static Frustum vanillaFrustum;
     private static ObjectArrayList<RenderSection> resultHolder;
@@ -41,9 +41,9 @@ public class VisibleSectionDiscovery {
     private static SectionPos cameraSectionPos;
     private static long timeMark;
     private static int viewDistance;
-    
+
     public static void discoverVisibleSections(
-        ClientLevel world,
+        World world,
         ImmPtlViewArea builtChunks_,
         Camera camera,
         Frustum vanillaFrustum_,
@@ -52,25 +52,25 @@ public class VisibleSectionDiscovery {
         builtChunks = builtChunks_;
         vanillaFrustum = vanillaFrustum_;
         resultHolder = resultHolder_;
-        
+
         resultHolder.clear();
         tempQueue.clear();
-        
+
         updateViewDistance();
-        
+
         timeMark = System.nanoTime();
-        
+
         Vec3 cameraPos = camera.getPosition();
         vanillaFrustum.prepare(cameraPos.x, cameraPos.y, cameraPos.z);
         cameraSectionPos = SectionPos.of(BlockPos.containing(cameraPos));
-        
+
         SectionPos modifiedVisibleSectionIterationOrigin = null;
         if (PortalRendering.isRendering()) {
             Portal renderingPortal = PortalRendering.getRenderingPortal();
             modifiedVisibleSectionIterationOrigin = renderingPortal.getPortalShape()
                 .getModifiedVisibleSectionIterationOrigin(renderingPortal, cameraPos);
         }
-        
+
         if (modifiedVisibleSectionIterationOrigin != null) {
             checkSection(
                 modifiedVisibleSectionIterationOrigin.getX(),
@@ -93,14 +93,14 @@ public class VisibleSectionDiscovery {
                 true
             );
         }
-        
+
         // breadth-first searching
         while (!tempQueue.isEmpty()) {
             RenderSection curr = tempQueue.poll();
             int cx = SectionPos.blockToSectionCoord(curr.getOrigin().getX());
             int cy = SectionPos.blockToSectionCoord(curr.getOrigin().getY());
             int cz = SectionPos.blockToSectionCoord(curr.getOrigin().getZ());
-            
+
             checkSection(cx + 1, cy, cz, false);
             checkSection(cx - 1, cy, cz, false);
             checkSection(cx, cy + 1, cz, false);
@@ -108,26 +108,26 @@ public class VisibleSectionDiscovery {
             checkSection(cx, cy, cz + 1, false);
             checkSection(cx, cy, cz - 1, false);
         }
-        
+
         // avoid memory leak
         resultHolder = null;
         builtChunks = null;
         vanillaFrustum = null;
     }
-    
+
     private static void updateViewDistance() {
         int distance = WorldRenderInfo.getRenderDistance();
         viewDistance = PerformanceLevel.getPortalRenderingDistance(
             ClientPerformanceMonitor.level, distance
         );
     }
-    
+
     // NOTE the vanilla frustum culling code may wrongly cull the first section
     private static boolean isVisible(RenderSection builtChunk) {
         AABB box = builtChunk.getBoundingBox();
         return vanillaFrustum.isVisible(box);
     }
-    
+
     private static void discoverBottomOrTopLayerVisibleChunks(int cy) {
         BlockTraverse.<Object>searchOnPlane(
             cameraSectionPos.x(),
@@ -139,7 +139,7 @@ public class VisibleSectionDiscovery {
             }
         );
     }
-    
+
     private static void checkSection(int cx, int cy, int cz, boolean skipFrustumTest) {
         if (Math.abs(cx - cameraSectionPos.x()) > viewDistance) {
             return;
@@ -150,7 +150,7 @@ public class VisibleSectionDiscovery {
         if (Math.abs(cz - cameraSectionPos.z()) > viewDistance) {
             return;
         }
-        
+
         RenderSection builtChunk =
             builtChunks.rawFetch(cx, cy, cz, timeMark);
         if (builtChunk != null) {
@@ -164,9 +164,9 @@ public class VisibleSectionDiscovery {
             }
         }
     }
-    
+
     private static final Stack<ObjectArrayList<RenderSection>> listCaches = new Stack<>();
-    
+
     public static ObjectArrayList<RenderSection> takeList() {
         if (listCaches.isEmpty()) {
             return new ObjectArrayList<>();
@@ -175,25 +175,25 @@ public class VisibleSectionDiscovery {
             return listCaches.pop();
         }
     }
-    
+
     public static void returnList(ObjectArrayList<RenderSection> list) {
         list.clear();// avoid memory leak
         listCaches.push(list);
     }
-    
+
     public static void init() {
         IPCGlobal.CLIENT_CLEANUP_EVENT.register(VisibleSectionDiscovery::cleanUp);
-        
+
         ClientWorldLoader.CLIENT_DIMENSION_DYNAMIC_REMOVE_EVENT.register((dim) -> {
             cleanUp();
         });
     }
-    
+
     private static void cleanUp() {
         listCaches.clear();
         resultHolder = null;
         builtChunks = null;
         vanillaFrustum = null;
     }
-    
+
 }

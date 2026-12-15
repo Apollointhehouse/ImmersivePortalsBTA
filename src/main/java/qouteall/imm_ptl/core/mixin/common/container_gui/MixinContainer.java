@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,16 +29,16 @@ public interface MixinContainer {
         @Local BlockEntity blockEntity
     ) {
         Boolean originalResult = operation.call(player, blockPos, distance);
-        
+
         if (!originalResult) {
             BlockPos targetPos = blockEntity.getBlockPos();
-            Level targetWorld = blockEntity.getLevel();
-            
+            World targetWorld = blockEntity.getLevel();
+
             return BlockManipulationServer.validateReach(player, targetWorld, targetPos);
         }
         else {
             return true;
         }
     }
-    
+
 }

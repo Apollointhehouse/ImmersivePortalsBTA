@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import org.apache.commons.lang3.Validate;
@@ -27,12 +27,12 @@ public class OneWayForm extends PortalGenForm {
             Codec.BOOL.optionalFieldOf("breakable", true).forGetter(o -> o.breakable)
         ).apply(instance, instance.stable(OneWayForm::new));
     });
-    
+
     public final SimpleBlockPredicate frameBlock;
     public final SimpleBlockPredicate areaBlock;
     public final boolean biFaced;
     public final boolean breakable;
-    
+
     public OneWayForm(
         SimpleBlockPredicate frameBlock, SimpleBlockPredicate areaBlock,
         boolean biFaced, boolean breakable
@@ -42,49 +42,49 @@ public class OneWayForm extends PortalGenForm {
         this.biFaced = biFaced;
         this.breakable = breakable;
     }
-    
+
     @Override
     public MapCodec<? extends PortalGenForm> getCodec() {
         return CODEC;
     }
-    
+
     @Override
     public PortalGenForm getReverse() {
         return this;
     }
-    
+
     @Override
     public boolean perform(
-        CustomPortalGeneration cpg, ServerLevel fromWorld,
-        BlockPos startingPos, ServerLevel toWorld, @Nullable Entity triggeringEntity
+        CustomPortalGeneration cpg, World fromWorld,
+        BlockPos startingPos, World toWorld, @Nullable Entity triggeringEntity
     ) {
-        
+
         if (!NetherPortalGeneration.checkPortalGeneration(fromWorld, startingPos)) {
             return false;
         }
-        
+
         BlockPortalShape fromShape = NetherPortalGeneration.findFrameShape(
             fromWorld, startingPos,
             areaBlock, frameBlock
         );
-        
+
         if (fromShape == null) {
             return false;
         }
-        
+
         // clear the area
         for (BlockPos areaPos : fromShape.area) {
             fromWorld.setBlockAndUpdate(areaPos, Blocks.AIR.defaultBlockState());
         }
-        
+
         if (breakable) {
             NetherPortalGeneration.fillInPlaceHolderBlocks(fromWorld, fromShape);
         }
-        
+
         GeneralBreakablePortal portal = GeneralBreakablePortal.ENTITY_TYPE.create(fromWorld);
         Validate.notNull(portal);
         fromShape.initPortalPosAxisShape(portal, Direction.AxisDirection.POSITIVE);
-        
+
         if (triggeringEntity == null) {
             portal.setDestination(portal.getOriginPos().add(0, 10, 0));
             portal.setDestinationDimension(fromWorld.dimension());
@@ -93,33 +93,33 @@ public class OneWayForm extends PortalGenForm {
             portal.setDestination(triggeringEntity.getEyePosition(1));
             portal.setDestinationDimension(triggeringEntity.level().dimension());
         }
-        
+
         portal.blockPortalShape = fromShape;
         portal.markOneWay();
         McHelper.spawnServerEntity(portal);
-        
+
         GeneralBreakablePortal[] resultPortals = null;
-        
+
         if (biFaced) {
             GeneralBreakablePortal flippedPortal = PortalAPI.createFlippedPortal(portal);
             flippedPortal.blockPortalShape = fromShape;
             flippedPortal.markOneWay();
             McHelper.spawnServerEntity(flippedPortal);
-            
+
             resultPortals = new GeneralBreakablePortal[]{portal, flippedPortal};
         }
         else {
             resultPortals = new GeneralBreakablePortal[]{portal};
         }
-        
+
         if (!breakable) {
             for (GeneralBreakablePortal p : resultPortals) {
                 p.unbreakable = true;
             }
         }
-        
+
         cpg.onPortalsGenerated(resultPortals);
-        
+
         return true;
     }
 }

@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.level.block.state.BlockState;
 import qouteall.imm_ptl.core.portal.custom_portal_gen.SimpleBlockPredicate;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
@@ -12,10 +12,10 @@ import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
 import java.util.function.Predicate;
 
 public class HeterogeneousForm extends NetherPortalLikeForm {
-    
+
     public final SimpleBlockPredicate areaBlock;
     public final SimpleBlockPredicate frameBlock;
-    
+
     public static final MapCodec<HeterogeneousForm> CODEC = RecordCodecBuilder.mapCodec(instance -> {
         return instance.group(
             Codec.BOOL.fieldOf("generate_frame_if_not_found").forGetter(o -> o.generateFrameIfNotFound),
@@ -23,7 +23,7 @@ public class HeterogeneousForm extends NetherPortalLikeForm {
             SimpleBlockPredicate.CODEC.fieldOf("frame_block").forGetter(o -> o.frameBlock)
         ).apply(instance, HeterogeneousForm::new);
     });
-    
+
     public HeterogeneousForm(
         boolean generateFrameIfNotFound, SimpleBlockPredicate areaBlock, SimpleBlockPredicate frameBlock
     ) {
@@ -31,9 +31,9 @@ public class HeterogeneousForm extends NetherPortalLikeForm {
         this.areaBlock = areaBlock;
         this.frameBlock = frameBlock;
     }
-    
+
     @Override
-    public void generateNewFrame(ServerLevel fromWorld, BlockPortalShape fromShape, ServerLevel toWorld, BlockPortalShape toShape) {
+    public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
         //clone
         BlockPos offset = toShape.innerAreaBox.l.subtract(fromShape.innerAreaBox.l);
         fromShape.frameAreaWithoutCorner.forEach(blockPos -> {
@@ -43,27 +43,27 @@ public class HeterogeneousForm extends NetherPortalLikeForm {
             );
         });
     }
-    
+
     @Override
     public Predicate<BlockState> getOtherSideFramePredicate() {
         return frameBlock;
     }
-    
+
     @Override
     public Predicate<BlockState> getThisSideFramePredicate() {
         return frameBlock;
     }
-    
+
     @Override
     public Predicate<BlockState> getAreaPredicate() {
         return areaBlock;
     }
-    
+
     @Override
     public MapCodec<? extends PortalGenForm> getCodec() {
         return CODEC;
     }
-    
+
     @Override
     public PortalGenForm getReverse() {
         return new HeterogeneousForm(

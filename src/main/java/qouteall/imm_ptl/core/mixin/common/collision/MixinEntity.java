@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -36,50 +36,50 @@ import qouteall.q_misc_util.my_util.CountDownInt;
 
 @Mixin(Entity.class)
 public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
-    
+
     @Nullable
     @Unique
     private PortalCollisionHandler ip_portalCollisionHandler;
-    
+
     @Shadow
-    private Level level;
-    
+    private World level;
+
     @Shadow
     protected abstract Vec3 collide(Vec3 vec3d_1);
-    
+
     @Shadow
     public abstract Component getName();
-    
+
     @Shadow
     public abstract double getX();
-    
+
     @Shadow
     public abstract double getY();
-    
+
     @Shadow
     public abstract double getZ();
-    
-    
+
+
     @Shadow
     public int tickCount;
-    
+
     @Shadow
     protected abstract void unsetRemoved();
-    
+
     @Shadow
     private Vec3 position;
-    
+
     @Shadow
     private BlockPos blockPosition;
-    
+
     @Shadow
     private ChunkPos chunkPosition;
-    
+
     @Shadow @Final private static Logger LOGGER;
     @Shadow private @Nullable BlockState inBlockState;
     @Unique
     private static final CountDownInt IMM_PTL_LOG_COUNTER = new CountDownInt(20);
-    
+
     @Redirect(
         method = "Lnet/minecraft/world/entity/Entity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V",
         at = @At(
@@ -98,7 +98,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
                 }
             }
         }
-        
+
         if (attemptedMove.lengthSqr() > 60 * 60) {
             // avoid loading too many chunks in collision calculation and lag the server
             if (IMM_PTL_LOG_COUNTER.tryDecrement()) {
@@ -108,10 +108,10 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
                     new Throwable()
                 );
             }
-            
+
             return Vec3.ZERO;
         }
-        
+
         if (!IPGlobal.crossPortalCollision
             || ip_portalCollisionHandler == null
             || !ip_portalCollisionHandler.hasCollisionEntry()
@@ -119,11 +119,11 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             Vec3 normalCollisionResult = collide(attemptedMove);
             return normalCollisionResult;
         }
-        
+
         Vec3 result = ip_portalCollisionHandler.handleCollision(
             (Entity) (Object) this, attemptedMove
         );
-        
+
         if (result.lengthSqr() > 20 * 20) {
             if (IMM_PTL_LOG_COUNTER.tryDecrement()) {
                 LOGGER.error(
@@ -133,10 +133,10 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             }
             return Vec3.ZERO;
         }
-        
+
         return result;
     }
-    
+
     //don't burn when jumping into end portal
     // TODO make it work for all portals
     @Inject(
@@ -150,7 +150,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             cir.cancel();
         }
     }
-    
+
     @Redirect(
         method = "Lnet/minecraft/world/entity/Entity;checkInsideBlocks()V",
         at = @At(
@@ -161,7 +161,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
     private AABB redirectBoundingBoxInCheckingBlockCollision(Entity entity) {
         return ip_getActiveCollisionBox(entity.getBoundingBox());
     }
-    
+
     @Inject(
         method = "checkInsideBlocks",
         at = @At(
@@ -177,7 +177,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             ci.cancel();
         }
     }
-    
+
     // avoid suffocation when colliding with a portal on wall
     @Inject(method = "Lnet/minecraft/world/entity/Entity;isInWall()Z", at = @At("HEAD"), cancellable = true)
     private void onIsInsideWall(CallbackInfoReturnable<Boolean> cir) {
@@ -185,7 +185,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             cir.setReturnValue(false);
         }
     }
-    
+
     // for teleportation debug
     @Inject(
         method = "Lnet/minecraft/world/entity/Entity;setPosRaw(DDD)V",
@@ -193,7 +193,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
     )
     private void onSetPos(double nx, double ny, double nz, CallbackInfo ci) {
         Entity this_ = (Entity) (Object) this;
-        
+
         if (this_ instanceof Player) {
             if (IPGlobal.teleportationDebugEnabled) {
                 if (Math.abs(getX() - nx) > 10 ||
@@ -212,7 +212,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             }
         }
     }
-    
+
     // fix climbing onto ladder cross portal
     @Inject(method = "getInBlockState", at = @At("HEAD"), cancellable = true)
     private void onGetInBlockState(CallbackInfoReturnable<BlockState> cir) {
@@ -223,12 +223,12 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
                 BlockPos remoteLandingPos = BlockPos.containing(
                     collidingPortal.transformPoint(this_.position())
                 );
-                
-                Level destinationWorld = collidingPortal.getDestinationWorld();
-                
+
+                World destinationWorld = collidingPortal.getDestinationWorld();
+
                 if (destinationWorld.hasChunkAt(remoteLandingPos)) {
                     BlockState result = destinationWorld.getBlockState(remoteLandingPos);
-                    
+
                     if (!result.isAir()) {
                         cir.setReturnValue(result);
                         cir.cancel();
@@ -237,7 +237,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             }
         }
     }
-    
+
 //    // IDEA's conditional breakpoint hurts performance
 //    @Inject(
 //        method = "setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V",
@@ -249,7 +249,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
 //            int i = 0;
 //        }
 //    }
-    
+
     @Override
     public Portal ip_getCollidingPortal() {
         if (ip_portalCollisionHandler == null) {
@@ -260,34 +260,34 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
         }
         return ip_portalCollisionHandler.portalCollisions.get(0).portal;
     }
-    
+
     // this should be called between the range of updating last tick pos and calculating movement
     // because between these two operations, this tick pos is the same as last tick pos
     // CollisionHelper.getStretchedBoundingBox uses the difference between this tick pos and last tick pos
     @Override
     public void ip_tickCollidingPortal() {
         Entity this_ = (Entity) (Object) this;
-        
+
         if (ip_portalCollisionHandler != null) {
             ip_portalCollisionHandler.update(this_);
         }
-        
+
         if (level.isClientSide) {
             IPMcHelper.onClientEntityTick(this_);
         }
     }
-    
+
     @Override
     public void ip_notifyCollidingWithPortal(Entity portal) {
         Entity this_ = (Entity) (Object) this;
-        
+
         if (ip_portalCollisionHandler == null) {
             ip_portalCollisionHandler = new PortalCollisionHandler();
         }
-        
+
         ip_portalCollisionHandler.notifyCollidingWithPortal(this_, ((Portal) portal));
     }
-    
+
     @Override
     public boolean ip_isCollidingWithPortal() {
         if (ip_portalCollisionHandler == null) {
@@ -295,7 +295,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
         }
         return ip_portalCollisionHandler.hasCollisionEntry();
     }
-    
+
     @Override
     public boolean ip_isRecentlyCollidingWithPortal() {
         if (ip_portalCollisionHandler == null) {
@@ -303,12 +303,12 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
         }
         return ip_portalCollisionHandler.isRecentlyCollidingWithPortal((Entity) (Object) this);
     }
-    
+
     @Override
     public void ip_unsetRemoved() {
         unsetRemoved();
     }
-    
+
     /**
      * {@link Entity#setPosRaw(double, double, double)}
      */
@@ -318,7 +318,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
         double x = newPos.x;
         double y = newPos.y;
         double z = newPos.z;
-        
+
         if (this.position.x != x || this.position.y != y || this.position.z != z) {
             this.position = new Vec3(x, y, z);
             int bx = Mth.floor(x);
@@ -338,30 +338,30 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             }
         }
     }
-    
+
     @Override
     public void ip_clearCollidingPortal() {
         ip_portalCollisionHandler = null;
     }
-    
+
     @Nullable
     @Override
     public AABB ip_getActiveCollisionBox(AABB originalBox) {
         Entity this_ = (Entity) (Object) this;
-        
+
         if (ip_portalCollisionHandler == null) {
             return originalBox;
         }
-        
+
         return ip_portalCollisionHandler.getActiveCollisionBox(this_, originalBox);
     }
-    
+
     @Nullable
     @Override
     public PortalCollisionHandler ip_getPortalCollisionHandler() {
         return ip_portalCollisionHandler;
     }
-    
+
     @Override
     public PortalCollisionHandler ip_getOrCreatePortalCollisionHandler() {
         if (ip_portalCollisionHandler == null) {
@@ -369,17 +369,17 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
         }
         return ip_portalCollisionHandler;
     }
-    
+
     @Override
     public void ip_setPortalCollisionHandler(@Nullable PortalCollisionHandler handler) {
         ip_portalCollisionHandler = handler;
     }
-    
+
     @Override
-    public void ip_setWorld(Level world) {
+    public void ip_setWorld(World world) {
         this.level = world;
     }
-    
+
     // don't use game time because client game time may jump due to time synchronization
     private long ip_getStableTiming() {
         return tickCount;

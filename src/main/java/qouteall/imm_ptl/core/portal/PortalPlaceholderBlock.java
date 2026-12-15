@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -49,7 +49,7 @@ public class PortalPlaceholderBlock extends Block {
         16.0D,
         10.0D
     );
-    
+
     public static final PortalPlaceholderBlock instance = new PortalPlaceholderBlock(
         FabricBlockSettings.create()
             .noCollission()
@@ -59,7 +59,7 @@ public class PortalPlaceholderBlock extends Block {
             .noLootTable()
             .lightLevel((s) -> 15)
     );
-    
+
     public PortalPlaceholderBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(
@@ -68,7 +68,7 @@ public class PortalPlaceholderBlock extends Block {
             )
         );
     }
-    
+
     @Override
     public VoxelShape getShape(
         BlockState state, BlockGetter world, BlockPos blockPos, CollisionContext shapeContext
@@ -83,12 +83,12 @@ public class PortalPlaceholderBlock extends Block {
                 return X_AABB;
         }
     }
-    
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AXIS);
     }
-    
+
     @Override
     public BlockState updateShape(
         BlockState thisState,
@@ -99,11 +99,11 @@ public class PortalPlaceholderBlock extends Block {
         BlockPos neighborPos
     ) {
         if (!worldAccess.isClientSide()) {
-            if (worldAccess instanceof Level) {
-                Level world = (Level) worldAccess;
-                
+            if (worldAccess instanceof World) {
+                World world = (World) worldAccess;
+
                 world.getProfiler().push("portal_placeholder");
-                
+
                 Direction.Axis axis = thisState.getValue(AXIS);
                 if (direction.getAxis() != axis) {
                     McHelper.findEntitiesRough(
@@ -118,11 +118,11 @@ public class PortalPlaceholderBlock extends Block {
                         }
                     );
                 }
-                
+
                 world.getProfiler().pop();
             }
         }
-        
+
         return super.updateShape(
             thisState,
             direction,
@@ -132,8 +132,8 @@ public class PortalPlaceholderBlock extends Block {
             neighborPos
         );
     }
-    
-    public static boolean isHitOnPlaceholder(HitResult hitResult, Level world) {
+
+    public static boolean isHitOnPlaceholder(HitResult hitResult, World world) {
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             if (hitResult instanceof BlockHitResult blockHitResult) {
                 Block hittingBlock = world.getBlockState(blockHitResult.getBlockPos()).getBlock();
@@ -142,7 +142,7 @@ public class PortalPlaceholderBlock extends Block {
         }
         return false;
     }
-    
+
     //---------These are copied from BlockBarrier
     @Override
     public boolean propagatesSkylightDown(
@@ -152,12 +152,12 @@ public class PortalPlaceholderBlock extends Block {
     ) {
         return true;
     }
-    
+
     @Override
     public RenderShape getRenderShape(BlockState blockState_1) {
         return RenderShape.INVISIBLE;
     }
-    
+
     @Environment(EnvType.CLIENT)
     @Override
     public float getShadeBrightness(

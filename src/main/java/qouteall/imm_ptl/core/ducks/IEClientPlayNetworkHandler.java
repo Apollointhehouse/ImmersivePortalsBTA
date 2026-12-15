@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.ducks;
 
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 
 public interface IEClientPlayNetworkHandler {
-    void ip_setWorld(ClientLevel world);
+    void ip_setWorld(World world);
 }

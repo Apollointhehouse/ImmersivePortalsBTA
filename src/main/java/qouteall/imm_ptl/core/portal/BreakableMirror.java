@@ -3,10 +3,10 @@ package qouteall.imm_ptl.core.portal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StainedGlassBlock;
@@ -26,20 +26,20 @@ import qouteall.q_misc_util.my_util.Mesh2D;
 import java.util.function.Predicate;
 
 public class BreakableMirror extends Mirror {
-    
+
     public static final EntityType<BreakableMirror> ENTITY_TYPE =
         createPortalEntityType(BreakableMirror::new);
-    
+
     @Nullable
     public IntBox wallArea;
     @Nullable
     public BlockPortalShape blockPortalShape;
     public boolean unbreakable = false;
-    
-    public BreakableMirror(EntityType<?> entityType, Level world) {
+
+    public BreakableMirror(EntityType<?> entityType, World world) {
         super(entityType, world);
     }
-    
+
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
@@ -70,7 +70,7 @@ public class BreakableMirror extends Mirror {
             unbreakable = tag.getBoolean("unbreakable");
         }
     }
-    
+
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -82,14 +82,14 @@ public class BreakableMirror extends Mirror {
             tag.putInt("boxYH", wallArea.h.getY());
             tag.putInt("boxZH", wallArea.h.getZ());
         }
-        
+
         if (blockPortalShape != null) {
             tag.put("blockPortalShape", blockPortalShape.toTag());
         }
-        
+
         tag.putBoolean("unbreakable", unbreakable);
     }
-    
+
     @Override
     public void tick() {
         super.tick();
@@ -101,12 +101,12 @@ public class BreakableMirror extends Mirror {
             }
         }
     }
-    
+
     @Override
     public boolean isPortalValid() {
         return super.isPortalValid() && (wallArea != null || blockPortalShape != null);
     }
-    
+
     private void checkWallIntegrity() {
         boolean wallValid;
         if (wallArea != null) {
@@ -126,36 +126,36 @@ public class BreakableMirror extends Mirror {
             remove(RemovalReason.KILLED);
         }
     }
-    
-    public static boolean isGlass(Level world, BlockPos blockPos) {
+
+    public static boolean isGlass(World world, BlockPos blockPos) {
         Block block = world.getBlockState(blockPos).getBlock();
         return block == Blocks.GLASS
             || block == Blocks.GLASS_PANE
             || block instanceof StainedGlassBlock
             || block instanceof StainedGlassPaneBlock;
     }
-    
-    private static boolean isGlassPane(Level world, BlockPos blockPos) {
+
+    private static boolean isGlassPane(World world, BlockPos blockPos) {
         Block block = world.getBlockState(blockPos).getBlock();
         return block == Blocks.GLASS_PANE || block instanceof StainedGlassPaneBlock;
     }
-    
+
     public static BreakableMirror createMirror(
-        ServerLevel world,
+        World world,
         BlockPos glassPos,
         Direction facing
     ) {
         if (!isGlass(world, glassPos)) {
             return null;
         }
-        
+
         boolean isPane = isGlassPane(world, glassPos);
-        
+
         // the top of stick-shape glass pane is too small. should not generate mirror there.
         if (facing.getAxis() == Direction.Axis.Y && isPane) {
             return null;
         }
-    
+
         Predicate<BlockPos> glassWallPredicate = blockPos ->
             isGlass(world, blockPos)
                 && (isPane == isGlassPane(world, blockPos))
@@ -165,22 +165,22 @@ public class BreakableMirror extends Mirror {
             glassWallPredicate,
             blockPos -> !glassWallPredicate.test(blockPos)
         );
-        
+
         if (shape == null) {
             return null;
         }
-        
+
         BreakableMirror breakableMirror = BreakableMirror.ENTITY_TYPE.create(world);
         assert breakableMirror != null;
         double distanceToCenter = isPane ? (1.0 / 16) : 0.5;
-        
+
         breakableMirror.blockPortalShape = shape;
-        
+
         AABB wallBox = McHelper.getWallBox(world, shape.area.stream());
         if (wallBox == null) {
             return null;
         }
-        
+
         Vec3 pos = Helper.getBoxSurfaceInversed(wallBox, facing.getOpposite()).getCenter();
         pos = Helper.putCoordinate(
             //getWallBox is incorrect with corner glass pane so correct the coordinate on the normal axis
@@ -195,7 +195,7 @@ public class BreakableMirror extends Mirror {
         breakableMirror.setPos(pos.x, pos.y, pos.z);
         breakableMirror.setDestination(pos);
         breakableMirror.setDestDim(world.dimension());
-        
+
         Tuple<Direction, Direction> perpendicularDirections = Helper.getPerpendicularDirections(facing);
         Direction wDirection = perpendicularDirections.getA();
         Direction hDirection = perpendicularDirections.getB();
@@ -203,16 +203,16 @@ public class BreakableMirror extends Mirror {
         breakableMirror.setHeight(Helper.getCoordinate(Helper.getBoxSize(wallBox), hDirection.getAxis()));
         breakableMirror.setAxisW(Vec3.atLowerCornerOf(wDirection.getNormal()));
         breakableMirror.setAxisH(Vec3.atLowerCornerOf(hDirection.getNormal()));
-        
+
         initializeMirrorGeometryShape(breakableMirror, facing, shape);
-        
+
         breakIntersectedMirror(breakableMirror);
-        
+
         world.addFreshEntity(breakableMirror);
-        
+
         return breakableMirror;
     }
-    
+
     private static void initializeMirrorGeometryShape(
         BreakableMirror breakableMirror, Direction facing, BlockPortalShape shape
     ) {
@@ -222,16 +222,16 @@ public class BreakableMirror extends Mirror {
             breakableMirror.setPortalShapeToDefault();
             return;
         }
-        
+
         Vec3 center = breakableMirror.getOriginPos();
-        Level world = breakableMirror.level();
+        World world = breakableMirror.level();
         Vec3 axisW = breakableMirror.getAxisW();
         Vec3 axisH = breakableMirror.getAxisH();
-        
+
         Mesh2D mesh2D = new Mesh2D();
         for (BlockPos blockPos : shape.area) {
             VoxelShape collisionShape = world.getBlockState(blockPos).getCollisionShape(world, blockPos);
-            
+
             if (!collisionShape.isEmpty()) {
                 AABB bounds = collisionShape.bounds().move(Vec3.atLowerCornerOf(blockPos));
                 Vec3 p1 = new Vec3(bounds.minX, bounds.minY, bounds.minZ);
@@ -246,10 +246,10 @@ public class BreakableMirror extends Mirror {
                 );
             }
         }
-        
+
         breakableMirror.setPortalShape(new SpecialFlatPortalShape(mesh2D));
     }
-    
+
     public IntBox getAreaBox() {
         if (wallArea != null) {
             return wallArea;
@@ -261,7 +261,7 @@ public class BreakableMirror extends Mirror {
             throw new RuntimeException();
         }
     }
-    
+
     private static void breakIntersectedMirror(BreakableMirror newMirror) {
         McHelper.getEntitiesNearby(
             newMirror,
@@ -279,5 +279,5 @@ public class BreakableMirror extends Mirror {
             e -> e.remove(RemovalReason.KILLED)
         );
     }
-    
+
 }

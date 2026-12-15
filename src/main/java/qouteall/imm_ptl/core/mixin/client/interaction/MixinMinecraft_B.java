@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.mixin.client.interaction;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -15,25 +15,25 @@ import qouteall.imm_ptl.core.block_manipulation.BlockManipulationClient;
 public abstract class MixinMinecraft_B {
     @Shadow
     protected abstract void pickBlock();
-    
+
     @Shadow
-    public ClientLevel level;
-    
+    public World level;
+
     @Shadow
     public HitResult hitResult;
-    
+
     @Shadow
     protected int missTime;
-    
+
     @Shadow
     protected abstract boolean startAttack();
-    
+
     @Shadow
     protected abstract void continueAttack(boolean leftClick);
-    
+
     @Shadow
     protected abstract void startUseItem();
-    
+
     @WrapOperation(
         method = "handleKeybinds",
         at = @At(
@@ -42,7 +42,7 @@ public abstract class MixinMinecraft_B {
         )
     )
     private boolean wrapStartAttack(Minecraft instance, Operation<Boolean> original) {
-        ClientLevel remoteWorld = BlockManipulationClient.getRemotePointedWorld();
+        World remoteWorld = BlockManipulationClient.getRemotePointedWorld();
         if (BlockManipulationClient.isPointingToPortal()) {
             BlockManipulationClient.withSwitchedContext(
                 () -> original.call(instance),
@@ -54,7 +54,7 @@ public abstract class MixinMinecraft_B {
             return original.call(instance);
         }
     }
-    
+
     @WrapOperation(
         method = "handleKeybinds",
         at = @At(
@@ -76,7 +76,7 @@ public abstract class MixinMinecraft_B {
             original.call(instance, leftClick);
         }
     }
-    
+
     @WrapOperation(
         method = "handleKeybinds",
         at = @At(
@@ -93,13 +93,13 @@ public abstract class MixinMinecraft_B {
                 },
                 true
             );
-            
+
         }
         else {
             original.call(instance);
         }
     }
-    
+
     @WrapOperation(
         method = "handleKeybinds",
         at = @At(
@@ -109,13 +109,13 @@ public abstract class MixinMinecraft_B {
     )
     private void wrapPickBlock(Minecraft instance, Operation<Void> original) {
         if (BlockManipulationClient.isPointingToPortal()) {
-            ClientLevel remoteWorld = ClientWorldLoader.getWorld(BlockManipulationClient.remotePointedDim);
-            ClientLevel oldWorld = this.level;
+            World remoteWorld = ClientWorldLoader.getWorld(BlockManipulationClient.remotePointedDim);
+            World oldWorld = this.level;
             HitResult oldTarget = this.hitResult;
-            
+
             level = remoteWorld;
             hitResult = BlockManipulationClient.remoteHitResult;
-            
+
             try {
                 original.call(instance);
             }

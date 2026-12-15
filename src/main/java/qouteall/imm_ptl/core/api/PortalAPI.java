@@ -7,12 +7,12 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +30,7 @@ import qouteall.q_misc_util.my_util.DQuaternion;
 import qouteall.q_misc_util.my_util.IntBox;
 
 public class PortalAPI {
-    
+
     public static void setPortalPositionOrientationAndSize(
         Portal portal,
         Vec3 position,
@@ -44,25 +44,25 @@ public class PortalAPI {
             width, height
         );
     }
-    
+
     public static void setPortalOrthodoxShape(Portal portal, Direction facing, AABB portalArea) {
         Tuple<Direction, Direction> directions = Helper.getPerpendicularDirections(facing);
-        
+
         Vec3 areaSize = Helper.getBoxSize(portalArea);
-        
+
         AABB boxSurface = Helper.getBoxSurface(portalArea, facing);
         Vec3 center = boxSurface.getCenter();
         portal.setPos(center.x, center.y, center.z);
-        
+
         portal.setAxisW(Vec3.atLowerCornerOf(directions.getA().getNormal()));
         portal.setAxisH(Vec3.atLowerCornerOf(directions.getB().getNormal()));
         portal.setWidth(Helper.getCoordinate(areaSize, directions.getA().getAxis()));
         portal.setHeight(Helper.getCoordinate(areaSize, directions.getB().getAxis()));
     }
-    
+
     public static void setPortalTransformation(
         Portal portal,
-        ResourceKey<Level> destinationDimension,
+        ResourceKey<World> destinationDimension,
         Vec3 destinationPosition,
         @Nullable DQuaternion rotation,
         double scale
@@ -72,15 +72,15 @@ public class PortalAPI {
         portal.setRotation(rotation);
         portal.setScaleTransformation(scale);
     }
-    
+
     public static DQuaternion getPortalOrientationQuaternion(Portal portal) {
         return PortalManipulation.getPortalOrientationQuaternion(portal.getAxisW(), portal.getAxisH());
     }
-    
+
     public static void setPortalOrientationQuaternion(Portal portal, DQuaternion quaternion) {
         PortalManipulation.setPortalOrientationQuaternion(portal, quaternion);
     }
-    
+
     /**
      * Using entity.level().addFreshEntity(entity) is enough
      */
@@ -88,42 +88,42 @@ public class PortalAPI {
     public static void spawnServerEntity(Entity entity) {
         McHelper.spawnServerEntity(entity);
     }
-    
+
     public static <T extends Portal> T createReversePortal(T portal) {
         return (T) PortalManipulation.createReversePortal(
             portal, (EntityType<? extends Portal>) portal.getType()
         );
     }
-    
+
     public static <T extends Portal> T createFlippedPortal(T portal) {
         return (T) PortalManipulation.createFlippedPortal(
             portal, (EntityType<? extends Portal>) portal.getType()
         );
     }
-    
+
     public static <T extends Portal> T copyPortal(Portal portal, EntityType<T> entityType) {
         return (T) PortalManipulation.copyPortal(portal, (EntityType<Portal>) entityType);
     }
-    
+
     public static void addGlobalPortal(
-        ServerLevel world, Portal portal
+        World world, Portal portal
     ) {
         McHelper.validateOnServerThread();
         GlobalPortalStorage.get(world).addPortal(portal);
     }
-    
+
     public static void removeGlobalPortal(
-        ServerLevel world, Portal portal
+        World world, Portal portal
     ) {
         McHelper.validateOnServerThread();
         GlobalPortalStorage.get(world).removePortal(portal);
     }
-    
+
     public static void addChunkLoaderForPlayer(ServerPlayer player, ChunkLoader chunkLoader) {
         McHelper.validateOnServerThread();
         ImmPtlChunkTracking.addPerPlayerAdditionalChunkLoader(player, chunkLoader);
     }
-    
+
     /**
      * Note it removes chunk loader by reference, not value equality.
      */
@@ -131,52 +131,52 @@ public class PortalAPI {
         McHelper.validateOnServerThread();
         ImmPtlChunkTracking.removePerPlayerAdditionalChunkLoader(player, chunkLoader);
     }
-    
+
     public static void addGlobalChunkLoader(MinecraftServer server, ChunkLoader chunkLoader) {
         ImmPtlChunkTracking.addGlobalAdditionalChunkLoader(server, chunkLoader);
     }
-    
+
     /**
      * Note it removes chunk loader by reference, not value equality.
      */
     public static void removeGlobalChunkLoader(MinecraftServer server, ChunkLoader chunkLoader) {
         ImmPtlChunkTracking.removeGlobalAdditionalChunkLoader(server, chunkLoader);
     }
-    
+
     /**
      * It can teleport the player without loading screen. Can also teleport regular entities.
      * @return the new entity (for player, it will be the same object)
      */
-    public static Entity teleportEntity(Entity entity, ServerLevel targetWorld, Vec3 targetPos) {
+    public static Entity teleportEntity(Entity entity, World targetWorld, Vec3 targetPos) {
         return ServerTeleportationManager.teleportEntityGeneral(entity, targetPos, targetWorld);
     }
-    
+
     public static void syncBlockUpdateToClientImmediately(
-        ServerLevel world, IntBox box
+        World world, IntBox box
     ) {
         ImmPtlChunkTracking.syncBlockUpdateToClientImmediately(world, box);
     }
-    
+
     // NOTE this should not be used in networking thread
     @Environment(EnvType.CLIENT)
-    public static int clientDimKeyToInt(ResourceKey<Level> dimension) {
+    public static int clientDimKeyToInt(ResourceKey<World> dimension) {
         return DimensionIntId.getClientMap().toIntegerId(dimension);
     }
-    
+
     // NOTE this should not be used in networking thread
     @Environment(EnvType.CLIENT)
-    public static ResourceKey<Level> clientIntToDimKey(int integerId) {
+    public static ResourceKey<World> clientIntToDimKey(int integerId) {
         return DimensionIntId.getClientMap().fromIntegerId(integerId);
     }
-    
-    public static int serverDimKeyToInt(MinecraftServer server, ResourceKey<Level> dimension) {
+
+    public static int serverDimKeyToInt(MinecraftServer server, ResourceKey<World> dimension) {
         return DimensionIntId.getServerMap(server).toIntegerId(dimension);
     }
-    
-    public static ResourceKey<Level> serverIntToDimKey(MinecraftServer server, int integerId) {
+
+    public static ResourceKey<World> serverIntToDimKey(MinecraftServer server, int integerId) {
         return DimensionIntId.getServerMap(server).fromIntegerId(integerId);
     }
-    
+
     public static void sendPacketToEntityTrackers(
         Entity entity, Packet<ClientGamePacketListener> packet
     ) {

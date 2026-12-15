@@ -5,7 +5,7 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -29,16 +29,16 @@ public class PortalUtils {
      */
     @NotNull
     public static Optional<Pair<Portal, RayTraceResult>> raytracePortals(
-        Level world, Vec3 from, Vec3 to,
+        World world, Vec3 from, Vec3 to,
         boolean includeGlobalPortal,
         Predicate<Portal> predicate
     ) {
         return lenientRayTracePortals(world, from, to, includeGlobalPortal, predicate, 0.001);
     }
-    
+
     @NotNull
     public static Optional<Pair<Portal, RayTraceResult>> lenientRayTracePortals(
-        Level world, Vec3 from, Vec3 to, boolean includeGlobalPortal,
+        World world, Vec3 from, Vec3 to, boolean includeGlobalPortal,
         Predicate<Portal> predicate, double leniency
     ) {
         Stream<Portal> portalStream = McHelper.getEntitiesNearby(
@@ -67,23 +67,23 @@ public class PortalUtils {
             )
         );
     }
-    
+
     public static Optional<Pair<Portal, RayTraceResult>> raytracePortalFromEntityView(
         Entity player, float partialTick, double maxDistance, boolean includeGlobalPortal,
         Predicate<Portal> predicate
     ) {
         Vec3 from = player.getEyePosition(partialTick);
         Vec3 to = from.add(player.getViewVector(partialTick).scale(maxDistance));
-        Level world = player.level();
+        World world = player.level();
         return raytracePortals(world, from, to, includeGlobalPortal, predicate);
     }
-    
+
     public static record PortalAwareRaytraceResult(
-        Level world,
+        World world,
         @NotNull BlockHitResult hitResult,
         List<Portal> portalsPassingThrough
     ) {}
-    
+
     @Nullable
     public static PortalAwareRaytraceResult portalAwareRayTrace(
         Entity entity, double maxDistance
@@ -96,10 +96,10 @@ public class PortalUtils {
             entity
         );
     }
-    
+
     @Nullable
     public static PortalAwareRaytraceResult portalAwareRayTrace(
-        Level world,
+        World world,
         Vec3 startingPoint,
         Vec3 direction,
         double maxDistance,
@@ -107,10 +107,10 @@ public class PortalUtils {
     ) {
         return portalAwareRayTrace(world, startingPoint, direction, maxDistance, entity, List.of());
     }
-    
+
     @Nullable
     public static PortalAwareRaytraceResult portalAwareRayTrace(
-        Level world,
+        World world,
         Vec3 startingPoint,
         Vec3 direction,
         double maxDistance,
@@ -122,10 +122,10 @@ public class PortalUtils {
             clipContextBlock, List.of()
         );
     }
-    
+
     @Nullable
     public static PortalAwareRaytraceResult portalAwareRayTrace(
-        Level world,
+        World world,
         Vec3 startingPoint,
         Vec3 direction,
         double maxDistance,
@@ -137,10 +137,10 @@ public class PortalUtils {
             ClipContext.Block.OUTLINE, portalsPassingThrough
         );
     }
-    
+
     @Nullable
     public static PortalAwareRaytraceResult portalAwareRayTrace(
-        Level world, Vec3 startingPoint, Vec3 direction, double maxDistance,
+        World world, Vec3 startingPoint, Vec3 direction, double maxDistance,
         Entity entity, ClipContext.Block clipContextBlock,
         @NotNull List<Portal> portalsPassingThrough
     ) {
@@ -151,10 +151,10 @@ public class PortalUtils {
             portalsPassingThrough, 5
         );
     }
-    
+
     @Nullable
     public static PortalAwareRaytraceResult portalAwareRayTraceFull(
-        Level world, Vec3 startingPoint, Vec3 direction, double maxDistance,
+        World world, Vec3 startingPoint, Vec3 direction, double maxDistance,
         Entity entity,
         ClipContext.Block clipContextBlock,
         ClipContext.Fluid clipContextFluid,
@@ -164,7 +164,7 @@ public class PortalUtils {
         if (portalsPassingThrough.size() > maxPortalLayer) {
             return null;
         }
-        
+
         Vec3 endingPoint = startingPoint.add(direction.scale(maxDistance));
         Optional<Pair<Portal, RayTraceResult>> portalHit = raytracePortals(
             world, startingPoint, endingPoint, true,
@@ -177,7 +177,7 @@ public class PortalUtils {
                 }
             }
         );
-        
+
         ClipContext context = new ClipContext(
             startingPoint,
             endingPoint,
@@ -186,10 +186,10 @@ public class PortalUtils {
             entity
         );
         BlockHitResult blockHitResult = world.clip(context);
-        
+
         boolean portalHitFound = portalHit.isPresent();
         boolean blockHitFound = blockHitResult.getType() == HitResult.Type.BLOCK;
-        
+
         boolean shouldContinueRaytraceInsidePortal = false;
         if (portalHitFound && blockHitFound) {
             RayTraceResult rtResult = portalHit.get().getSecond();
@@ -216,12 +216,12 @@ public class PortalUtils {
             // continue raytrace from within the portal
             shouldContinueRaytraceInsidePortal = true;
         }
-        
+
         if (shouldContinueRaytraceInsidePortal) {
             RayTraceResult rtResult = portalHit.get().getSecond();
             double portalDistance = rtResult.hitPos().distanceTo(startingPoint);
             Portal portal = portalHit.get().getFirst();
-            
+
             Vec3 newStartingPoint = portal.transformPoint(rtResult.hitPos())
                 .add(rtResult.surfaceNormal().scale(-0.001));
             Vec3 newDirection = portal.transformLocalVecNonScale(direction);

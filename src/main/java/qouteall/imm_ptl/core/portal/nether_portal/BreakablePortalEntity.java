@@ -8,10 +8,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -32,7 +32,7 @@ import java.util.UUID;
 
 public abstract class BreakablePortalEntity extends Portal {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static record OverlayInfo(
         BlockState blockState,
         double opacity,
@@ -40,24 +40,24 @@ public abstract class BreakablePortalEntity extends Portal {
         @Nullable DQuaternion rotation
     ) {
     }
-    
+
     public BlockPortalShape blockPortalShape;
     public UUID reversePortalId;
     public boolean unbreakable = false;
     private boolean isNotified = true;
     private boolean shouldBreakPortal = false;
-    
+
     @Nullable
     protected OverlayInfo overlayInfo;
-    
+
     public BreakablePortalEntity(
         EntityType<?> entityType_1,
-        Level world_1
+        World world_1
     ) {
         super(entityType_1, world_1);
     }
-    
-    
+
+
     @Override
     public boolean isPortalValid() {
         if (level().isClientSide) {
@@ -65,22 +65,22 @@ public abstract class BreakablePortalEntity extends Portal {
         }
         return super.isPortalValid() && blockPortalShape != null && reversePortalId != null;
     }
-    
+
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         if (compoundTag.contains("netherPortalShape")) {
             blockPortalShape = new BlockPortalShape(compoundTag.getCompound("netherPortalShape"));
         }
-        
+
         reversePortalId = Helper.getUuid(compoundTag, "reversePortalId");
         if (reversePortalId == null) {
             Helper.err("missing reverse portal id " + compoundTag);
             reversePortalId = Util.NIL_UUID;
         }
-        
+
         unbreakable = compoundTag.getBoolean("unbreakable");
-        
+
         if (compoundTag.contains("overlayBlockState")) {
             BlockState overlayBlockState = NbtUtils.readBlockState(
                 level().holderLookup(Registries.BLOCK),
@@ -96,7 +96,7 @@ public abstract class BreakablePortalEntity extends Portal {
                 }
                 double overlayOffset = compoundTag.getDouble("overlayOffset");
                 DQuaternion rotation = Helper.getQuaternion(compoundTag, "overlayRotation");
-                
+
                 overlayInfo = new OverlayInfo(
                     overlayBlockState, overlayOpacity, overlayOffset, rotation
                 );
@@ -106,7 +106,7 @@ public abstract class BreakablePortalEntity extends Portal {
             overlayInfo = null;
         }
     }
-    
+
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
@@ -115,7 +115,7 @@ public abstract class BreakablePortalEntity extends Portal {
         }
         Helper.putUuid(compoundTag, "reversePortalId", reversePortalId);
         compoundTag.putBoolean("unbreakable", unbreakable);
-        
+
         if (overlayInfo != null) {
             compoundTag.put("overlayBlockState", NbtUtils.writeBlockState(overlayInfo.blockState));
             compoundTag.putDouble("overlayOpacity", overlayInfo.opacity);
@@ -123,7 +123,7 @@ public abstract class BreakablePortalEntity extends Portal {
             Helper.putQuaternion(compoundTag, "overlayRotation", overlayInfo.rotation);
         }
     }
-    
+
     private void breakPortalOnThisSide() {
         blockPortalShape.area.forEach(
             blockPos -> {
@@ -135,17 +135,17 @@ public abstract class BreakablePortalEntity extends Portal {
             }
         );
         this.remove(RemovalReason.KILLED);
-        
+
         Helper.log("Broke " + this);
     }
-    
+
     public void notifyPlaceholderUpdate() {
         isNotified = true;
     }
-    
+
     private BreakablePortalEntity getReversePortal() {
-        
-        ServerLevel world = getServer().getLevel(getDestDim());
+
+        World world = getServer().getLevel(getDestDim());
         Entity entity = world.getEntity(reversePortalId);
         if (entity instanceof BreakablePortalEntity) {
             return (BreakablePortalEntity) entity;
@@ -154,11 +154,11 @@ public abstract class BreakablePortalEntity extends Portal {
             return null;
         }
     }
-    
+
     @Override
     public void tick() {
         super.tick();
-        
+
         if (level().isClientSide()) {
             addSoundAndParticle();
         }
@@ -173,17 +173,17 @@ public abstract class BreakablePortalEntity extends Portal {
                 }
             }
         }
-        
+
     }
-    
+
     private void checkPortalIntegrity() {
         Validate.isTrue(!level().isClientSide);
-        
+
         if (!isPortalValid()) {
             remove(RemovalReason.KILLED);
             return;
         }
-        
+
         if (!isPortalIntactOnThisSide()) {
             markShouldBreak();
         }
@@ -192,26 +192,26 @@ public abstract class BreakablePortalEntity extends Portal {
             markShouldBreak();
         }
     }
-    
-    
+
+
     protected abstract boolean isPortalIntactOnThisSide();
-    
+
     @Environment(EnvType.CLIENT)
     protected abstract void addSoundAndParticle();
-    
+
     private static final LimitedLogger limitedLogger = new LimitedLogger(20);
-    
+
     public boolean isPortalPaired() {
         Validate.isTrue(!level().isClientSide());
-        
+
         if (isOneWay()) {
             return true;
         }
-        
+
         if (!isOtherSideChunkLoaded()) {
             return true;
         }
-        
+
         List<BreakablePortalEntity> revs = findReversePortals(this);
         if (revs.size() == 1) {
             BreakablePortalEntity reversePortal = revs.get(0);
@@ -230,14 +230,14 @@ public abstract class BreakablePortalEntity extends Portal {
             return true;
         }
     }
-    
+
     public void markShouldBreak() {
         shouldBreakPortal = true;
-        
+
         if (isOneWay()) {
             return;
         }
-        
+
         BreakablePortalEntity reversePortal = getReversePortal();
         if (reversePortal != null) {
             reversePortal.shouldBreakPortal = true;
@@ -249,25 +249,25 @@ public abstract class BreakablePortalEntity extends Portal {
                     if (this.isRemoved()) {
                         return true;
                     }
-                    
+
                     if (!this.isOtherSideChunkLoaded()) {
                         LOGGER.info("The other side chunk is not loaded. Delay finding reverse portal of {}.", this);
                         return false;
                     }
-                    
+
                     BreakablePortalEntity reversePortal1 = getReversePortal();
                     if (reversePortal1 != null) {
                         reversePortal1.shouldBreakPortal = true;
                     }
-                    
+
                     return true;
                 },
                 () -> {}
             ));
         }
     }
-    
-    
+
+
     public static <T extends Portal> List<T> findReversePortals(T portal) {
         List<T> revs = McHelper.findEntitiesByBox(
             (Class<T>) portal.getClass(),
@@ -279,15 +279,15 @@ public abstract class BreakablePortalEntity extends Portal {
         );
         return revs;
     }
-    
+
     public boolean isOneWay() {
         return reversePortalId.equals(Util.NIL_UUID);
     }
-    
+
     public void markOneWay() {
         reversePortalId = Util.NIL_UUID;
     }
-    
+
     public OverlayInfo getActualOverlay() {
         return overlayInfo;
     }

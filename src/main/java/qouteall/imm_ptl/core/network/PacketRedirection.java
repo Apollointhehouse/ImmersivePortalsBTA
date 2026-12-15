@@ -18,11 +18,11 @@ import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,53 +41,53 @@ import java.util.function.Supplier;
 
 public class PacketRedirection {
     private static final Logger LOGGER = LoggerFactory.getLogger(PacketRedirection.class);
-    
+
     // most game packets sent are redirected, so that payload id will be used very frequently
     // use a short id to reduce packet size
     public static final ResourceLocation payloadId =
         McHelper.newResourceLocation("i:r");
-    
-    private static final ThreadLocal<ResourceKey<Level>> serverPacketRedirection =
+
+    private static final ThreadLocal<ResourceKey<World>> serverPacketRedirection =
         ThreadLocal.withInitial(() -> null);
-    
+
     public static interface ForceBundleCallback {
         void accept(
             ServerCommonPacketListenerImpl listener,
             Packet<ClientGamePacketListener> packet
         );
     }
-    
+
     private static final ThreadLocal<ForceBundleCallback> forceBundle =
         ThreadLocal.withInitial(() -> null);
-    
+
     public static void init() {
         PayloadTypeRegistry.playS2C().register(Payload.TYPE, Payload.CODEC);
     }
-    
-    public static void withForceRedirect(ServerLevel world, Runnable func) {
+
+    public static void withForceRedirect(World world, Runnable func) {
         withForceRedirectAndGet(world, () -> {
             func.run();
             return null;
         });
     }
-    
+
     @SuppressWarnings("UnusedReturnValue")
-    public static <T> T withForceRedirectAndGet(ServerLevel world, Supplier<T> func) {
+    public static <T> T withForceRedirectAndGet(World world, Supplier<T> func) {
         if (((IEWorld) world).portal_getThread() != Thread.currentThread()) {
             LOGGER.error(
                 "It's possible that a mod is trying to handle packet in networking thread instead of server thread. This is not thread safe and can cause rare bugs! (ImmPtl is just doing checking, it's not an issue of iPortal)",
                 new Throwable()
             );
         }
-        
-        ResourceKey<Level> redirectDim = world.dimension();
-        
-        ResourceKey<Level> oldRedirection = serverPacketRedirection.get();
-        
+
+        ResourceKey<World> redirectDim = world.dimension();
+
+        ResourceKey<World> oldRedirection = serverPacketRedirection.get();
+
         if (oldRedirection != redirectDim) {
             serverPacketRedirection.set(redirectDim);
         }
-        
+
         try {
             return func.get();
         }
@@ -97,21 +97,21 @@ public class PacketRedirection {
             }
         }
     }
-    
+
     /**
      * If it's not null, all sent packets will be wrapped into redirected packet
      * {@link MixinServerGamePacketListenerImpl_Redirect}
      */
     @Nullable
-    public static ResourceKey<Level> getForceRedirectDimension() {
+    public static ResourceKey<World> getForceRedirectDimension() {
         return serverPacketRedirection.get();
     }
-    
+
     // avoid duplicate redirect nesting
     public static void sendRedirectedPacket(
         ServerGamePacketListenerImpl serverPlayNetworkHandler,
         Packet<ClientGamePacketListener> packet,
-        ResourceKey<Level> dimension
+        ResourceKey<World> dimension
     ) {
         if (getForceRedirectDimension() == dimension) {
             serverPlayNetworkHandler.send(packet);
@@ -126,22 +126,22 @@ public class PacketRedirection {
             );
         }
     }
-    
+
     public static void validateForceRedirecting() {
         Validate.isTrue(getForceRedirectDimension() != null);
     }
-    
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Packet<ClientGamePacketListener> createRedirectedMessage(
         MinecraftServer server,
-        ResourceKey<Level> dimension,
+        ResourceKey<World> dimension,
         Packet<ClientGamePacketListener> packet
     ) {
         if (isRedirectPacket(packet)) {
             // avoid duplicate redirect nesting
             return packet;
         }
-        
+
         Validate.isTrue(!(packet instanceof BundleDelimiterPacket));
         if (packet instanceof ClientboundBundlePacket bundlePacket) {
             // vanilla has special handling to bundle packet
@@ -152,7 +152,7 @@ public class PacketRedirection {
                     server, dimension, (Packet<ClientGamePacketListener>) subPacket
                 ));
             }
-            
+
             return new ClientboundBundlePacket(
                 (List<Packet<? super ClientGamePacketListener>>) (List) newSubPackets
             );
@@ -161,32 +161,32 @@ public class PacketRedirection {
             // will use the server argument in the future
             int intDimId = PortalAPI.serverDimKeyToInt(server, dimension);
             Payload payload = new Payload(intDimId, packet);
-            
+
             // the custom payload packet should be able to be bundled
             // the bundle accepts Packet<ClientGamePacketListener>
             // but the custom payload packet is Packet<ClientCommonPacketListener>
             // the generic parameter is contravariant (it's used as argument),
             // which means changing it to subtype is fine
-            
+
             return (Packet<ClientGamePacketListener>) (Packet)
                 new ClientboundCustomPayloadPacket(payload);
         }
     }
-    
+
     public static void sendRedirectedMessage(
         ServerPlayer player,
-        ResourceKey<Level> dimension,
+        ResourceKey<World> dimension,
         Packet<ClientGamePacketListener> packet
     ) {
         player.connection.send(createRedirectedMessage(player.server, dimension, packet));
     }
-    
+
     // Note this doesn't consider bundle packet
     public static boolean isRedirectPacket(Packet<?> packet) {
         return packet instanceof ClientboundCustomPayloadPacket customPayloadPacket &&
             customPayloadPacket.payload() instanceof Payload;
     }
-    
+
     @SuppressWarnings({"unchecked", "ThreadLocalSetWithNull", "rawtypes"})
     public static <R> R withForceBundle(Supplier<R> func) {
         ForceBundleCallback forceBundleCallback = getForceBundleCallback();
@@ -194,7 +194,7 @@ public class PacketRedirection {
             // already in force-bundle mode. directly invoke the function
             return func.get();
         }
-        
+
         Map<ServerCommonPacketListenerImpl, List<Packet<ClientGamePacketListener>>>
             map = new HashMap<>();
         forceBundle.set((listener, packet) -> {
@@ -210,7 +210,7 @@ public class PacketRedirection {
                 packetsToBundle.add(packet);
             }
         });
-        
+
         try {
             return func.get();
         }
@@ -225,11 +225,11 @@ public class PacketRedirection {
             }
         }
     }
-    
+
     public static @Nullable ForceBundleCallback getForceBundleCallback() {
         return forceBundle.get();
     }
-    
+
     // Mojang's new networking abstraction made packet redirection more convoluted...
     private static final ProtocolInfo<ClientGamePacketListener> PLACEHOLDER_PROTOCOL_INFO =
         // the function passed into bind is used for converting ByteBuf to RegistryFriendlyByteBuf
@@ -239,7 +239,7 @@ public class PacketRedirection {
         GameProtocols.CLIENTBOUND_TEMPLATE.bind(
             argBuf -> ((RegistryFriendlyByteBuf) argBuf)
         );
-    
+
     /**
      * @param dimensionIntId use integer here because the mapping between dimension id and integer id is per-server the deserialization context does not give access to MinecraftServer object (going to handle the case of multiple servers per JVM)
      */
@@ -248,32 +248,32 @@ public class PacketRedirection {
     ) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<Payload> TYPE =
             new CustomPacketPayload.Type<>(payloadId);
-        
+
         public static final StreamCodec<RegistryFriendlyByteBuf, Payload> CODEC =
             StreamCodec.of(
                 (b, p) -> p.write(b), Payload::read
             );
-        
+
         @SuppressWarnings("unchecked")
         public void write(RegistryFriendlyByteBuf buf) {
             Validate.notNull(packet, "packet is null");
-            
+
             buf.writeVarInt(dimensionIntId);
-            
+
             PLACEHOLDER_PROTOCOL_INFO.codec()
                 .encode(buf, (Packet<? super ClientGamePacketListener>) packet);
         }
-        
+
         @SuppressWarnings("unchecked")
         public static Payload read(FriendlyByteBuf buf) {
             int dimensionIntId = buf.readVarInt();
-            
+
             var packet = (Packet<ClientGamePacketListener>)
                 PLACEHOLDER_PROTOCOL_INFO.codec().decode(buf);
-            
+
             return new Payload(dimensionIntId, packet);
         }
-        
+
         @SuppressWarnings({"unchecked", "rawtypes"})
         @Environment(EnvType.CLIENT)
         public void handle(ClientGamePacketListener listener) {
@@ -281,7 +281,7 @@ public class PacketRedirection {
                 dimensionIntId, (Packet) packet, listener
             );
         }
-        
+
         @Override
         public @NotNull Type<? extends CustomPacketPayload> type() {
             return TYPE;

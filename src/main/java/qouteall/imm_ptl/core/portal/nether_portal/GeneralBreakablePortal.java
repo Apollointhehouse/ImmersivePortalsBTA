@@ -1,18 +1,18 @@
 package qouteall.imm_ptl.core.portal.nether_portal;
 
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import qouteall.imm_ptl.core.portal.PortalPlaceholderBlock;
 
 public class GeneralBreakablePortal extends BreakablePortalEntity {
-    
+
     public static final EntityType<GeneralBreakablePortal> ENTITY_TYPE =
         createPortalEntityType(GeneralBreakablePortal::new);
-    
-    public GeneralBreakablePortal(EntityType<?> entityType, Level world) {
+
+    public GeneralBreakablePortal(EntityType<?> entityType, World world) {
         super(entityType, world);
     }
-    
+
     @Override
     protected boolean isPortalIntactOnThisSide() {
         boolean areaIntact = blockPortalShape.area.stream()
@@ -23,9 +23,9 @@ public class GeneralBreakablePortal extends BreakablePortalEntity {
             .allMatch(blockPos -> !level().isEmptyBlock(blockPos));
         return areaIntact && frameIntact;
     }
-    
+
     @Override
     protected void addSoundAndParticle() {
-    
+
     }
 }

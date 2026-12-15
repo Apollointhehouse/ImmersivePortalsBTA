@@ -9,11 +9,11 @@ public class MixinItem_Interaction {
 //        method = "getPlayerPOVHitResult",
 //        at = @At(
 //            value = "INVOKE",
-//            target = "Lnet/minecraft/world/level/Level;clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"
+//            target = "Lnet/minecraft/world/level/World;clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"
 //        )
 //    )
 //    private static BlockHitResult onGetPlayerPOVHitResult(
-//        Level instance, ClipContext clipContext,
+//        World instance, ClipContext clipContext,
 //        @Local Player player
 //    ) {
 //        Vec3 delta = clipContext.getTo().subtract(clipContext.getFrom());
@@ -41,7 +41,7 @@ public class MixinItem_Interaction {
 //
 ////    @Inject(method = "getPlayerPOVHitResult", at = @At("HEAD"), cancellable = true)
 ////    private static void onGetPlayerPOVHitResult(
-////        Level level, Player player, ClipContext.Fluid fluidMode,
+////        World level, Player player, ClipContext.Fluid fluidMode,
 ////        CallbackInfoReturnable<BlockHitResult> cir
 ////    ) {
 ////        BlockManipulationServer.Context context =

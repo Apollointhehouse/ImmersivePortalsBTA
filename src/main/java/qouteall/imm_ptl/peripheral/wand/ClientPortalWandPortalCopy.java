@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -43,59 +43,59 @@ import java.util.UUID;
 
 @Environment(EnvType.CLIENT)
 public class ClientPortalWandPortalCopy {
-    
+
     private static sealed interface Status permits Status_SelectPortal, Status_PlacingPortal {}
-    
+
     private static final class Status_SelectPortal implements Status {
         public @Nullable UUID selectedPortalId;
     }
-    
+
     private static final class Status_PlacingPortal implements Status {
         public final @NotNull PlacementRequirement placementRequirement;
         public final boolean isCut;
-        
+
         public @Nullable UnilateralPortalState pendingPlacement;
-        
+
         private Status_PlacingPortal(@NotNull PlacementRequirement placementRequirement, boolean isCut) {
             this.placementRequirement = placementRequirement;
             this.isCut = isCut;
         }
     }
-    
+
     private static @NotNull Status status = new Status_SelectPortal();
-    
+
     public static record PlacementRequirement(
         double width, double height
     ) {}
-    
+
     public static Animated<RenderedPoint> cursor = new Animated<>(
         Animated.RENDERED_POINT_TYPE_INFO,
         () -> RenderStates.renderStartNanoTime,
         TimingFunction.sine::mapProgress,
         RenderedPoint.EMPTY
     );
-    
+
     public static Animated<UnilateralPortalState> selection = new Animated<>(
         UnilateralPortalState.ANIMATION_TYPE_INFO,
         () -> RenderStates.renderStartNanoTime,
         TimingFunction.sine::mapProgress,
         null
     );
-    
+
     public static Animated<DQuaternion> placementOrientation = new Animated<>(
         Animated.QUATERNION_TYPE_INFO,
         () -> RenderStates.renderStartNanoTime,
         TimingFunction.sine::mapProgress,
         DQuaternion.identity
     );
-    
+
     public static Animated<Double> placementOffsetLen = new Animated<>(
         Animated.DOUBLE_DEFAULT_ZERO_TYPE_INFO,
         () -> RenderStates.renderStartNanoTime,
         TimingFunction.sine::mapProgress,
         0.0
     );
-    
+
     public static void reset() {
         status = new Status_SelectPortal();
         cursor.clearTarget();
@@ -103,21 +103,21 @@ public class ClientPortalWandPortalCopy {
         placementOrientation.clearTarget();
         placementOffsetLen.clearTarget();
     }
-    
+
     public static void updateDisplay() {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        
+
         if (player == null) {
             return;
         }
-        
+
         Vec3 eyePos = player.getEyePosition(RenderStates.getPartialTick());
         Vec3 viewVec = player.getLookAngle();
-        
+
         if (status instanceof Status_SelectPortal statusSelectPortal) {
             cursor.clearTarget();
-            
+
             Pair<Portal, RayTraceResult> rayTraceResult = PortalUtils.lenientRayTracePortals(
                 player.level(),
                 eyePos,
@@ -126,13 +126,13 @@ public class ClientPortalWandPortalCopy {
                 p -> true,
                 0
             ).orElse(null);
-            
+
             if (rayTraceResult != null) {
                 Portal portal = rayTraceResult.getFirst();
-                
+
                 selection.setTarget(portal.getThisSideState(), Helper.secondToNano(0.5));
                 statusSelectPortal.selectedPortalId = portal.getUUID();
-                
+
                 CustomTextOverlay.putText(
                     Component.translatable(
                         "imm_ptl.wand.copy.prompt.copy_or_cut",
@@ -144,7 +144,7 @@ public class ClientPortalWandPortalCopy {
             else {
                 selection.clearTarget();
                 statusSelectPortal.selectedPortalId = null;
-                
+
                 CustomTextOverlay.putText(
                     Component.translatable("imm_ptl.wand.copy.prompt.select_portal")
                 );
@@ -152,10 +152,10 @@ public class ClientPortalWandPortalCopy {
         }
         else if (status instanceof Status_PlacingPortal statusPlacingPortal) {
             selection.clearTarget();
-            
+
             HitResult hitResult = player.pick(64, RenderStates.getPartialTick(), false);
             int alignment = IPConfig.getConfig().portalWandCursorAlignment;
-            
+
             Vec3 preCursorPos;
             if (hitResult.getType() == HitResult.Type.BLOCK && (hitResult instanceof BlockHitResult blockHitResult)) {
                 preCursorPos = blockHitResult.getLocation();
@@ -163,48 +163,48 @@ public class ClientPortalWandPortalCopy {
             else {
                 preCursorPos = eyePos.add(viewVec.scale(5));
             }
-            
+
             Vec3 cursorPointing = WandUtil.alignOnBlocks(
                 player.level(), preCursorPos, alignment
             );
-            
+
             cursor.setTarget(
                 new RenderedPoint(
                     new WithDim<>(player.level().dimension(), cursorPointing), 1.0
                 ),
                 Helper.secondToNano(0.3)
             );
-            
+
             // the camera rotation is used for rotating the world onto local camera,
             // the conjugated rotation is for rotating local camera onto camera in world
             DQuaternion camRotInverse = TransformationManager.getPlayerCameraRotation().getConjugated();
-            
+
             AARotation orientationRot = Arrays.stream(AARotation.values())
                 .min(Comparator.comparingDouble(
                     r -> DQuaternion.distanceSq(r.quaternion, camRotInverse)
                 ))
                 .orElseThrow();
             DQuaternion orientation = orientationRot.quaternion;
-            
+
             PlacementRequirement req = statusPlacingPortal.placementRequirement;
-            
+
             boolean isFacingUpOrDown = player.getXRot() > 45 || player.getXRot() < -45;
             double offsetLen = isFacingUpOrDown ? 0 : req.height() / 2;
             Vec3 offset = orientation.rotate(new Vec3(0, offsetLen, 0));
             Vec3 placementOrigin = cursorPointing.add(offset);
-            
+
             UnilateralPortalState placement = new UnilateralPortalState(
                 player.level().dimension(),
                 placementOrigin,
                 orientation,
                 req.width(), req.height()
             );
-            
+
             statusPlacingPortal.pendingPlacement = placement;
-            
+
             placementOrientation.setTarget(orientation, Helper.secondToNano(0.3));
             placementOffsetLen.setTarget(offsetLen, Helper.secondToNano(0.3));
-            
+
             CustomTextOverlay.putText(
                 Component.translatable(
                     "imm_ptl.wand.copy.prompt.place_portal",
@@ -217,7 +217,7 @@ public class ClientPortalWandPortalCopy {
             throw new RuntimeException();
         }
     }
-    
+
     public static void onLeftClick() {
         if (status instanceof Status_SelectPortal statusSelectPortal) {
             // cut the portal
@@ -244,7 +244,7 @@ public class ClientPortalWandPortalCopy {
             status = new Status_SelectPortal();
         }
     }
-    
+
     public static void onRightClick() {
         if (status instanceof Status_SelectPortal statusSelectPortal) {
             // copy the portal
@@ -275,32 +275,32 @@ public class ClientPortalWandPortalCopy {
             }
         }
     }
-    
+
     private static final int colorOfCursor = 0xff03fcfc;
     private static final int colorOfSelection1 = 0xff52FF92;
     private static final int colorOfSelection2 = 0xffFC933D;
     private static final int colorOfPendingPlacement1 = 0xff00ffff;
     private static final int colorOfPendingPlacement2 = 0xffDC4BFF;
-    
+
     public static void render(
         PoseStack matrixStack,
         MultiBufferSource.BufferSource bufferSource,
         double camX, double camY, double camZ
     ) {
         LocalPlayer player = Minecraft.getInstance().player;
-        
+
         if (player == null) {
             return;
         }
-        
+
         if (PortalRendering.isRendering()) {
             return;
         }
-        
-        ResourceKey<Level> currDim = player.level().dimension();
+
+        ResourceKey<World> currDim = player.level().dimension();
         Vec3 cameraPos = new Vec3(camX, camY, camZ);
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
-        
+
         Vec3 cursorPos = null;
         RenderedPoint currentCursor = cursor.getCurrent();
         if (currentCursor != null) {
@@ -311,16 +311,16 @@ public class ClientPortalWandPortalCopy {
                 }
             }
         }
-        
+
         if (cursorPos != null) {
             WireRenderingHelper.renderSmallCubeFrame(
                 vertexConsumer, cameraPos, cursorPos,
                 colorOfCursor, cursor.getCurrent().scale(), matrixStack
             );
         }
-        
+
         UnilateralPortalState rect = selection.getCurrent();
-        
+
         if (rect != null) {
             if (rect.dimension() == currDim) {
                 WireRenderingHelper.renderRectFrameFlow(
@@ -331,15 +331,15 @@ public class ClientPortalWandPortalCopy {
                 );
             }
         }
-        
+
         if (status instanceof Status_PlacingPortal statusPlacingPortal) {
             DQuaternion orientation = placementOrientation.getCurrent();
             Double offsetLen = placementOffsetLen.getCurrent();
             Validate.isTrue(orientation != null);
             Validate.isTrue(offsetLen != null);
-            
+
             Vec3 offset = orientation.rotate(new Vec3(0, offsetLen, 0));
-            
+
             if (cursorPos != null) {
                 PlacementRequirement req = statusPlacingPortal.placementRequirement;
                 UnilateralPortalState placement = new UnilateralPortalState(
@@ -348,7 +348,7 @@ public class ClientPortalWandPortalCopy {
                     orientation,
                     req.width(), req.height()
                 );
-                
+
                 WireRenderingHelper.renderRectFrameFlow(
                     matrixStack, cameraPos,
                     vertexConsumer, placement,
@@ -357,6 +357,6 @@ public class ClientPortalWandPortalCopy {
                 );
             }
         }
-        
+
     }
 }

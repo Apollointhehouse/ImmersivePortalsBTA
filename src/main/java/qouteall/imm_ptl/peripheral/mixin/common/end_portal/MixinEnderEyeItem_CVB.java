@@ -2,11 +2,11 @@ package qouteall.imm_ptl.peripheral.mixin.common.end_portal;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.EnderEyeItem;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndPortalFrameBlock;
@@ -34,10 +34,10 @@ public class MixinEnderEyeItem_CVB {
             cir.cancel();
         }
     }
-    
+
     @Unique
     private InteractionResult ip_useOnBlock(UseOnContext itemUsageContext) {
-        Level world = itemUsageContext.getLevel();
+        World world = itemUsageContext.getLevel();
         BlockPos blockPos = itemUsageContext.getClickedPos();
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() == Blocks.END_PORTAL_FRAME &&
@@ -59,7 +59,7 @@ public class MixinEnderEyeItem_CVB {
                     EndPortalFrameBlock.getOrCreatePortalShape().find(world, blockPos);
                 if (pattern != null) {
                     BlockPos blockPos_2 = pattern.getFrontTopLeft().offset(-3, 0, -3);
-                    
+
                     for (int dx = 0; dx < 3; ++dx) {
                         for (int dz = 0; dz < 3; ++dz) {
                             world.setBlock(
@@ -71,12 +71,12 @@ public class MixinEnderEyeItem_CVB {
                             );
                         }
                     }
-                    
+
                     world.globalLevelEvent(1038, blockPos_2.offset(1, 0, 1), 0);
-                    
-                    EndPortalEntity.onEndPortalComplete(((ServerLevel) world), Vec3.atLowerCornerOf(pattern.getFrontTopLeft()).add(-1.5, 0.5, -1.5));
+
+                    EndPortalEntity.onEndPortalComplete(((World) world), Vec3.atLowerCornerOf(pattern.getFrontTopLeft()).add(-1.5, 0.5, -1.5));
                 }
-                
+
                 return InteractionResult.SUCCESS;
             }
         }

@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -28,29 +28,29 @@ import java.util.Random;
 import java.util.UUID;
 
 public class WandUtil {
-    
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public static Portal getClientPortalByUUID(UUID portalId) {
         LocalPlayer player = Minecraft.getInstance().player;
-        
+
         if (player == null) {
             return null;
         }
-    
-        Level world = player.level();
-    
+
+        World world = player.level();
+
         return getPortalByUUID(world, portalId);
     }
-    
+
     @Nullable
-    public static Portal getPortalByUUID(Level world, UUID portalId) {
+    public static Portal getPortalByUUID(World world, UUID portalId) {
         if (portalId == null) {
             return null;
         }
-        
+
         Entity entity = McHelper.getEntityByUUID(world, portalId);
-        
+
         if (entity instanceof Portal portal) {
             return portal;
         }
@@ -58,14 +58,14 @@ public class WandUtil {
             return null;
         }
     }
-    
+
     public static Vec3 alignOnBlocks(
-        Level world, Vec3 vec3, int gridCount
+        World world, Vec3 vec3, int gridCount
     ) {
         if (gridCount == 0) {
             return vec3;
         }
-        
+
         BlockPos blockPos = BlockPos.containing(vec3);
         return new IntBox(blockPos.offset(-1, -1, -1), blockPos.offset(1, 1, 1))
             .stream()
@@ -91,7 +91,7 @@ public class WandUtil {
                 )
             ).orElse(null);
     }
-    
+
     @Environment(EnvType.CLIENT)
     public static void renderPortalAreaGridNew(
         VertexConsumer vertexConsumer, Vec3 cameraPos,
@@ -99,26 +99,26 @@ public class WandUtil {
         int color1, int color2, PoseStack matrixStack
     ) {
         int separation = 8;
-        
+
         Vec3 leftBottom = protoPortalSide.leftBottom;
         Vec3 rightBottom = protoPortalSide.rightBottom;
         Vec3 leftTop = protoPortalSide.leftTop;
-        
+
         Vec3 xAxis = rightBottom.subtract(leftBottom);
         Vec3 yAxis = leftTop.subtract(leftBottom);
-        
+
         Vec3 normal = xAxis.cross(yAxis).normalize();
-        
+
         matrixStack.pushPose();
         matrixStack.translate(
             leftBottom.x - cameraPos.x,
             leftBottom.y - cameraPos.y,
             leftBottom.z - cameraPos.z
         );
-        
+
         Matrix4f matrix = matrixStack.last().pose();
         Matrix3f normalMatrix = matrixStack.last().normal();
-        
+
         // render the outer frame
         WireRenderingHelper.putLine(
             vertexConsumer, color1, matrix, normalMatrix,
@@ -136,15 +136,15 @@ public class WandUtil {
             vertexConsumer, color1, matrix, normalMatrix,
             xAxis, yAxis.add(xAxis)
         );
-        
+
         // render the inner grid flow lines
         int flowCount = 3;
         Random random = new Random(color1);
-        
+
         double scaling = 0.994;
         double offset1 = (1 - scaling) / 2;
         double offset2 = -offset1;
-        
+
         for (int cx = 1; cx < separation; cx++) {
             double lx = ((double) cx) / separation;
             WireRenderingHelper.renderFlowLines(
@@ -156,7 +156,7 @@ public class WandUtil {
                 flowCount, color1, 1, matrixStack,
                 () -> random.nextInt(10, 100)
             );
-    
+
             WireRenderingHelper.renderFlowLines(
                 vertexConsumer,
                 new Vec3[]{
@@ -167,7 +167,7 @@ public class WandUtil {
                 () -> random.nextInt(10, 100)
             );
         }
-        
+
         for (int cy = 1; cy < separation; cy++) {
             double ly = ((double) cy) / separation;
             WireRenderingHelper.renderFlowLines(
@@ -179,7 +179,7 @@ public class WandUtil {
                 flowCount, color1, 1, matrixStack,
                 () -> random.nextInt(10, 100)
             );
-    
+
             WireRenderingHelper.renderFlowLines(
                 vertexConsumer,
                 new Vec3[]{
@@ -190,10 +190,10 @@ public class WandUtil {
                 () -> random.nextInt(10, 100)
             );
         }
-        
+
         matrixStack.popPose();
     }
-    
+
     @Environment(EnvType.CLIENT)
     public static void renderPortalAreaGrid(
         VertexConsumer vertexConsumer, Vec3 cameraPos,
@@ -201,44 +201,44 @@ public class WandUtil {
         int color, PoseStack matrixStack
     ) {
         int separation = 8;
-        
+
         Vec3 leftBottom = protoPortalSide.leftBottom;
         Vec3 rightBottom = protoPortalSide.rightBottom;
         Vec3 leftTop = protoPortalSide.leftTop;
-        
+
         Vec3 xAxis = rightBottom.subtract(leftBottom);
         Vec3 yAxis = leftTop.subtract(leftBottom);
-        
+
         Vec3 normal = xAxis.cross(yAxis).normalize();
-        
+
         matrixStack.pushPose();
         matrixStack.translate(
             leftBottom.x - cameraPos.x,
             leftBottom.y - cameraPos.y,
             leftBottom.z - cameraPos.z
         );
-        
+
         Matrix4f matrix = matrixStack.last().pose();
         Matrix3f normalMatrix = matrixStack.last().normal();
-        
+
         for (int i = 0; i <= separation; i++) {
             double ratio = (double) i / separation;
-            
+
             Vec3 lineStart = xAxis.scale(ratio);
             Vec3 lineEnd = xAxis.scale(ratio).add(yAxis);
-            
+
             WireRenderingHelper.putLine(vertexConsumer, color, yAxis.normalize(), matrix, normalMatrix, lineStart, lineEnd);
         }
-        
+
         for (int i = 0; i <= separation; i++) {
             double ratio = (double) i / separation;
-            
+
             Vec3 lineStart = yAxis.scale(ratio);
             Vec3 lineEnd = yAxis.scale(ratio).add(xAxis);
-            
+
             WireRenderingHelper.putLine(vertexConsumer, color, xAxis.normalize(), matrix, normalMatrix, lineStart, lineEnd);
         }
-        
+
         matrixStack.popPose();
     }
 }

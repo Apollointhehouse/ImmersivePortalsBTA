@@ -24,13 +24,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerChunkCache;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.entity.EntitySectionStorage;
@@ -79,42 +79,42 @@ import java.util.stream.Stream;
 
 // mc related helper methods
 public class McHelper {
-    
+
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static class Placeholder {}
-    
+
     public static final Placeholder placeholder = new Placeholder();
-    
+
     public static ResourceLocation newResourceLocation(String a, String b) {
         return ResourceLocation.fromNamespaceAndPath(a, b);
     }
-    
+
     public static ResourceLocation newResourceLocation(String a) {
         return ResourceLocation.parse(a);
     }
-    
+
     @Deprecated
-    public static IEChunkMap getIEChunkMap(ResourceKey<Level> dimension) {
+    public static IEChunkMap getIEChunkMap(ResourceKey<World> dimension) {
         return (IEChunkMap) (
             (ServerChunkCache) getServerWorld(dimension).getChunkSource()
         ).chunkMap;
     }
-    
+
     @Deprecated
     public static List<ServerPlayer> getRawPlayerList() {
         return MiscHelper.getServer().getPlayerList().getPlayers();
     }
-    
+
     public static Vec3 lastTickPosOf(Entity entity) {
         return new Vec3(entity.xo, entity.yo, entity.zo);
     }
-    
+
     @Deprecated
-    public static ServerLevel getOverWorldOnServer() {
-        return MiscHelper.getServer().getLevel(Level.OVERWORLD);
+    public static World getOverWorldOnServer() {
+        return MiscHelper.getServer().getLevel(World.OVERWORLD);
     }
-    
+
     public static void serverLog(
         ServerPlayer player,
         String text
@@ -122,11 +122,11 @@ public class McHelper {
         Helper.log(text);
         player.displayClientMessage(Component.literal(text), false);
     }
-    
+
     public static long getServerGameTime() {
         return getOverWorldOnServer().getGameTime();
     }
-    
+
     public static <T> void performMultiThreadedFindingTaskOnServer(
         MinecraftServer server,
         Stream<T> stream,
@@ -200,9 +200,9 @@ public class McHelper {
             }
         });
     }
-    
+
     public static <ENTITY extends Entity> List<ENTITY> getEntitiesNearby(
-        Level world,
+        World world,
         Vec3 center,
         Class<ENTITY> entityClass,
         double range
@@ -215,7 +215,7 @@ public class McHelper {
             e -> true
         );
     }
-    
+
     public static <ENTITY extends Entity> List<ENTITY> getEntitiesNearby(
         Entity center,
         Class<ENTITY> entityClass,
@@ -228,11 +228,11 @@ public class McHelper {
             range
         );
     }
-    
+
     public static int getLoadDistanceOnServer(MinecraftServer server) {
         return server.getPlayerList().getViewDistance();
     }
-    
+
     /**
      * {@link ChunkMap#getPlayerViewDistance(ServerPlayer)}
      */
@@ -243,7 +243,7 @@ public class McHelper {
         int loadDistanceOnServer = getLoadDistanceOnServer(player.getServer());
         return Mth.clamp(player.requestedViewDistance(), 2, loadDistanceOnServer);
     }
-    
+
     public static void setPosAndLastTickPos(
         Entity entity,
         Vec3 pos,
@@ -257,7 +257,7 @@ public class McHelper {
         entity.yo = lastTickPos.y;
         entity.zo = lastTickPos.z;
     }
-    
+
     public static void setPosAndLastTickPosWithoutTriggeringCallback(
         Entity entity,
         Vec3 pos,
@@ -271,50 +271,50 @@ public class McHelper {
         entity.yo = lastTickPos.y;
         entity.zo = lastTickPos.z;
     }
-    
+
     public static Vec3 getEyePos(Entity entity) {
         Vec3 eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
         return entity.position().add(eyeOffset);
     }
-    
+
     public static Vec3 getLastTickEyePos(Entity entity) {
         Vec3 eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
         return lastTickPosOf(entity).add(eyeOffset);
     }
-    
+
     public static void setEyePos(Entity entity, Vec3 eyePos, Vec3 lastTickEyePos) {
         Vec3 eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
-        
+
         setPosAndLastTickPos(
             entity,
             eyePos.subtract(eyeOffset),
             lastTickEyePos.subtract(eyeOffset)
         );
     }
-    
+
     /**
      * {@link Entity#positionRider(Entity)}
      * TODO fix for non-default gravity
      */
     public static Vec3 getVehicleOffsetFromPassenger(Entity vehicle, Entity passenger) {
         Vec3 vehicleAttachmentPoint = passenger.getVehicleAttachmentPoint(vehicle);
-        
+
         return vehicleAttachmentPoint;
     }
-    
+
     public static void adjustVehicle(Entity entity) {
         Entity vehicle = entity.getVehicle();
         if (vehicle == null) {
             return;
         }
-        
+
         Vec3 vehicleOffset = getVehicleOffsetFromPassenger(vehicle, entity);
-        
+
         Vec3 currVelocity = vehicle.getDeltaMovement();
-        
+
         Vec3 newVehiclePos = entity.position().add(vehicleOffset);
         Vec3 newVehicleLastTickPos = McHelper.lastTickPosOf(entity).add(vehicleOffset);
-        
+
         // minecarts, boats and LivingEntity use position interpolation
         // don't make interpolate, or it may interpolate into unloaded chunks
         vehicle.setPos(newVehiclePos.x(), newVehiclePos.y(), newVehiclePos.z());
@@ -322,17 +322,17 @@ public class McHelper {
             newVehiclePos.x(), newVehiclePos.y(), newVehiclePos.z(),
             vehicle.getYRot(), vehicle.getXRot(), 0
         );
-        
+
         McHelper.setPosAndLastTickPos(
             vehicle, newVehiclePos, newVehicleLastTickPos
         );
-        
+
         vehicle.setDeltaMovement(currVelocity);
-        
+
     }
-    
+
     public static LevelChunk getServerChunkIfPresent(
-        ResourceKey<Level> dimension,
+        ResourceKey<World> dimension,
         int x, int z
     ) {
         ChunkHolder chunkHolder_ = getIEChunkMap(dimension).ip_getChunkHolder(ChunkPos.asLong(x, z));
@@ -341,9 +341,9 @@ public class McHelper {
         }
         return chunkHolder_.getTickingChunk();
     }
-    
+
     public static LevelChunk getServerChunkIfPresent(
-        ServerLevel world, int x, int z
+        World world, int x, int z
     ) {
         ChunkHolder chunkHolder_ = ((IEChunkMap) (
             (ServerChunkCache) world.getChunkSource()
@@ -353,10 +353,10 @@ public class McHelper {
         }
         return chunkHolder_.getTickingChunk();
     }
-    
+
     @Deprecated
     public static <ENTITY extends Entity> Stream<ENTITY> getServerEntitiesNearbyWithoutLoadingChunk(
-        Level world,
+        World world,
         Vec3 center,
         Class<ENTITY> entityClass,
         double range
@@ -369,17 +369,17 @@ public class McHelper {
             e -> true
         ).stream();
     }
-    
+
     public static void updateBoundingBox(Entity player) {
         player.setPos(player.getX(), player.getY(), player.getZ());
     }
-    
+
     public static void updatePosition(Entity entity, Vec3 pos) {
         entity.setPos(pos.x, pos.y, pos.z);
     }
-    
+
     public static <T extends Entity> List<T> getEntitiesRegardingLargeEntities(
-        Level world,
+        World world,
         AABB box,
         double maxEntitySizeHalf,
         Class<T> entityClass,
@@ -393,33 +393,33 @@ public class McHelper {
             predicate
         );
     }
-    
-    
+
+
     public static Portal copyEntity(Portal portal) {
         Portal newPortal = ((Portal) portal.getType().create(portal.level()));
-        
+
         Validate.notNull(newPortal);
-        
+
         newPortal.load(portal.saveWithoutId(new CompoundTag()));
         return newPortal;
     }
-    
+
     /**
      * {@link net.minecraft.world.level.chunk.storage.RegionFileStorage}
      * MC does not provide a clean interface to tell whether a chunk exists.
      * Only check whether the region file exists now.
      */
-    public static boolean getDoesRegionFileExist(ResourceKey<Level> toDimension, BlockPos toPos) {
+    public static boolean getDoesRegionFileExist(ResourceKey<World> toDimension, BlockPos toPos) {
         ChunkPos chunkPos = new ChunkPos(toPos);
-        
+
         LevelStorageSource.LevelStorageAccess storageSource = MiscHelper.getServer().storageSource;
-        
+
         Path regionFilePath = storageSource.getDimensionPath(toDimension).resolve("region")
             .resolve("r." + chunkPos.getRegionX() + "." + chunkPos.getRegionZ() + ".mca");
-        
+
         return regionFilePath.toFile().exists();
     }
-    
+
     public static MutableComponent getLinkText(String link) {
         return Component.literal(link).withStyle(
             style -> style.withClickEvent(new ClickEvent(
@@ -427,26 +427,26 @@ public class McHelper {
             )).withUnderlined(true)
         );
     }
-    
+
     public static void validateOnServerThread() {
         Validate.isTrue(Thread.currentThread() == MiscHelper.getServer().getRunningThread(), "must be on server thread");
     }
-    
+
     public static void invokeCommandAs(Entity commandSender, List<String> commandList) {
         CommandSourceStack commandSource = commandSender.createCommandSourceStack().withPermission(2).withSuppressedOutput();
         MinecraftServer server = commandSender.getServer();
         assert server != null;
         Commands commandManager = server.getCommands();
-        
+
         for (String command : commandList) {
             commandManager.performPrefixedCommand(commandSource, command);
         }
     }
-    
+
     public static void resendSpawnPacketToTrackers(Entity entity) {
         getIEChunkMap(entity.level().dimension()).ip_resendSpawnPacketToTrackers(entity);
     }
-    
+
     public static void sendToTrackers(Entity entity, Packet<?> packet) {
         ChunkMap.TrackedEntity entityTracker =
             getIEChunkMap(entity.level().dimension()).ip_getEntityTrackerMap().get(entity.getId());
@@ -454,58 +454,58 @@ public class McHelper {
 //            Helper.err("missing entity tracker object");
             return;
         }
-        
+
         entityTracker.broadcastAndSend(packet);
     }
-    
+
     //it's a little bit incorrect with corner glass pane
     @Nullable
-    public static AABB getWallBox(Level world, IntBox glassArea) {
+    public static AABB getWallBox(World world, IntBox glassArea) {
         Stream<BlockPos> blockPosStream = glassArea.stream();
         return getWallBox(world, blockPosStream);
     }
-    
+
     @Nullable
-    public static AABB getWallBox(Level world, Stream<BlockPos> blockPosStream) {
+    public static AABB getWallBox(World world, Stream<BlockPos> blockPosStream) {
         return blockPosStream.map(blockPos -> {
             VoxelShape collisionShape = world.getBlockState(blockPos).getCollisionShape(world, blockPos);
-            
+
             if (collisionShape.isEmpty()) {
                 return null;
             }
-            
+
             return collisionShape.bounds().move(Vec3.atLowerCornerOf(blockPos));
         }).filter(b -> b != null).reduce(AABB::minmax).orElse(null);
     }
-    
-    
-    public static boolean isServerChunkFullyLoaded(ServerLevel world, ChunkPos chunkPos) {
+
+
+    public static boolean isServerChunkFullyLoaded(World world, ChunkPos chunkPos) {
         LevelChunk chunk = getServerChunkIfPresent(
             world.dimension(), chunkPos.x, chunkPos.z
         );
-        
+
         if (chunk == null) {
             return false;
         }
-        
+
         boolean entitiesLoaded = world.areEntitiesLoaded(chunkPos.toLong());
-        
+
         return entitiesLoaded;
     }
-    
+
     public static interface ChunkAccessor {
         LevelChunk getChunk(int x, int z);
     }
-    
-    public static ChunkAccessor getChunkAccessor(Level world) {
+
+    public static ChunkAccessor getChunkAccessor(World world) {
         if (world.isClientSide()) {
             return world::getChunk;
         }
         else {
-            return (x, z) -> getServerChunkIfPresent(((ServerLevel) world), x, z);
+            return (x, z) -> getServerChunkIfPresent(((World) world), x, z);
         }
     }
-    
+
     public static <T extends Entity> List<T> findEntities(
         Class<T> entityClass,
         LevelEntityGetter<Entity> entityLookup,
@@ -518,7 +518,7 @@ public class McHelper {
         Predicate<T> predicate
     ) {
         ArrayList<T> result = new ArrayList<>();
-        
+
         foreachEntities(
             entityClass, entityLookup,
             chunkXStart, chunkXEnd, chunkYStart, chunkYEnd, chunkZStart, chunkZEnd,
@@ -530,7 +530,7 @@ public class McHelper {
         );
         return result;
     }
-    
+
     @Nullable
     public static <T extends Entity, R> R traverseEntities(
         Class<T> entityClass, LevelEntityGetter<Entity> entityLookup,
@@ -544,12 +544,12 @@ public class McHelper {
         Validate.isTrue(chunkZEnd >= chunkZStart);
         Validate.isTrue(chunkXEnd - chunkXStart < 1000, "range too big");
         Validate.isTrue(chunkZEnd - chunkZStart < 1000, "range too big");
-        
+
         EntityTypeTest<Entity, T> typeFilter = EntityTypeTest.forClass(entityClass);
-        
+
         EntitySectionStorage<Entity> cache =
             (EntitySectionStorage<Entity>) ((IELevelEntityGetterAdapter) entityLookup).getCache();
-        
+
         return ((IESectionedEntityCache<Entity>) cache).ip_traverseSectionInBox(
             chunkXStart, chunkXEnd,
             chunkYStart, chunkYEnd,
@@ -561,10 +561,10 @@ public class McHelper {
             }
         );
     }
-    
+
     public static <E extends Entity, R> R traverseEntitiesByBox(
         Class<E> entityClass,
-        Level world,
+        World world,
         AABB box,
         double maxEntityRadius,
         Function<E, R> function
@@ -582,7 +582,7 @@ public class McHelper {
             }
         );
     }
-    
+
     /**
      * the range is inclusive on both ends
      * similar to {@link EntitySectionStorage#forEachAccessibleNonEmptySection(AABB, AbortableIterationConsumer)}
@@ -606,10 +606,10 @@ public class McHelper {
             }
         );
     }
-    
+
     public static <T extends Entity> List<T> findEntitiesRough(
         Class<T> entityClass,
-        Level world,
+        World world,
         Vec3 center,
         int radiusChunks,
         Predicate<T> predicate
@@ -618,13 +618,13 @@ public class McHelper {
         if (radiusChunks <= 0) {
             radiusChunks = 1;
         }
-        
+
         if (radiusChunks > 32) {
             radiusChunks = 32;
         }
-        
+
         SectionPos sectionPos = SectionPos.of(center);
-        
+
         return findEntities(
             entityClass,
             ((IEWorld) world).portal_getEntityLookup(),
@@ -637,35 +637,35 @@ public class McHelper {
             predicate
         );
     }
-    
+
     //does not load chunk on server and works with large entities
     public static <T extends Entity> List<T> findEntitiesByBox(
         Class<T> entityClass,
-        Level world,
+        World world,
         AABB box,
         double maxEntityRadius,
         Predicate<T> predicate
     ) {
         ArrayList<T> result = new ArrayList<>();
-        
+
         foreachEntitiesByBox(entityClass, world, box, maxEntityRadius, predicate, result::add);
         return result;
     }
-    
+
     public static <T extends Entity> void foreachEntitiesByBox(
-        Class<T> entityClass, Level world, AABB box,
+        Class<T> entityClass, World world, AABB box,
         double maxEntityRadius, Predicate<T> predicate, Consumer<T> consumer
     ) {
-        
+
         foreachEntitiesByBoxApproximateRegions(entityClass, world, box, maxEntityRadius, entity -> {
             if (entity.getBoundingBox().intersects(box) && predicate.test(entity)) {
                 consumer.accept(entity);
             }
         });
     }
-    
+
     public static <T extends Entity> void foreachEntitiesByBoxApproximateRegions(
-        Class<T> entityClass, Level world, AABB box, double maxEntityRadius, Consumer<T> consumer
+        Class<T> entityClass, World world, AABB box, double maxEntityRadius, Consumer<T> consumer
     ) {
         int xMin = (int) Math.floor(box.minX - maxEntityRadius);
         int yMin = (int) Math.floor(box.minY - maxEntityRadius);
@@ -673,8 +673,8 @@ public class McHelper {
         int xMax = (int) Math.ceil(box.maxX + maxEntityRadius);
         int yMax = (int) Math.ceil(box.maxY + maxEntityRadius);
         int zMax = (int) Math.ceil(box.maxZ + maxEntityRadius);
-        
-        
+
+
         foreachEntities(
             entityClass, ((IEWorld) world).portal_getEntityLookup(),
             xMin >> 4, xMax >> 4,
@@ -683,9 +683,9 @@ public class McHelper {
             consumer
         );
     }
-    
+
     public static <E extends Entity, R> R traverseEntitiesByApproximateRegion(
-        Class<E> entityClass, Level world, AABB box, double maxEntityRadius,
+        Class<E> entityClass, World world, AABB box, double maxEntityRadius,
         Function<E, R> function
     ) {
         int xMin = (int) Math.floor(box.minX - maxEntityRadius);
@@ -694,7 +694,7 @@ public class McHelper {
         int xMax = (int) Math.ceil(box.maxX + maxEntityRadius);
         int yMax = (int) Math.ceil(box.maxY + maxEntityRadius);
         int zMax = (int) Math.ceil(box.maxZ + maxEntityRadius);
-        
+
         return traverseEntities(
             entityClass, ((IEWorld) world).portal_getEntityLookup(),
             xMin >> 4, xMax >> 4,
@@ -703,9 +703,9 @@ public class McHelper {
             function
         );
     }
-    
+
     public static <T extends Entity> void foreachEntitiesByPointAndRoughRadius(
-        Class<T> entityClass, Level world, Vec3 point, int roughRadius,
+        Class<T> entityClass, World world, Vec3 point, int roughRadius,
         Consumer<T> consumer
     ) {
         traverseEntitiesByPointAndRoughRadius(
@@ -716,9 +716,9 @@ public class McHelper {
             }
         );
     }
-    
+
     public static <T extends Entity, R> void traverseEntitiesByPointAndRoughRadius(
-        Class<T> entityClass, Level world, Vec3 point, int roughRadius,
+        Class<T> entityClass, World world, Vec3 point, int roughRadius,
         Function<T, R> function
     ) {
         SectionPos sectionPos = SectionPos.of(BlockPos.containing(point));
@@ -726,7 +726,7 @@ public class McHelper {
         if (roughRadiusChunks == 0) {
             roughRadiusChunks = 1;
         }
-        
+
         traverseEntities(
             entityClass, ((IEWorld) world).portal_getEntityLookup(),
             sectionPos.x() - roughRadiusChunks,
@@ -738,25 +738,25 @@ public class McHelper {
             function
         );
     }
-    
-    
-    public static ResourceLocation dimensionTypeId(ResourceKey<Level> dimType) {
+
+
+    public static ResourceLocation dimensionTypeId(ResourceKey<World> dimType) {
         return dimType.location();
     }
-    
+
     public static <T> String serializeToJson(T object, Codec<T> codec) {
         DataResult<JsonElement> r = codec.encode(object, JsonOps.INSTANCE, new JsonObject());
         JsonElement result = r.getOrThrow();
         return IPGlobal.gson.toJson(result);
     }
-    
+
     public static class MyDecodeException extends RuntimeException {
-        
+
         public MyDecodeException(String message) {
             super(message);
         }
     }
-    
+
     public static <T, Serialized> T decodeFailHard(
         Codec<T> codec,
         DynamicOps<Serialized> ops,
@@ -767,7 +767,7 @@ public class McHelper {
                 throw new MyDecodeException("Cannot decode" + s + target);
             }).getFirst();
     }
-    
+
     public static <Serialized> Serialized getElementFailHard(
         DynamicOps<Serialized> ops,
         Serialized target,
@@ -777,7 +777,7 @@ public class McHelper {
             throw new MyDecodeException("Cannot find" + key + s + target);
         });
     }
-    
+
     public static <T, Serialized> void encode(
         Codec<T> codec,
         DynamicOps<Serialized> ops,
@@ -786,7 +786,7 @@ public class McHelper {
     ) {
         codec.encode(object, ops, target);
     }
-    
+
     public static <Serialized, T> T decodeElementFailHard(
         DynamicOps<Serialized> ops, Serialized input,
         Codec<T> codec, String key
@@ -796,7 +796,7 @@ public class McHelper {
             getElementFailHard(ops, input, key)
         );
     }
-    
+
     public static void sendMessageToFirstLoggedPlayer(
         MinecraftServer server, Component text
     ) {
@@ -806,85 +806,85 @@ public class McHelper {
             if (playerList.isEmpty()) {
                 return false;
             }
-            
+
             for (ServerPlayer player : playerList) {
                 player.displayClientMessage(text, false);
             }
-            
+
             return true;
         });
     }
-    
-    public static Iterable<Entity> getWorldEntityList(Level world) {
+
+    public static Iterable<Entity> getWorldEntityList(World world) {
         if (world.isClientSide()) {
             return CHelper.getWorldEntityList(world);
         }
         else {
-            if (world instanceof ServerLevel) {
-                return ((ServerLevel) world).getAllEntities();
+            if (world instanceof World) {
+                return ((World) world).getAllEntities();
             }
             else {
                 return ((Iterable<Entity>) Collections.emptyList().iterator());
             }
         }
     }
-    
+
     /**
      * It will spawn even if the chunk is not loaded
      */
     public static void spawnServerEntity(Entity entity) {
         Validate.isTrue(!entity.level().isClientSide());
-        
+
         boolean spawned = entity.level().addFreshEntity(entity);
-        
+
         if (!spawned) {
             LOGGER.error("Failed to spawn {} {}", entity, entity.level());
         }
     }
-    
+
     @Deprecated
-    public static ServerLevel getServerWorld(ResourceKey<Level> dim) {
+    public static World getServerWorld(ResourceKey<World> dim) {
         return getServerWorld(MiscHelper.getServer(), dim);
     }
-    
-    public static @NotNull ServerLevel getServerWorld(
-        MinecraftServer server, ResourceKey<Level> dim
+
+    public static @NotNull World getServerWorld(
+        MinecraftServer server, ResourceKey<World> dim
     ) {
-        ServerLevel world = server.getLevel(dim);
+        World world = server.getLevel(dim);
         if (world == null) {
             throw new RuntimeException("Missing dimension " + dim.location());
         }
         return world;
     }
-    
+
     public static Component compoundTagToTextSorted(CompoundTag tag, String indent, int depth) {
         return new MyNbtTextFormatter(" ", 0).apply(tag);
     }
-    
+
     public static int getMinY(LevelAccessor world) {
         return world.getMinBuildHeight();
     }
-    
+
     public static int getMaxYExclusive(LevelAccessor world) {
         return world.getMaxBuildHeight();
     }
-    
+
     public static int getMaxContentYExclusive(LevelAccessor world) {
         return world.dimensionType().logicalHeight() + getMinY(world);
     }
-    
+
     public static int getMinSectionY(LevelAccessor world) {
         return world.getMinSection();
     }
-    
+
     public static int getMaxSectionYExclusive(LevelAccessor world) {
         return world.getMaxSection();
     }
-    
+
     public static int getYSectionNumber(LevelAccessor world) {
         return getMaxSectionYExclusive(world) - getMinSectionY(world);
     }
-    
+
     public static AABB getBoundingBoxWithMovedPosition(
         Entity entity, Vec3 newPos
     ) {
@@ -892,7 +892,7 @@ public class McHelper {
             newPos.subtract(entity.position())
         );
     }
-    
+
     public static String readTextResource(ResourceLocation identifier) {
         String result = null;
         try {
@@ -900,7 +900,7 @@ public class McHelper {
                 Minecraft.getInstance().getResourceManager().getResource(
                     identifier
                 ).get().open();
-            
+
             result = IOUtils.toString(inputStream, Charset.defaultCharset());
         }
         catch (IOException e) {
@@ -908,47 +908,47 @@ public class McHelper {
         }
         return result;
     }
-    
+
     public static Vec3 getWorldVelocity(Entity entity) {
         return GravityChangerInterface.invoker.getWorldVelocity(entity);
     }
-    
+
     public static void setWorldVelocity(Entity entity, Vec3 newVelocity) {
         GravityChangerInterface.invoker.setWorldVelocity(entity, newVelocity);
     }
-    
+
     public static Vec3 getEyeOffset(Entity entity) {
         return GravityChangerInterface.invoker.getEyeOffset(entity);
     }
-    
+
     public static Vec3 getAxisWFromOrientation(DQuaternion quaternion) {
         return quaternion.getAxisW();
     }
-    
+
     public static Vec3 getAxisHFromOrientation(DQuaternion quaternion) {
         return quaternion.getAxisH();
     }
-    
+
     public static Vec3 getNormalFromOrientation(DQuaternion quaternion) {
         return quaternion.getNormal();
     }
-    
+
     @Nullable
-    public static Entity getEntityByUUID(Level world, UUID portalId) {
+    public static Entity getEntityByUUID(World world, UUID portalId) {
         return ((IEWorld) world).portal_getEntityLookup().get(portalId);
     }
-    
+
     /**
      * Firstly try to use translatable `dimension.modid.dimension_id`.
      * If missing, try to get the mod name and use "a dimension of mod_name" or "a dimension of modid"
      * TODO possibly infer dimension name from dimension type
      */
-    public static Component getDimensionName(ResourceKey<Level> dimension) {
+    public static Component getDimensionName(ResourceKey<World> dimension) {
         String namespace = dimension.location().getNamespace();
         String path = dimension.location().getPath();
         String translationkey = "dimension." + namespace + "." + path;
         MutableComponent component = Component.translatable(translationkey);
-        
+
         if (component.getString().equals(translationkey)) {
             // no translation
             // try to get the mod name
@@ -959,7 +959,7 @@ public class McHelper {
                 )
                 .append(" (" + dimension.location() + ")");
         }
-        
+
         return component;
     }
 }

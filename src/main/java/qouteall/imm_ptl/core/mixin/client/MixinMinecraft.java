@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -41,36 +41,36 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
     @Shadow
     @Mutable
     private RenderTarget mainRenderTarget;
-    
+
     @Shadow
     public Screen screen;
-    
+
     @Mutable
     @Shadow
     @Final
     public LevelRenderer levelRenderer;
-    
+
     @Shadow
     private static int fps;
-    
+
     @Shadow
     public abstract ProfilerFiller getProfiler();
-    
+
     @Shadow
     @Nullable
-    public ClientLevel level;
-    
+    public World level;
+
     @Mutable
     @Shadow
     @Final
     private RenderBuffers renderBuffers;
-    
+
     @Shadow
     @Final
     private static Logger LOGGER;
-    
+
     @Shadow private Thread gameThread;
-    
+
     @WrapOperation(
         method = "Lnet/minecraft/client/Minecraft;run()V",
         at = @At(
@@ -82,7 +82,7 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
         LOGGER.info("[ImmPtl] MixinExtra is working!");
         return original.call();
     }
-    
+
     /**
      * The whole process involving portal animation and teleportation:
      * - begin ticking
@@ -105,7 +105,7 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
         method = "tick",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/multiplayer/ClientLevel;tickEntities()V"
+            target = "Lnet/minecraft/client/multiplayer/World;tickEntities()V"
         )
     )
     private void onBeforeTickingEntities(CallbackInfo ci) {
@@ -114,33 +114,33 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
 //        ClientPortalAnimationManagement.update();
 //        IPCGlobal.clientTeleportationManager.manageTeleportation(true);
     }
-    
+
     // this happens after ticking client world and entities
     @Inject(
         method = "Lnet/minecraft/client/Minecraft;tick()V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/multiplayer/ClientLevel;tick(Ljava/util/function/BooleanSupplier;)V",
+            target = "Lnet/minecraft/client/multiplayer/World;tick(Ljava/util/function/BooleanSupplier;)V",
             shift = At.Shift.AFTER
         )
     )
     private void onAfterClientTick(CallbackInfo ci) {
         getProfiler().push("imm_ptl_client_tick");
-        
+
         // including ticking remote worlds
         ClientWorldLoader.tick();
-        
+
         RenderStates.setPartialTick(0);
         StableClientTimer.tick();
         StableClientTimer.update(level.getGameTime(), RenderStates.getPartialTick());
         ClientPortalAnimationManagement.tick(); // must be after remote world ticking
         ClientTeleportationManager.manageTeleportation(true);
-        
+
         IPGlobal.POST_CLIENT_TICK_EVENT.invoker().run();
-        
+
         getProfiler().pop();
     }
-    
+
     @Inject(
         method = "Lnet/minecraft/client/Minecraft;runTick(Z)V",
         at = @At(
@@ -152,28 +152,28 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
     private void onSnooperUpdate(boolean tick, CallbackInfo ci) {
         ClientPerformanceMonitor.updateEverySecond(fps);
     }
-    
+
     @Inject(
-        method = "Lnet/minecraft/client/Minecraft;updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;)V",
+        method = "Lnet/minecraft/client/Minecraft;updateLevelInEngines(Lnet/minecraft/client/multiplayer/World;)V",
         at = @At("HEAD")
     )
-    private void onSetWorld(ClientLevel clientLevel, CallbackInfo ci) {
+    private void onSetWorld(World clientLevel, CallbackInfo ci) {
         if (ClientWorldLoader.getIsInitialized()) {
             LOGGER.info("Client cleanup");
             IPCGlobal.CLIENT_CLEANUP_EVENT.invoker().run();
-            
+
             if (clientLevel == null) {
                 LOGGER.info("Client exit world");
                 IPCGlobal.CLIENT_EXIT_EVENT.invoker().run();
             }
-            
+
             ClientWorldLoader.cleanUp();
         }
         else {
             LOGGER.info("Client world updated but not counted as cleanup");
         }
     }
-    
+
     //avoid messing up rendering states in fabulous
     @Inject(method = "Lnet/minecraft/client/Minecraft;useShaderTransparency()Z", at = @At("HEAD"), cancellable = true)
     private static void onIsFabulousGraphicsOrBetter(CallbackInfoReturnable<Boolean> cir) {
@@ -181,7 +181,7 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
             cir.setReturnValue(false);
         }
     }
-    
+
     @Inject(
         method = "addInitialScreens",
         at = @At("RETURN")
@@ -192,27 +192,27 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
             output.add(IPortalInitialScreen::new);
         }
     }
-    
+
     @Override
     public void ip_setFrameBuffer(RenderTarget buffer) {
         mainRenderTarget = buffer;
     }
-    
+
     @Override
     public Screen ip_getCurrentScreen() {
         return screen;
     }
-    
+
     @Override
     public void ip_setWorldRenderer(LevelRenderer r) {
         levelRenderer = r;
     }
-    
+
     @Override
     public void ip_setRenderBuffers(RenderBuffers arg) {
         renderBuffers = arg;
     }
-    
+
     @Override
     public Thread ip_getRunningThread() {
         return gameThread;

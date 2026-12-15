@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
@@ -21,7 +21,7 @@ import java.util.Objects;
  */
 public class ProtoPortal {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static enum Stage {
         PlacingFirstSideLeftBottom,
         PlacingFirstSideRightBottom,
@@ -31,51 +31,51 @@ public class ProtoPortal {
         PlacingSecondSideLeftTop,
         Completed
     }
-    
+
     @Nullable
     public ProtoPortalSide firstSide;
-    
+
     @Nullable
     public ProtoPortalSide secondSide;
-    
+
     public ProtoPortal() {
-    
+
     }
-    
+
     public ProtoPortal copy() {
         ProtoPortal newPortal = new ProtoPortal();
         newPortal.firstSide = firstSide == null ? null : firstSide.copy();
         newPortal.secondSide = secondSide == null ? null : secondSide.copy();
         return newPortal;
     }
-    
+
     public void reset() {
         firstSide = null;
         secondSide = null;
     }
-    
+
     public boolean isComplete() {
         return firstSide != null && secondSide != null && secondSide.isComplete();
     }
-    
+
     public boolean isValidPlacement() {
         if (firstSide != null) {
             if (!firstSide.isValidPlacement(null)) {
                 return false;
             }
-            
+
             if (secondSide != null) {
                 Validate.isTrue(firstSide.isComplete());
                 double heightDivWidth = firstSide.getHeightDivWidth();
                 return secondSide.isValidPlacement(heightDivWidth);
             }
         }
-        
+
         return true;
     }
-    
+
     @Nullable
-    public ResourceKey<Level> getCursorConstraintDim() {
+    public ResourceKey<World> getCursorConstraintDim() {
         if (firstSide != null && !firstSide.isComplete()) {
             return firstSide.dimension;
         }
@@ -84,7 +84,7 @@ public class ProtoPortal {
         }
         return null;
     }
-    
+
     @Nullable
     public WithDim<Plane> getCursorConstraintPlane() {
         if (firstSide != null) {
@@ -93,61 +93,61 @@ public class ProtoPortal {
                 return plane;
             }
         }
-        
+
         if (secondSide != null) {
             WithDim<Plane> plane = secondSide.getCursorConstraintPlane();
             if (plane != null) {
                 return plane;
             }
         }
-        
+
         return null;
     }
-    
+
     @Nullable
     public WithDim<Circle> getCursorConstraintCircle() {
         if (firstSide != null && secondSide != null) {
             double heightDivWidth = firstSide.getHeightDivWidth();
-            
+
             return secondSide.getCursorConstraintCircle(heightDivWidth);
         }
-        
+
         return null;
     }
-    
-    public boolean tryPlaceCursor(ResourceKey<Level> dimension, Vec3 pos) {
+
+    public boolean tryPlaceCursor(ResourceKey<World> dimension, Vec3 pos) {
         if (firstSide == null) {
             firstSide = new ProtoPortalSide(dimension, pos);
             return true;
         }
-        
+
         if (!firstSide.isComplete()) {
             if (dimension != firstSide.dimension) {
                 return false;
             }
-            
+
             firstSide.placeCursor(pos);
             return true;
         }
-        
+
         if (secondSide == null) {
             secondSide = new ProtoPortalSide(dimension, pos);
             return true;
         }
-        
+
         if (!secondSide.isComplete()) {
             if (dimension != secondSide.dimension) {
                 LOGGER.error("cursor dimension mismatch {} {}", dimension, secondSide.dimension);
                 return false;
             }
-            
+
             secondSide.placeCursor(pos);
             return true;
         }
-        
+
         return false;
     }
-    
+
     public void undo() {
         if (secondSide != null) {
             secondSide = secondSide.undo();
@@ -158,7 +158,7 @@ public class ProtoPortal {
             return;
         }
     }
-    
+
     @Nullable
     public MutableComponent getPromptMessage(
         @Nullable ProtoPortal pendingState
@@ -169,18 +169,18 @@ public class ProtoPortal {
                 Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage()
             );
         }
-        
+
         MutableComponent undoPrompt = Component.literal("\n").append(
             Component.translatable(
                 "imm_ptl.wand.left_click_to_undo",
                 Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage()
             )
         );
-        
+
         if (firstSide.rightBottom == null) {
             String widthStr = pendingState == null ? "?" :
                 String.format("%.3f", Objects.requireNonNull(pendingState.firstSide).getWidth());
-            
+
             return Component.translatable("imm_ptl.wand.first_side_right_bottom", widthStr)
                 .append(undoPrompt);
         }
@@ -189,21 +189,21 @@ public class ProtoPortal {
                 String.format("%.3f", Objects.requireNonNull(pendingState.firstSide).getWidth());
             String heightStr = pendingState == null ? "?" :
                 String.format("%.3f", Objects.requireNonNull(pendingState.firstSide).getHeight());
-            
+
             return Component.translatable("imm_ptl.wand.first_side_left_up", widthStr, heightStr)
                 .append(undoPrompt);
         }
-        
+
         if (secondSide == null) {
             return Component.translatable("imm_ptl.wand.second_side_left_bottom")
                 .append(undoPrompt);
         }
-        
+
         if (secondSide.rightBottom == null) {
             String widthStr = "?";
             String heightStr = "?";
             String scaleStr = "?";
-            
+
             if (pendingState != null) {
                 Validate.notNull(pendingState.firstSide);
                 Validate.notNull(pendingState.secondSide);
@@ -215,20 +215,20 @@ public class ProtoPortal {
                 heightStr = String.format("%.3f", height);
                 scaleStr = String.format("%.3f", scale);
             }
-            
+
             return Component.translatable(
                 "imm_ptl.wand.second_side_right_bottom", widthStr, heightStr, scaleStr
             ).append(undoPrompt);
         }
-        
+
         if (secondSide.leftTop == null) {
             return Component.translatable("imm_ptl.wand.second_side_left_up")
                 .append(undoPrompt);
         }
-        
+
         return null;
     }
-    
+
     public Stage getStage() {
         if (firstSide == null) {
             return Stage.PlacingFirstSideLeftBottom;

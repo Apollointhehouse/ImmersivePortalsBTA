@@ -2,14 +2,14 @@ package qouteall.imm_ptl.peripheral.mixin.common.nether_portal;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -37,16 +37,16 @@ public class MixinFlintAndSteelItem_CVB {
             BlockPos firePos = targetPos.relative(side);
             BlockState targetBlockState = world.getBlockState(targetPos);
             Block targetBlock = targetBlockState.getBlock();
-            if (BreakableMirror.isGlass(((Level) world), targetPos) && IPGlobal.enableMirrorCreation) {
+            if (BreakableMirror.isGlass(((World) world), targetPos) && IPGlobal.enableMirrorCreation) {
                 BreakableMirror mirror = BreakableMirror.createMirror(
-                    ((ServerLevel) world), targetPos, side
+                    ((World) world), targetPos, side
                 );
                 cir.setReturnValue(InteractionResult.SUCCESS);
                 return;
             }
             else if (targetBlock == PeripheralModMain.portalHelperBlock) {
                 boolean result = IntrinsicPortalGeneration.activatePortalHelper(
-                    ((ServerLevel) world),
+                    ((World) world),
                     firePos
                 );
                 cir.setReturnValue(InteractionResult.SUCCESS);
@@ -57,7 +57,7 @@ public class MixinFlintAndSteelItem_CVB {
                 if (player != null) {
                     if (player.getPose() == Pose.CROUCHING) {
                         boolean succeeded = IntrinsicPortalGeneration.onCrouchingPlayerIgnite(
-                            ((ServerLevel) world),
+                            ((World) world),
                             ((ServerPlayer) player),
                             firePos
                         );
@@ -67,7 +67,7 @@ public class MixinFlintAndSteelItem_CVB {
                         }
                     }
                     boolean succ = IntrinsicPortalGeneration.onFireLitOnObsidian(
-                        ((ServerLevel) world),
+                        ((World) world),
                         firePos,
                         player
                     );

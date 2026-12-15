@@ -1,9 +1,9 @@
 package qouteall.imm_ptl.core.portal.global_portals;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.Vec3;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.Portal;
@@ -17,11 +17,11 @@ import java.util.function.Predicate;
 public class VerticalConnectingPortal extends GlobalTrackedPortal {
     public static final EntityType<VerticalConnectingPortal> ENTITY_TYPE =
         createPortalEntityType(VerticalConnectingPortal::new);
-    
+
     public static enum ConnectorType {
         ceil, floor
     }
-    
+
     private static Predicate<Portal> getPredicate(ConnectorType connectorType) {
         switch (connectorType) {
             case floor:
@@ -31,30 +31,30 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
                 return portal -> portal instanceof VerticalConnectingPortal && portal.getNormal().y < 0;
         }
     }
-    
-    public VerticalConnectingPortal(EntityType<?> entityType, Level world) {
+
+    public VerticalConnectingPortal(EntityType<?> entityType, World world) {
         super(entityType, world);
     }
-    
+
     public static void connect(
-        ResourceKey<Level> from,
+        ResourceKey<World> from,
         ConnectorType connectorType,
-        ResourceKey<Level> to
+        ResourceKey<World> to
     ) {
         connect(from, connectorType, to, false);
     }
-    
+
     public static void connect(
-        ResourceKey<Level> from,
+        ResourceKey<World> from,
         ConnectorType connectorType,
-        ResourceKey<Level> to,
+        ResourceKey<World> to,
         boolean respectSpaceRatio
     ) {
         removeConnectingPortal(connectorType, from);
-        
-        ServerLevel fromWorld = MiscHelper.getServer().getLevel(from);
-        ServerLevel toWorld = MiscHelper.getServer().getLevel(to);
-        
+
+        World fromWorld = MiscHelper.getServer().getLevel(from);
+        World toWorld = MiscHelper.getServer().getLevel(to);
+
         VerticalConnectingPortal connectingPortal = createConnectingPortal(
             fromWorld,
             connectorType,
@@ -69,26 +69,26 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
             McHelper.getMinY(toWorld),
             McHelper.getMaxContentYExclusive(toWorld)
         );
-        
+
         GlobalPortalStorage storage = GlobalPortalStorage.get(fromWorld);
-        
+
         storage.addPortal(connectingPortal);
     }
-    
+
     public static void connectMutually(
-        ResourceKey<Level> up,
-        ResourceKey<Level> down,
+        ResourceKey<World> up,
+        ResourceKey<World> down,
         boolean respectSpaceRatio
     ) {
-        
+
         connect(up, ConnectorType.floor, down, respectSpaceRatio);
         connect(down, ConnectorType.ceil, up, respectSpaceRatio);
     }
-    
+
     public static VerticalConnectingPortal createConnectingPortal(
-        ServerLevel fromWorld,
+        World fromWorld,
         ConnectorType connectorType,
-        ServerLevel toWorld,
+        World toWorld,
         double scaling,
         boolean inverted,
         double rotationAlongYDegrees,
@@ -97,11 +97,11 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
         VerticalConnectingPortal verticalConnectingPortal = new VerticalConnectingPortal(
             VerticalConnectingPortal.ENTITY_TYPE, fromWorld
         );
-        
+
         verticalConnectingPortal.setDestDim(toWorld.dimension());
         verticalConnectingPortal.setWidth(23333333333.0d);
         verticalConnectingPortal.setHeight(23333333333.0d);
-        
+
         switch (connectorType) {
             case floor:
                 verticalConnectingPortal.setPos(0, fromWorldMinY, 0);
@@ -114,8 +114,8 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
                 verticalConnectingPortal.setAxisH(new Vec3(0, 0, 1));
                 break;
         }
-        
-        
+
+
         if (!inverted) {
             switch (connectorType) {
                 case floor:
@@ -136,7 +136,7 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
                     break;
             }
         }
-        
+
         DQuaternion inversionRotation = inverted ?
             DQuaternion.rotationByDegrees(new Vec3(1, 0, 0), 180) : null;
         DQuaternion additionalRotation = rotationAlongYDegrees != 0 ?
@@ -145,40 +145,40 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
             inversionRotation, additionalRotation, DQuaternion::hamiltonProduct
         );
         verticalConnectingPortal.setRotation(rotation);
-        
+
         if (scaling != 1.0) {
             verticalConnectingPortal.setScaling(scaling);
             verticalConnectingPortal.setTeleportChangesScale(false);
             PortalExtension.get(verticalConnectingPortal).adjustPositionAfterTeleport = false;
         }
-        
+
         return verticalConnectingPortal;
     }
-    
+
     public static void removeConnectingPortal(
         ConnectorType connectorType,
-        ResourceKey<Level> dimension
+        ResourceKey<World> dimension
     ) {
         removeConnectingPortal(getPredicate(connectorType), dimension);
     }
-    
+
     private static void removeConnectingPortal(
-        Predicate<Portal> predicate, ResourceKey<Level> dimension
+        Predicate<Portal> predicate, ResourceKey<World> dimension
     ) {
-        ServerLevel endWorld = MiscHelper.getServer().getLevel(dimension);
+        World endWorld = MiscHelper.getServer().getLevel(dimension);
         GlobalPortalStorage storage = GlobalPortalStorage.get(endWorld);
-        
+
         storage.removePortals(
             portal -> portal instanceof VerticalConnectingPortal && predicate.test(portal)
         );
     }
-    
+
     public static VerticalConnectingPortal getConnectingPortal(
-        Level world, ConnectorType type
+        World world, ConnectorType type
     ) {
         return (VerticalConnectingPortal) GlobalPortalStorage.getGlobalPortals(world).stream()
             .filter(getPredicate(type))
             .findFirst().orElse(null);
     }
-    
+
 }

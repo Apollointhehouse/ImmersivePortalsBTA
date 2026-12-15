@@ -6,7 +6,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import org.jetbrains.annotations.Nullable;
@@ -18,24 +18,24 @@ import java.util.Set;
 
 public class DimensionStackAPI {
     public static interface DimensionCollectionCallback {
-        Collection<ResourceKey<Level>> getExtraDimensionKeys(
+        Collection<ResourceKey<World>> getExtraDimensionKeys(
             RegistryAccess.Frozen registryAccess,
             WorldOptions options
         );
     }
-    
+
     /**
      * See {@link DimensionStackAPI#DIMENSION_STACK_PRE_UPDATE_EVENT}
      */
     public static interface DimensionStackPreUpdateCallback {
         void run(MinecraftServer server, @Nullable DimStackInfo dimStackInfo);
     }
-    
+
     public static final Event<DimensionCollectionCallback> DIMENSION_STACK_CANDIDATE_COLLECTION_EVENT =
         EventFactory.createArrayBacked(
             DimensionCollectionCallback.class,
             (listeners) -> ((registryAccess, options) -> {
-                Set<ResourceKey<Level>> totalResult = new LinkedHashSet<>();
+                Set<ResourceKey<World>> totalResult = new LinkedHashSet<>();
                 for (DimensionCollectionCallback listener : listeners) {
                     totalResult.addAll(
                         listener.getExtraDimensionKeys(registryAccess, options)
@@ -44,7 +44,7 @@ public class DimensionStackAPI {
                 return totalResult;
             })
         );
-    
+
     /**
      * This event is fired before new dimension stack configuration gets applied.
      * This event will be fired in two cases:

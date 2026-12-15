@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.platform_specific.mixin.common;
 
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.portal.DimensionTransition;
@@ -23,11 +23,11 @@ public class MixinServerPlayerEntity_MA {
         ServerPlayer this_ = (ServerPlayer) (Object) this;
         onBeforeDimensionTravel(this_);
     }
-    
+
     // update chunk visibility data
-    @Inject(method = "Lnet/minecraft/server/level/ServerPlayer;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDFF)V", at = @At("HEAD"))
+    @Inject(method = "Lnet/minecraft/server/level/ServerPlayer;teleportTo(Lnet/minecraft/server/level/World;DDDFF)V", at = @At("HEAD"))
     private void onTeleported(
-        ServerLevel targetWorld,
+        World targetWorld,
         double x,
         double y,
         double z,
@@ -36,20 +36,20 @@ public class MixinServerPlayerEntity_MA {
         CallbackInfo ci
     ) {
         ServerPlayer this_ = (ServerPlayer) (Object) this;
-        
+
         if (this_.level() != targetWorld) {
             onBeforeDimensionTravel(this_);
         }
     }
-    
+
     private static void onBeforeDimensionTravel(ServerPlayer player) {
         CustomPortalGenManager customPortalGenManager =
             IPPerServerInfo.of(player.server).customPortalGenManager;
-        
+
         if (customPortalGenManager != null) {
             customPortalGenManager.onBeforeConventionalDimensionChange(player);
             ImmPtlChunkTracking.removePlayerFromChunkTrackersAndEntityTrackers(player);
-            
+
             ServerTaskList.of(player.server).addTask(() -> {
                 customPortalGenManager.onAfterConventionalDimensionChange(player);
                 return true;

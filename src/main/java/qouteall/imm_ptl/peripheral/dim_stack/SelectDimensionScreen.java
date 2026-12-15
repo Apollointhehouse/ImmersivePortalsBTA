@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -15,20 +15,20 @@ public class SelectDimensionScreen extends Screen {
     public final DimStackScreen parent;
     private DimListWidget dimListWidget;
     private Button confirmButton;
-    private final Consumer<ResourceKey<Level>> outerCallback;
-    private final List<ResourceKey<Level>> dimensionList;
-    
+    private final Consumer<ResourceKey<World>> outerCallback;
+    private final List<ResourceKey<World>> dimensionList;
+
     protected SelectDimensionScreen(
         DimStackScreen parent,
-        Consumer<ResourceKey<Level>> callback,
-        List<ResourceKey<Level>> dimensionList
+        Consumer<ResourceKey<World>> callback,
+        List<ResourceKey<World>> dimensionList
     ) {
         super(Component.translatable("imm_ptl.select_dimension"));
         this.parent = parent;
         this.outerCallback = callback;
         this.dimensionList = dimensionList;
     }
-    
+
     @Override
     protected void init() {
         dimListWidget = new DimListWidget(
@@ -41,13 +41,13 @@ public class SelectDimensionScreen extends Screen {
             null
         );
         addWidget(dimListWidget);
-        
+
         Consumer<DimEntryWidget> callback = w -> dimListWidget.setSelected(w);
-        
-        for (ResourceKey<Level> dim : dimensionList) {
+
+        for (ResourceKey<World> dim : dimensionList) {
             dimListWidget.children().add(new DimEntryWidget(dim, dimListWidget, callback, new DimStackEntry(dim)));
         }
-    
+
         confirmButton = (Button) addRenderableWidget(Button
             .builder(
                 Component.translatable("imm_ptl.confirm_select_dimension"),
@@ -64,19 +64,19 @@ public class SelectDimensionScreen extends Screen {
             .size(150, 20)
             .build());
     }
-    
+
     @Override
     public void onClose() {
         // When `esc` is pressed return to the parent screen rather than setting screen to `null` which returns to the main menu.
         this.minecraft.setScreen(this.parent);
     }
-    
+
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
         super.render(guiGraphics, mouseX, mouseY, delta);
-        
+
         dimListWidget.render(guiGraphics, mouseX, mouseY, delta);
-        
+
         guiGraphics.drawCenteredString(
             this.font, this.title.getString(), this.width / 2, 10, -1
         );

@@ -12,7 +12,7 @@ import net.minecraft.server.level.ChunkResult;
 import net.minecraft.server.level.ChunkTaskPriorityQueue;
 import net.minecraft.server.level.ChunkTaskPriorityQueueSorter;
 import net.minecraft.server.level.DistanceManager;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.Ticket;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.SortedArraySet;
@@ -58,60 +58,60 @@ import java.util.concurrent.Executor;
 @SuppressWarnings("JavadocReference")
 public class ImmPtlChunkTickets {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static final TicketType<ChunkPos> TICKET_TYPE =
         TicketType.create("imm_ptl", Comparator.comparingLong(ChunkPos::toLong));
-    
+
     // for debugging
     @SuppressWarnings("FieldMayBeFinal")
     private static boolean enableDebugRateStat = false;
     private static final RateStat debugRateStat = new RateStat("imm_ptl_chunk_ticket");
-    
-    // the fields of ImmPtlChunkTickets should avoid referencing ServerLevel
-    public static final WeakHashMap<ServerLevel, ImmPtlChunkTickets> BY_DIMENSION = new WeakHashMap<>();
-    
+
+    // the fields of ImmPtlChunkTickets should avoid referencing World
+    public static final WeakHashMap<World, ImmPtlChunkTickets> BY_DIMENSION = new WeakHashMap<>();
+
     public static void init() {
         DimensionAPI.SERVER_PRE_REMOVE_DIMENSION_EVENT.register(
             ImmPtlChunkTickets::onDimensionRemove
         );
-        
+
         IPGlobal.SERVER_CLEANUP_EVENT.register(ImmPtlChunkTickets::cleanup);
     }
-    
+
     public static class ChunkTicketInfo {
         public int lastUpdateGeneration;
         public int distanceToSource;
-        
+
         public ChunkTicketInfo(int lastUpdateGeneration, int distanceToSource) {
             this.lastUpdateGeneration = lastUpdateGeneration;
             this.distanceToSource = distanceToSource;
         }
     }
-    
+
     private final Long2ObjectOpenHashMap<ChunkTicketInfo> chunkPosToTicketInfo = new Long2ObjectOpenHashMap<>();
-    
+
     private final ArrayList<LongLinkedOpenHashSet> chunksToAddTicketByDistance = new ArrayList<>();
-    
+
     private final LongOpenHashSet waitingForLoading = new LongOpenHashSet();
-    
+
     private boolean isValid = true;
-    
+
     public final int throttlingLimit = 4;
-    
+
     private ImmPtlChunkTickets() {
-    
+
     }
-    
+
     // it takes in world instead of dimension id, to ensure dimension really exists
-    public static ImmPtlChunkTickets get(ServerLevel world) {
+    public static ImmPtlChunkTickets get(World world) {
         return BY_DIMENSION.computeIfAbsent(world, k -> new ImmPtlChunkTickets());
     }
-    
+
     public void markForLoading(long chunkPos, int distanceToSource, int generation) {
         Validate.isTrue(distanceToSource >= 0);
-        
+
         ChunkTicketInfo info = chunkPosToTicketInfo.get(chunkPos);
-        
+
         if (info == null) {
             info = new ChunkTicketInfo(generation, distanceToSource);
             chunkPosToTicketInfo.put(chunkPos, info);
@@ -137,7 +137,7 @@ public class ImmPtlChunkTickets {
             }
         }
     }
-    
+
     private LongLinkedOpenHashSet getQueueByDistance(int distanceToSource) {
         return Helper.arrayListComputeIfAbsent(
             chunksToAddTicketByDistance,
@@ -145,11 +145,11 @@ public class ImmPtlChunkTickets {
             LongLinkedOpenHashSet::new
         );
     }
-    
-    public void tick(ServerLevel world) {
+
+    public void tick(World world) {
         flushThrottling(world);
     }
-    
+
     /**
      * This method is called during ticking and {@link DistanceManager#runAllUpdates(ChunkMap)} .
      * <p>
@@ -162,54 +162,54 @@ public class ImmPtlChunkTickets {
      * Each task to {@link net.minecraft.server.level.ServerChunkCache.MainThreadExecutor} will trigger
      * {@link DistanceManager#runAllUpdates(ChunkMap)}.
      */
-    public void flushThrottling(ServerLevel world) {
+    public void flushThrottling(World world) {
         if (Thread.currentThread() != ((IEWorld) world).portal_getThread()) {
             LOGGER.error("Called in a non-server-main (or server-world) thread.", new Throwable());
             return;
         }
-        
+
         if (enableDebugRateStat) {
             debugRateStat.update();
         }
-        
+
         if (!isValid) {
             LOGGER.error("flushing when invalid {}", world);
             return;
         }
-        
+
         if (!world.getServer().isRunning()) {
             // important: don't add chunk ticket when server is saving
             // https://github.com/iPortalTeam/ImmersivePortalsMod/issues/1455
             return;
         }
-        
+
         DistanceManager distanceManager = getDistanceManager(world);
         Executor mainThreadExecutor = ((qouteall.imm_ptl.core.mixin.common.chunk_sync.IEDistanceManager) distanceManager).ip_getMainThreadExecutor();
-        
+
         // clear the already loaded chunks
         waitingForLoading.removeIf((long chunkPos) -> {
             ChunkHolder chunkHolder = getChunkHolder(world, chunkPos);
             if (chunkHolder == null) {
                 return true;
             }
-            
+
             ChunkResult<LevelChunk> resultNow = chunkHolder.getEntityTickingChunkFuture()
                 .getNow(null);
-            
+
             if (resultNow == null) {
                 return false;
             }
-            
+
             if (!resultNow.isSuccess()) {
                 LOGGER.error(
                     "Chunk loading failure {} {} {}",
                     world, new ChunkPos(chunkPos)
                 );
             }
-            
+
             return true;
         });
-        
+
         // flush the pending-add-ticket queues
         for (LongLinkedOpenHashSet queue : chunksToAddTicketByDistance) {
             if (queue != null) {
@@ -217,11 +217,11 @@ public class ImmPtlChunkTickets {
                     if (waitingForLoading.size() >= throttlingLimit) {
                         return;
                     }
-                    
+
                     long chunkPos = queue.removeFirstLong();
                     if (chunkPosToTicketInfo.containsKey(chunkPos)) {
                         addTicket(distanceManager, chunkPos);
-                        
+
                         waitingForLoading.add(chunkPos);
                     }
                     else {
@@ -231,40 +231,40 @@ public class ImmPtlChunkTickets {
             }
         }
     }
-    
+
     private static void addTicket(DistanceManager distanceManager, long chunkPos) {
         if (!IPConfig.getConfig().enableImmPtlChunkLoading) {
             return;
         }
-        
+
         ChunkPos chunkPosObj = new ChunkPos(chunkPos);
         distanceManager.addRegionTicket(
             TICKET_TYPE, chunkPosObj, getLoadingRadius(), chunkPosObj
         );
-        
+
         if (enableDebugRateStat) {
             debugRateStat.hit();
         }
     }
-    
+
     public void purge(
-        ServerLevel world,
+        World world,
         LongPredicate shouldKeepLoadingFunc
     ) {
         DistanceManager distanceManager = getDistanceManager(world);
-        
+
         chunkPosToTicketInfo.long2ObjectEntrySet().removeIf(e -> {
             long chunkPos = e.getLongKey();
             ChunkTicketInfo ticketInfo = e.getValue();
-            
+
             boolean keepLoading = shouldKeepLoadingFunc.test(chunkPos);
-            
+
             if (!keepLoading) {
                 waitingForLoading.remove(chunkPos);
-                
+
                 boolean pendingTicketAdding = getQueueByDistance(ticketInfo.distanceToSource)
                     .remove(chunkPos);
-                
+
                 if (!pendingTicketAdding) {
                     ChunkPos chunkPosObj = new ChunkPos(chunkPos);
                     distanceManager.removeRegionTicket(
@@ -278,41 +278,41 @@ public class ImmPtlChunkTickets {
             }
         });
     }
-    
+
     public int getLoadedChunkNum() {
         return chunkPosToTicketInfo.size();
     }
-    
-    public static void onDimensionRemove(ServerLevel world) {
+
+    public static void onDimensionRemove(World world) {
         ImmPtlChunkTickets dimTicketManager = BY_DIMENSION.remove(world);
-        
+
         if (dimTicketManager == null) {
             return;
         }
-        
+
         removeAllTicketsInWorld(world, dimTicketManager);
     }
-    
-    private static void removeAllTicketsInWorld(ServerLevel world, ImmPtlChunkTickets dimTicketManager) {
+
+    private static void removeAllTicketsInWorld(World world, ImmPtlChunkTickets dimTicketManager) {
         DistanceManager ticketManager = getDistanceManager(world);
-        
+
         dimTicketManager.chunkPosToTicketInfo.keySet().forEach((long pos) -> {
             SortedArraySet<Ticket<?>> tickets = ((IEDistanceManager) getDistanceManager(world))
                 .portal_getTicketSet(pos);
-            
+
             // avoid removing ticket when iterating the ticket set
             List<Ticket<?>> toRemove = tickets.stream()
                 .filter(t -> t.getType() == TICKET_TYPE).toList();
-            
+
             ChunkPos chunkPos = new ChunkPos(pos);
             for (Ticket<?> ticket : toRemove) {
                 ticketManager.removeRegionTicket(TICKET_TYPE, chunkPos, ticket.getTicketLevel(), chunkPos);
             }
         });
-        
+
         dimTicketManager.isValid = false;
     }
-    
+
     public static int getLoadingRadius() {
         if (IPGlobal.activeLoading) {
             return 2;
@@ -321,15 +321,15 @@ public class ImmPtlChunkTickets {
             return 1;
         }
     }
-    
-    public static ChunkHolder getChunkHolder(ServerLevel world, long chunkPos) {
+
+    public static ChunkHolder getChunkHolder(World world, long chunkPos) {
         return ((IEChunkMap) (world.getChunkSource()).chunkMap).ip_getChunkHolder(chunkPos);
     }
-    
-    public static DistanceManager getDistanceManager(ServerLevel world) {
+
+    public static DistanceManager getDistanceManager(World world) {
         return ((IEServerChunkCache) world.getChunkSource()).ip_getDistanceManager();
     }
-    
+
     private static void cleanup(MinecraftServer server) {
         for (ImmPtlChunkTickets immPtlChunkTickets : BY_DIMENSION.values()) {
             immPtlChunkTickets.isValid = false;

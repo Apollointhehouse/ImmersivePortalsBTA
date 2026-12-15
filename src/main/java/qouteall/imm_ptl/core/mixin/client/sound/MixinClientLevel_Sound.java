@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.client.sound;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
@@ -17,13 +17,13 @@ import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.miscellaneous.IPVanillaCopy;
 import qouteall.imm_ptl.core.teleportation.CrossPortalSound;
 
-@Mixin(ClientLevel.class)
+@Mixin(World.class)
 public class MixinClientLevel_Sound {
-    
+
     @Shadow
     @Final
     private Minecraft minecraft;
-    
+
     @IPVanillaCopy
     @Inject(
         method = "playSound",
@@ -45,10 +45,10 @@ public class MixinClientLevel_Sound {
         if (!IPGlobal.enableCrossPortalSound) {
             return;
         }
-        
-        ClientLevel this_ = (ClientLevel) (Object) this;
+
+        World this_ = (World) (Object) this;
         Vec3 soundPos = new Vec3(x, y, z);
-        
+
         if (!portal_isPosNearPlayer(soundPos)) {
             SimpleSoundInstance crossPortalSound = CrossPortalSound.createCrossPortalSound(
                 this_, soundEvent, soundSource, soundPos, volume, pitch, seed
@@ -63,7 +63,7 @@ public class MixinClientLevel_Sound {
             }
         }
     }
-    
+
     private void portal_playSound(SimpleSoundInstance sound, boolean distanceDelay) {
         double d = minecraft.gameRenderer.getMainCamera().getPosition().distanceToSqr(sound.getX(), sound.getY(), sound.getZ());
         if (distanceDelay && d > 100.0D) {
@@ -74,21 +74,21 @@ public class MixinClientLevel_Sound {
             minecraft.getSoundManager().play(sound);
         }
     }
-    
+
     private boolean portal_isPosNearPlayer(Vec3 pos) {
-        ClientLevel this_ = (ClientLevel) (Object) this;
-        
+        World this_ = (World) (Object) this;
+
         LocalPlayer player = minecraft.player;
-        
+
         if (player == null) {
             return false;
         }
-        
+
         if (this_ != player.level()) {
             return false;
         }
-        
+
         return pos.distanceToSqr(player.position()) < 64 * 64;
     }
-    
+
 }

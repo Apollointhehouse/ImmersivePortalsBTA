@@ -13,9 +13,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.Portal;
@@ -31,42 +31,42 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class CustomPortalGeneration {
-    public static final ResourceKey<Level> THE_SAME_DIMENSION = ResourceKey.create(
+    public static final ResourceKey<World> THE_SAME_DIMENSION = ResourceKey.create(
         Registries.DIMENSION,
         McHelper.newResourceLocation("imm_ptl:the_same_dimension")
     );
-    
-    public static final ResourceKey<Level> ANY_DIMENSION = ResourceKey.create(
+
+    public static final ResourceKey<World> ANY_DIMENSION = ResourceKey.create(
         Registries.DIMENSION,
         McHelper.newResourceLocation("imm_ptl:any_dimension")
     );
-    
-    public static final Codec<List<ResourceKey<Level>>> DIMENSION_LIST_CODEC =
-        Level.RESOURCE_KEY_CODEC.listOf();
-    
+
+    public static final Codec<List<ResourceKey<World>>> DIMENSION_LIST_CODEC =
+        World.RESOURCE_KEY_CODEC.listOf();
+
     public static final Codec<List<String>> STRING_LIST_CODEC =
         Codec.STRING.listOf();
-    
+
     public static final Codec<List<List<String>>> STRING_LIST_LIST_CODEC =
         STRING_LIST_CODEC.listOf();
-    
+
     public static final ResourceKey<Registry<MapCodec<CustomPortalGeneration>>> SCHEMA_KEY = ResourceKey.createRegistryKey(
         McHelper.newResourceLocation("imm_ptl:custom_portal_gen_schema")
     );
-    
+
     // the contents are in /data/<namespace>/immersive_portals/custom_portal_generation/
     public static final ResourceKey<Registry<CustomPortalGeneration>> REGISTRY_KEY =
         ResourceKey.createRegistryKey(McHelper.newResourceLocation("immersive_portals:custom_portal_generation"));
-    
+
     // for old datapacks, the contents are in /data/<namespace>/custom_portal_generation/
     public static final ResourceKey<Registry<CustomPortalGeneration>> LEGACY_REGISTRY_KEY =
         ResourceKey.createRegistryKey(McHelper.newResourceLocation("custom_portal_generation"));
-    
+
     public static final MapCodec<CustomPortalGeneration> codecV1 =
         RecordCodecBuilder.mapCodec(instance -> {
             return instance.group(
                 DIMENSION_LIST_CODEC.fieldOf("from").forGetter(o -> o.fromDimensions),
-                Level.RESOURCE_KEY_CODEC.fieldOf("to").forGetter(o -> o.toDimension),
+                World.RESOURCE_KEY_CODEC.fieldOf("to").forGetter(o -> o.toDimension),
                 Codec.INT.optionalFieldOf("space_ratio_from", 1).forGetter(o -> o.spaceRatioFrom),
                 Codec.INT.optionalFieldOf("space_ratio_to", 1).forGetter(o -> o.spaceRatioTo),
                 Codec.BOOL.optionalFieldOf("reversible", true).forGetter(o -> o.reversible),
@@ -78,7 +78,7 @@ public class CustomPortalGeneration {
                     .forGetter(o -> o.commandsOnGenerated)
             ).apply(instance, instance.stable(CustomPortalGeneration::new));
         });
-    
+
     private static final MappedRegistry<MapCodec<CustomPortalGeneration>> SCHEMA_REGISTRY =
         Util.make(() -> {
             MappedRegistry<MapCodec<CustomPortalGeneration>> registry = new MappedRegistry<>(
@@ -89,16 +89,16 @@ public class CustomPortalGeneration {
             );
             return registry;
         });
-    
+
     public static final MapCodec<CustomPortalGeneration> MAP_CODEC =
         SCHEMA_REGISTRY.byNameCodec().dispatchMap(
             "schema_version", e -> codecV1, Function.identity()
         );
-    
+
     public static final Codec<CustomPortalGeneration> CODEC = MAP_CODEC.codec();
-    
-    public final List<ResourceKey<Level>> fromDimensions;
-    public final ResourceKey<Level> toDimension;
+
+    public final List<ResourceKey<World>> fromDimensions;
+    public final ResourceKey<World> toDimension;
     public final int spaceRatioFrom;
     public final int spaceRatioTo;
     public final boolean reversible;
@@ -106,11 +106,11 @@ public class CustomPortalGeneration {
     public final PortalGenTrigger trigger;
     public final List<String> postInvokeCommands;
     public final List<List<String>> commandsOnGenerated;
-    
+
     public ResourceLocation identifier = null;
-    
+
     public CustomPortalGeneration(
-        List<ResourceKey<Level>> fromDimensions, ResourceKey<Level> toDimension,
+        List<ResourceKey<World>> fromDimensions, ResourceKey<World> toDimension,
         int spaceRatioFrom, int spaceRatioTo, boolean reversible,
         PortalGenForm form, PortalGenTrigger trigger,
         List<String> postInvokeCommands,
@@ -126,7 +126,7 @@ public class CustomPortalGeneration {
         this.postInvokeCommands = postInvokeCommands;
         this.commandsOnGenerated = commandsOnGenerated;
     }
-    
+
     @Nullable
     public CustomPortalGeneration getReverse() {
         if (toDimension == THE_SAME_DIMENSION) {
@@ -142,7 +142,7 @@ public class CustomPortalGeneration {
                 commandsOnGenerated
             );
         }
-        
+
         if (!fromDimensions.isEmpty()) {
             return new CustomPortalGeneration(
                 Lists.newArrayList(toDimension),
@@ -156,17 +156,17 @@ public class CustomPortalGeneration {
                 commandsOnGenerated
             );
         }
-        
+
         Helper.err("Cannot get reverse custom portal gen");
         return null;
     }
-    
+
     public BlockPos mapPosition(
         BlockPos from,
-        ServerLevel fromWorld, ServerLevel toWorld
+        World fromWorld, World toWorld
     ) {
         BlockPos newPosition = Helper.divide(Helper.scale(from, spaceRatioTo), spaceRatioFrom);
-        
+
         boolean withinBounds = toWorld.getWorldBorder().isWithinBounds(newPosition);
         if (!withinBounds) {
             Helper.log("Tries to spawn a portal outside of world border");
@@ -177,25 +177,25 @@ public class CustomPortalGeneration {
                 (int) (clamped.getX() * 0.9), clamped.getY(), (int) (clamped.getZ() * 0.9)
             );
         }
-        
+
         return newPosition;
     }
-    
+
     public static sealed interface InitializationResult {}
-    
+
     public static record InitializationOk() implements InitializationResult {}
-    
+
     public static record NotLoadedBecauseOfDstDimensionInvalid(
-        ResourceKey<Level> dimId
+        ResourceKey<World> dimId
     ) implements InitializationResult {
         @Override
         public String toString() {
             return "Destination dimension %s not loaded".formatted(dimId.location());
         }
     }
-    
+
     public static record NotLoadedBecauseNoSrcDimensionValid(
-        Collection<ResourceKey<Level>> srcDimIds
+        Collection<ResourceKey<World>> srcDimIds
     ) implements InitializationResult {
         @Override
         public String toString() {
@@ -203,28 +203,28 @@ public class CustomPortalGeneration {
                 .formatted(srcDimIds.stream().map(ResourceKey::location).collect(Collectors.toList()));
         }
     }
-    
+
     public InitializationResult initAndCheck(MinecraftServer server) {
         // if from dimension is not present, nothing happens
-        
-        ResourceKey<Level> toDimension = this.toDimension;
+
+        ResourceKey<World> toDimension = this.toDimension;
         if (toDimension != THE_SAME_DIMENSION) {
             if (server.getLevel(toDimension) == null) {
                 return new NotLoadedBecauseOfDstDimensionInvalid(toDimension);
             }
         }
-        
-        Set<ResourceKey<Level>> effectiveSrcDimensions = fromDimensions.stream()
+
+        Set<ResourceKey<World>> effectiveSrcDimensions = fromDimensions.stream()
             .filter(dim -> dim == ANY_DIMENSION || server.getLevel(dim) != null)
             .collect(Collectors.toSet());
-        
+
         if (effectiveSrcDimensions.isEmpty()) {
             return new NotLoadedBecauseNoSrcDimensionValid(fromDimensions);
         }
-        
+
         return new InitializationOk();
     }
-    
+
     @Override
     public String toString() {
         return McHelper.serializeToJson(
@@ -232,9 +232,9 @@ public class CustomPortalGeneration {
             MAP_CODEC.codec()
         );
     }
-    
+
     public boolean perform(
-        ServerLevel world,
+        World world,
         BlockPos startPos,
         @Nullable Entity triggeringEntity
     ) {
@@ -243,48 +243,48 @@ public class CustomPortalGeneration {
                 return false;
             }
         }
-        
+
         if (!world.hasChunkAt(startPos)) {
             Helper.log("Skip custom portal generation because chunk not loaded");
             return false;
         }
-        
-        ResourceKey<Level> destDimension = this.toDimension;
-        
+
+        ResourceKey<World> destDimension = this.toDimension;
+
         if (destDimension == THE_SAME_DIMENSION) {
             destDimension = world.dimension();
         }
-        
-        ServerLevel toWorld = MiscHelper.getServer().getLevel(destDimension);
-        
+
+        World toWorld = MiscHelper.getServer().getLevel(destDimension);
+
         if (toWorld == null) {
             Helper.err("Missing dimension " + destDimension.location());
             return false;
         }
-        
+
         world.getProfiler().push("custom_portal_gen_perform");
         boolean result = form.perform(this, world, startPos, toWorld, triggeringEntity);
         world.getProfiler().pop();
         return result;
     }
-    
+
     public void onPortalsGenerated(Portal[] portals) {
         for (int i = 0; i < portals.length; i++) {
             Portal portal = portals[i];
             if (identifier != null) {
                 portal.portalTag = identifier.toString();
             }
-            
+
             if (!postInvokeCommands.isEmpty()) {
                 McHelper.invokeCommandAs(portal, postInvokeCommands);
             }
-            
+
             if (i < commandsOnGenerated.size()) {
                 List<String> commandsForThisPortal = commandsOnGenerated.get(i);
                 McHelper.invokeCommandAs(portal, commandsForThisPortal);
             }
         }
-        
-        
+
+
     }
 }

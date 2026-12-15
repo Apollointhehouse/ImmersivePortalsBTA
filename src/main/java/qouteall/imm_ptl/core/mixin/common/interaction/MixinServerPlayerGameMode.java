@@ -5,13 +5,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.BlockHitResult;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
@@ -27,22 +27,22 @@ import qouteall.imm_ptl.core.block_manipulation.BlockManipulationServer;
 @Mixin(ServerPlayerGameMode.class)
 public class MixinServerPlayerGameMode {
     @Shadow
-    protected ServerLevel level;
-    
+    protected World level;
+
     @Shadow
     @Final
     protected ServerPlayer player;
-    
+
     @Shadow
     private boolean hasDelayedDestroy;
     @Shadow
     private boolean isDestroyingBlock;
-    
+
     @Unique
-    private ServerLevel ip_destroyPosLevel;
-    
+    private World ip_destroyPosLevel;
+
     @Unique
-    private ServerLevel ip_getActualWorld() {
+    private World ip_getActualWorld() {
         BlockManipulationServer.Context redirect =
             BlockManipulationServer.REDIRECT_CONTEXT.get();
         if (redirect != null) {
@@ -50,7 +50,7 @@ public class MixinServerPlayerGameMode {
         }
         return level;
     }
-    
+
     // use the actual dimension
     @Redirect(
         method = {
@@ -62,15 +62,15 @@ public class MixinServerPlayerGameMode {
         at = @At(
             value = "FIELD",
             opcode = Opcodes.GETFIELD,
-            target = "Lnet/minecraft/server/level/ServerPlayerGameMode;level:Lnet/minecraft/server/level/ServerLevel;"
+            target = "Lnet/minecraft/server/level/ServerPlayerGameMode;level:Lnet/minecraft/server/level/World;"
         )
     )
-    private ServerLevel redirectGetLevel(
+    private World redirectGetLevel(
         ServerPlayerGameMode serverPlayerGameMode
     ) {
         return ip_getActualWorld();
     }
-    
+
     // use the actual dimension
     @Redirect(
         method = {
@@ -79,13 +79,13 @@ public class MixinServerPlayerGameMode {
         },
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerPlayer;level()Lnet/minecraft/world/level/Level;"
+            target = "Lnet/minecraft/server/level/ServerPlayer;level()Lnet/minecraft/world/level/World;"
         )
     )
-    private Level redirectGetLevel(ServerPlayer instance) {
+    private World redirectGetLevel(ServerPlayer instance) {
         return ip_getActualWorld();
     }
-    
+
     // use the actual dimension
     @Redirect(
         method = "useItemOn",
@@ -102,7 +102,7 @@ public class MixinServerPlayerGameMode {
             player.getItemInHand(interactionHand), blockHitResult
         );
     }
-    
+
     // disable distance check when doing cross-portal interaction
     @WrapOperation(
         method = "handleBlockBreakAction",
@@ -121,7 +121,7 @@ public class MixinServerPlayerGameMode {
         }
         return original.call(instance, blockPos, v);
     }
-    
+
     // record the world for the destroying pos
     @Inject(
         method = "handleBlockBreakAction",
@@ -137,7 +137,7 @@ public class MixinServerPlayerGameMode {
     ) {
         ip_destroyPosLevel = ip_getActualWorld();
     }
-    
+
     // record the world for the delayed destroy pos
     @Inject(
         method = "handleBlockBreakAction",
@@ -153,23 +153,23 @@ public class MixinServerPlayerGameMode {
     ) {
         ip_destroyPosLevel = ip_getActualWorld();
     }
-    
+
     // use the recorded destroy pos world
     @Redirect(
         method = "tick",
         at = @At(
             value = "FIELD",
             opcode = Opcodes.GETFIELD,
-            target = "Lnet/minecraft/server/level/ServerPlayerGameMode;level:Lnet/minecraft/server/level/ServerLevel;"
+            target = "Lnet/minecraft/server/level/ServerPlayerGameMode;level:Lnet/minecraft/server/level/World;"
         )
     )
-    private ServerLevel redirectLevelOnTicking(ServerPlayerGameMode instance) {
+    private World redirectLevelOnTicking(ServerPlayerGameMode instance) {
         if (ip_destroyPosLevel != null) {
             return ip_destroyPosLevel;
         }
         return level;
     }
-    
+
     @Inject(method = "tick", at = @At("RETURN"))
     private void onTickingEnd(CallbackInfo ci) {
         if (!hasDelayedDestroy && !isDestroyingBlock) {

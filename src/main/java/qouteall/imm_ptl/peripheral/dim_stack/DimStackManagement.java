@@ -10,9 +10,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -36,15 +36,15 @@ import java.util.stream.Collectors;
 
 public class DimStackManagement {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static DimStackInfo dimStackToApply = null;
-    public static Map<ResourceKey<Level>, BlockState> bedrockReplacementMap = new HashMap<>();
-    
+    public static Map<ResourceKey<World>, BlockState> bedrockReplacementMap = new HashMap<>();
+
     public static void init() {
         if (!isDimStackEnabled()) {
             return;
         }
-        
+
         DimensionAPI.SERVER_DIMENSIONS_LOAD_EVENT.register(server -> {
             if (dimStackToApply != null) {
                 DimensionStackAPI.DIMENSION_STACK_PRE_UPDATE_EVENT.invoker()
@@ -52,11 +52,11 @@ public class DimStackManagement {
             }
         });
     }
-    
+
     private static boolean isDimStackEnabled() {
         return true;
     }
-    
+
     // at that time, only overworld has been created, only overworld data can be read
     // it's going to generate overworld spawn chunks
     // make sure the bedrock replacement map for overworld is initialized in time
@@ -64,25 +64,25 @@ public class DimStackManagement {
         if (!isDimStackEnabled()) {
             return;
         }
-        
+
         updateDimStackFromPresetInDedicatedServer(server);
-        
-        Map<ResourceKey<Level>, BlockState> bedrockReplacementMap = new HashMap<>();
-        
+
+        Map<ResourceKey<World>, BlockState> bedrockReplacementMap = new HashMap<>();
+
         if (dimStackToApply != null) {
             for (DimStackEntry entry : dimStackToApply.entries) {
                 bedrockReplacementMap.put(entry.getDimension(), DimStackInfo.parseBlockString(entry.bedrockReplacementStr));
             }
         }
-        
+
         DimStackManagement.bedrockReplacementMap = bedrockReplacementMap;
     }
-    
+
     public static void onServerCreatedWorlds(MinecraftServer server) {
         if (!isDimStackEnabled()) {
             return;
         }
-        
+
         if (dimStackToApply != null) {
             dimStackToApply.apply(server);
             dimStackToApply = null;
@@ -91,11 +91,11 @@ public class DimStackManagement {
             updateBedrockReplacementFromStorage(server);
         }
     }
-    
+
     private static void updateDimStackFromPresetInDedicatedServer(MinecraftServer server) {
         if (O_O.isDedicatedServer()) {
             DimStackInfo dimStackPreset = getDimStackPreset();
-            
+
             if (dimStackPreset != null) {
                 if (!hasDimStackPortal(server)) {
                     LOGGER.info("Applying dimension stack preset in dedicated server");
@@ -110,11 +110,11 @@ public class DimStackManagement {
             }
         }
     }
-    
+
     private static void updateBedrockReplacementFromStorage(MinecraftServer server) {
         // do not mutate the old map to avoid data race
-        Map<ResourceKey<Level>, BlockState> newMap = new HashMap<>();
-        for (ServerLevel world : server.getAllLevels()) {
+        Map<ResourceKey<World>, BlockState> newMap = new HashMap<>();
+        for (World world : server.getAllLevels()) {
             BlockState replacement = GlobalPortalStorage.get(world).bedrockReplacement;
             newMap.put(world.dimension(), replacement);
             LOGGER.info(
@@ -126,19 +126,19 @@ public class DimStackManagement {
         }
         bedrockReplacementMap = newMap;
     }
-    
-    public static void replaceBedrock(ServerLevel world, ChunkAccess chunk) {
+
+    public static void replaceBedrock(World world, ChunkAccess chunk) {
         if (!isDimStackEnabled()) {
             return;
         }
-        
+
         if (bedrockReplacementMap == null) {
             LOGGER.error("Dimension Stack Bedrock Replacement Abnormal");
             return;
         }
-        
+
         BlockState replacement = bedrockReplacementMap.get(world.dimension());
-        
+
         if (replacement != null) {
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
             for (int x = 0; x < 16; x++) {
@@ -158,42 +158,42 @@ public class DimStackManagement {
             }
         }
     }
-    
-    private static Collection<ResourceKey<Level>> collectDimStackCandidateWhenServerRunning(
+
+    private static Collection<ResourceKey<World>> collectDimStackCandidateWhenServerRunning(
         MinecraftServer server
     ) {
-        LinkedHashSet<ResourceKey<Level>> result = new LinkedHashSet<>(server.levelKeys());
-        
-        Collection<ResourceKey<Level>> extra =
+        LinkedHashSet<ResourceKey<World>> result = new LinkedHashSet<>(server.levelKeys());
+
+        Collection<ResourceKey<World>> extra =
             DimensionStackAPI.DIMENSION_STACK_CANDIDATE_COLLECTION_EVENT
                 .invoker().getExtraDimensionKeys(
                     server.registryAccess(), server.getWorldData().worldGenOptions()
                 );
-        
+
         result.addAll(extra);
-        
+
         return result;
     }
-    
+
     public static void onDimensionStackCommandExecute(
         ServerPlayer player
     ) {
         List<String> dimIdList = collectDimStackCandidateWhenServerRunning(player.server)
             .stream().map(k -> k.location().toString()).toList();
-        
+
         McRemoteProcedureCall.tellClientToInvoke(
             player,
             "qouteall.imm_ptl.peripheral.dim_stack.DimStackManagement.RemoteCallables.clientOpenScreen",
             dimIdList
         );
     }
-    
+
     public static class RemoteCallables {
         @Environment(EnvType.CLIENT)
         public static void clientOpenScreen(List<String> dimensions) {
-            List<ResourceKey<Level>> dimensionList =
+            List<ResourceKey<World>> dimensionList =
                 dimensions.stream().map(Helper::dimIdToKey).collect(Collectors.toList());
-            
+
             DimStackGuiController controller = new DimStackGuiController(
                 null,
                 () -> dimensionList,
@@ -215,7 +215,7 @@ public class DimStackManagement {
             controller.initializeAsDefault();
             Minecraft.getInstance().setScreen(controller.view);
         }
-        
+
         public static void serverSetupDimStack(
             ServerPlayer player, DimStackInfo dimStackInfo
         ) {
@@ -225,24 +225,24 @@ public class DimStackManagement {
                 ));
                 return;
             }
-            
+
             if (!isDimStackEnabled()) {
                 player.sendSystemMessage(Component.literal(
                     "Dimension stack feature is not enabled"
                 ));
                 return;
             }
-            
+
             MinecraftServer server = player.getServer();
-            
+
             updateDimStack(server, dimStackInfo);
-            
+
             player.displayClientMessage(
                 Component.translatable("imm_ptl.dim_stack_established"),
                 false
             );
         }
-        
+
         public static void serverRemoveDimStack(
             ServerPlayer player
         ) {
@@ -250,16 +250,16 @@ public class DimStackManagement {
                 Helper.err("one player without permission tries to change dimension stack");
                 return;
             }
-            
+
             MinecraftServer server = player.getServer();
-            
+
             clearDimStackPortals(server);
-            
+
             player.displayClientMessage(
                 Component.translatable("imm_ptl.dim_stack_removed"),
                 false
             );
-            
+
             // on dedicated server, the preset should be consistent with the current dimension stack
             // because it will try to apply dimension stack preset when initializing the server
             if (O_O.isDedicatedServer()) {
@@ -267,24 +267,24 @@ public class DimStackManagement {
             }
         }
     }
-    
+
     private static void updateDimStack(MinecraftServer server, DimStackInfo dimStackInfo) {
         DimensionStackAPI.DIMENSION_STACK_PRE_UPDATE_EVENT.invoker()
             .run(server, dimStackInfo);
-        
+
         clearDimStackPortals(server);
-        
+
         dimStackInfo.apply(server);
-        
+
         // on dedicated server, the preset should be consistent with the current dimension stack
         // because it will try to apply dimension stack preset when initializing the server
         if (O_O.isDedicatedServer()) {
             setDimStackPreset(dimStackInfo);
         }
     }
-    
+
     public static boolean hasDimStackPortal(MinecraftServer server) {
-        for (ServerLevel world : server.getAllLevels()) {
+        for (World world : server.getAllLevels()) {
             GlobalPortalStorage gps = GlobalPortalStorage.get(world);
             if (Helper.indexOf(gps.data, p -> p instanceof VerticalConnectingPortal) != -1) {
                 return true;
@@ -292,25 +292,25 @@ public class DimStackManagement {
         }
         return false;
     }
-    
+
     private static void clearDimStackPortals(MinecraftServer server) {
-        for (ServerLevel world : server.getAllLevels()) {
+        for (World world : server.getAllLevels()) {
             GlobalPortalStorage gps = GlobalPortalStorage.get(world);
             gps.data.removeIf(p -> p instanceof VerticalConnectingPortal);
             gps.bedrockReplacement = null;
             gps.onDataChanged();
         }
-        
+
         updateBedrockReplacementFromStorage(server);
     }
-    
+
     @Nullable
     public static DimStackInfo getDimStackPreset() {
         JsonObject json = IPConfig.getConfig().dimStackPreset;
         if (json == null) {
             return null;
         }
-        
+
         try {
             DimStackInfo dimStackInfo = IPGlobal.gson.fromJson(json, DimStackInfo.class);
             return dimStackInfo;
@@ -320,7 +320,7 @@ public class DimStackManagement {
             return null;
         }
     }
-    
+
     public static void setDimStackPreset(@Nullable DimStackInfo preset) {
         JsonObject json = null;
         if (preset != null) {

@@ -4,10 +4,10 @@ import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.portal.PortalShape;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.IPGlobal;
@@ -24,27 +24,27 @@ public class IntrinsicPortalGeneration {
         new DiligentNetherPortalForm();
     public static final PortalHelperForm portalHelperForm =
         new PortalHelperForm();
-    
+
     public static final CustomPortalGeneration intrinsicToNether = new CustomPortalGeneration(
-        Lists.newArrayList(Level.OVERWORLD), Level.NETHER,
+        Lists.newArrayList(World.OVERWORLD), World.NETHER,
         8, 1,
         true,
         intrinsicNetherPortalForm,
         null, new ArrayList<>(), new ArrayList<>()
     );
-    
+
     public static final CustomPortalGeneration intrinsicFromNether = intrinsicToNether.getReverse();
-    
+
     public static final CustomPortalGeneration diligentToNether = new CustomPortalGeneration(
-        Lists.newArrayList(Level.OVERWORLD), Level.NETHER,
+        Lists.newArrayList(World.OVERWORLD), World.NETHER,
         8, 1,
         true,
         diligentNetherPortalForm,
         null, new ArrayList<>(), new ArrayList<>()
     );
-    
+
     public static final CustomPortalGeneration diligentFromNether = diligentToNether.getReverse();
-    
+
     public static final CustomPortalGeneration portalHelper = new CustomPortalGeneration(
         Lists.newArrayList(CustomPortalGeneration.ANY_DIMENSION),
         CustomPortalGeneration.THE_SAME_DIMENSION,
@@ -52,40 +52,40 @@ public class IntrinsicPortalGeneration {
         false, portalHelperForm,
         null, new ArrayList<>(), new ArrayList<>()
     );
-    
+
     public static void init() {
         intrinsicToNether.identifier = McHelper.newResourceLocation("imm_ptl:intrinsic_nether_portal");
         intrinsicFromNether.identifier = McHelper.newResourceLocation("imm_ptl:intrinsic_nether_portal");
-        
+
         diligentFromNether.identifier = McHelper.newResourceLocation("imm_ptl:intrinsic_diligent_nether_portal");
         diligentToNether.identifier = McHelper.newResourceLocation("imm_ptl:intrinsic_diligent_nether_portal");
-        
+
         portalHelper.identifier = McHelper.newResourceLocation("imm_ptl:intrinsic_portal_helper");
     }
-    
+
     /**
      * There are two ways of creating nether portal:
      * 1. the player ignites on obsidian (using flint and steel or other items)
      * 2. the fire spreads to obsidian
      */
     public static boolean onFireLitOnObsidian(
-        ServerLevel fromWorld,
+        World fromWorld,
         BlockPos firePos,
         @Nullable Entity triggeringEntity
     ) {
         IPGlobal.NetherPortalMode mode = IPGlobal.netherPortalMode;
-        
+
         if (mode == IPGlobal.NetherPortalMode.normal || mode == IPGlobal.NetherPortalMode.adaptive) {
-            ResourceKey<Level> fromDimension = fromWorld.dimension();
-            
-            if (fromDimension == Level.OVERWORLD) {
+            ResourceKey<World> fromDimension = fromWorld.dimension();
+
+            if (fromDimension == World.OVERWORLD) {
                 CustomPortalGeneration gen =
                     mode == IPGlobal.NetherPortalMode.normal ?
                         IntrinsicPortalGeneration.intrinsicToNether :
                         diligentToNether;
                 return gen.perform(fromWorld, firePos, triggeringEntity);
             }
-            else if (fromDimension == Level.NETHER) {
+            else if (fromDimension == World.NETHER) {
                 CustomPortalGeneration gen =
                     mode == IPGlobal.NetherPortalMode.normal ?
                         IntrinsicPortalGeneration.intrinsicFromNether :
@@ -93,43 +93,43 @@ public class IntrinsicPortalGeneration {
                 return gen.perform(fromWorld, firePos, triggeringEntity);
             }
         }
-        
+
         return false;
     }
-    
+
     public static boolean activatePortalHelper(
-        ServerLevel fromWorld,
+        World fromWorld,
         BlockPos firePos
     ) {
         return portalHelper.perform(fromWorld, firePos, null);
     }
-    
+
     public static boolean onCrouchingPlayerIgnite(
-        ServerLevel world,
+        World world,
         ServerPlayer player,
         BlockPos firePos
     ) {
         if (IPGlobal.netherPortalMode == IPGlobal.NetherPortalMode.disabled) {
             return false;
         }
-        
+
         if (!IPGlobal.lightVanillaNetherPortalWhenCrouching) {
             return false;
         }
-        
+
         boolean dimensionCorrect =
-            world.dimension() == Level.OVERWORLD || world.dimension() == Level.NETHER;
-        
+            world.dimension() == World.OVERWORLD || world.dimension() == World.NETHER;
+
         if (!dimensionCorrect) {
             return false;
         }
-        
+
         Optional<PortalShape> newPortal = PortalShape.findEmptyPortalShape(world, firePos, Direction.Axis.X);
-        
+
         if (newPortal.isEmpty()) {
             return false;
         }
-        
+
         PortalShape areaHelper = newPortal.get();
         areaHelper.createPortalBlocks();
         return true;

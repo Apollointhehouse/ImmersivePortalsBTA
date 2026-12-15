@@ -5,7 +5,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.jetbrains.annotations.Nullable;
 import qouteall.q_misc_util.Helper;
 
@@ -16,32 +16,32 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class DimIntIdMap {
-    
+
     public static final int MISSING_ID = Integer.MIN_VALUE;
-    
-    final Object2IntOpenHashMap<ResourceKey<Level>> toIntegerId;
-    final Int2ObjectOpenHashMap<ResourceKey<Level>> fromIntegerId;
+
+    final Object2IntOpenHashMap<ResourceKey<World>> toIntegerId;
+    final Int2ObjectOpenHashMap<ResourceKey<World>> fromIntegerId;
     private int maxId;
-    
+
     public DimIntIdMap(
-        Object2IntOpenHashMap<ResourceKey<Level>> toIntegerId,
-        Int2ObjectOpenHashMap<ResourceKey<Level>> fromIntegerId
+        Object2IntOpenHashMap<ResourceKey<World>> toIntegerId,
+        Int2ObjectOpenHashMap<ResourceKey<World>> fromIntegerId
     ) {
         this.toIntegerId = toIntegerId;
         this.fromIntegerId = fromIntegerId;
         toIntegerId.defaultReturnValue(MISSING_ID);
         maxId = toIntegerId.values().intStream().max().orElse(0);
     }
-    
+
     public DimIntIdMap() {
         this(
             new Object2IntOpenHashMap<>(),
             new Int2ObjectOpenHashMap<>()
         );
     }
-    
-    public ResourceKey<Level> fromIntegerId(int integerId) {
-        ResourceKey<Level> result = fromIntegerId.get(integerId);
+
+    public ResourceKey<World> fromIntegerId(int integerId) {
+        ResourceKey<World> result = fromIntegerId.get(integerId);
         if (result == null) {
             throw new RuntimeException(
                 "Missing Dimension " + integerId
@@ -49,13 +49,13 @@ public class DimIntIdMap {
         }
         return result;
     }
-    
+
     @Nullable
-    public ResourceKey<Level> fromIntegerIdNullable(int integerId) {
+    public ResourceKey<World> fromIntegerIdNullable(int integerId) {
         return fromIntegerId.get(integerId);
     }
-    
-    public int toIntegerId(ResourceKey<Level> dim) {
+
+    public int toIntegerId(ResourceKey<World> dim) {
         int result = toIntegerId.getInt(dim);
         if (result == MISSING_ID) {
             throw new RuntimeException(
@@ -64,8 +64,8 @@ public class DimIntIdMap {
         }
         return result;
     }
-    
-    public void add(ResourceKey<Level> dimId, int intId) {
+
+    public void add(ResourceKey<World> dimId, int intId) {
         if (toIntegerId.containsKey(dimId)) {
             throw new RuntimeException(
                 "Dimension Id Record already contains " + dimId.location() + " " + this
@@ -80,8 +80,8 @@ public class DimIntIdMap {
         fromIntegerId.put(intId, dimId);
         maxId = Math.max(maxId, intId);
     }
-    
-    public boolean remove(ResourceKey<Level> dimId) {
+
+    public boolean remove(ResourceKey<World> dimId) {
         int intId = toIntegerId.removeInt(dimId);
         if (intId == MISSING_ID) {
             return false;
@@ -89,10 +89,10 @@ public class DimIntIdMap {
         fromIntegerId.remove(intId);
         return true;
     }
-    
-    public boolean removeUnused(Set<ResourceKey<Level>> currentDimIds) {
+
+    public boolean removeUnused(Set<ResourceKey<World>> currentDimIds) {
         boolean changed = false;
-        for (ResourceKey<Level> dimId : toIntegerId.keySet()) {
+        for (ResourceKey<World> dimId : toIntegerId.keySet()) {
             if (!currentDimIds.contains(dimId)) {
                 remove(dimId);
                 changed = true;
@@ -100,56 +100,56 @@ public class DimIntIdMap {
         }
         return changed;
     }
-    
-    public boolean containsDimId(ResourceKey<Level> dimId) {
+
+    public boolean containsDimId(ResourceKey<World> dimId) {
         return toIntegerId.containsKey(dimId);
     }
-    
+
     public boolean containsIntId(int intId) {
         return fromIntegerId.containsKey(intId);
     }
-    
+
     public static DimIntIdMap fromTag(CompoundTag tag) {
         CompoundTag intids = tag.getCompound("intids");
-        
-        Object2IntOpenHashMap<ResourceKey<Level>> toIntegerId = new Object2IntOpenHashMap<>();
-        Int2ObjectOpenHashMap<ResourceKey<Level>> fromIntegerId = new Int2ObjectOpenHashMap<>();
-        
+
+        Object2IntOpenHashMap<ResourceKey<World>> toIntegerId = new Object2IntOpenHashMap<>();
+        Int2ObjectOpenHashMap<ResourceKey<World>> fromIntegerId = new Int2ObjectOpenHashMap<>();
+
         intids.getAllKeys().forEach(dim -> {
             if (intids.contains(dim)) {
                 int intid = intids.getInt(dim);
-                ResourceKey<Level> dimId = Helper.dimIdToKey(dim);
+                ResourceKey<World> dimId = Helper.dimIdToKey(dim);
                 toIntegerId.put(dimId, intid);
                 fromIntegerId.put(intid, dimId);
             }
         });
-        
+
         return new DimIntIdMap(
             toIntegerId, fromIntegerId
         );
     }
-    
-    public CompoundTag toTag(Predicate<ResourceKey<Level>> filter) {
+
+    public CompoundTag toTag(Predicate<ResourceKey<World>> filter) {
         CompoundTag intids = new CompoundTag();
         toIntegerId.forEach((key, intid) -> {
             if (filter.test(key)) {
                 intids.put(key.location().toString(), IntTag.valueOf(intid));
             }
         });
-        
+
         CompoundTag result = new CompoundTag();
         result.put("intids", intids);
         return result;
     }
-    
-    public Set<ResourceKey<Level>> getDimIdSet() {
+
+    public Set<ResourceKey<World>> getDimIdSet() {
         return Collections.unmodifiableSet(toIntegerId.keySet());
     }
-    
+
     public int getNextIntegerId() {
         return maxId + 1;
     }
-    
+
     @Override
     public String toString() {
         return toIntegerId.object2IntEntrySet().stream()

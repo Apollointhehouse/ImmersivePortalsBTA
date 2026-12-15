@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.render.context_management;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,60 +21,60 @@ public class StaticFieldsSwappingManager<Context> {
     private final boolean strictCheck;
     @Nullable
     private final Supplier<Context> contextConstructor;
-    
+
     public static class ContextRecord<Ctx> {
-        public ResourceKey<Level> dimension;
+        public ResourceKey<World> dimension;
         public Ctx context;
-        
+
         //sometimes the static fields contain the latest context
         //and our context object contains out-dated info
         public boolean isHoldingLatestContext = false;
-        
-        public ContextRecord(ResourceKey<Level> dimension, Ctx context, boolean isHoldingLatestContext) {
+
+        public ContextRecord(ResourceKey<World> dimension, Ctx context, boolean isHoldingLatestContext) {
             this.dimension = dimension;
             this.context = context;
             this.isHoldingLatestContext = isHoldingLatestContext;
         }
     }
-    
-    private ResourceKey<Level> outerDimension;
+
+    private ResourceKey<World> outerDimension;
     private Stack<ContextRecord<Context>> swappedContext = new Stack<>();
-    
+
     //this will be managed by other classes
-    public final Map<ResourceKey<Level>, ContextRecord<Context>> contextMap = new HashMap<>();
-    
+    public final Map<ResourceKey<World>, ContextRecord<Context>> contextMap = new HashMap<>();
+
     public StaticFieldsSwappingManager(
         Consumer<Context> copyFromObject,
         Consumer<Context> copyToObject,
         boolean doStrictCheck,
         @Nullable Supplier<Context> contextConstructor
     ) {
-        
+
         this.copyFromObject = copyFromObject;
         this.copyToObject = copyToObject;
         this.strictCheck = doStrictCheck;
         this.contextConstructor = contextConstructor;
     }
-    
+
     public boolean isSwapped() {
         return !swappedContext.empty();
     }
-    
-    public void setOuterDimension(ResourceKey<Level> dim) {
+
+    public void setOuterDimension(ResourceKey<World> dim) {
         Validate.isTrue(!isSwapped());
-        
+
         outerDimension = dim;
     }
-    
+
     public void resetChecks() {
         Validate.isTrue(!isSwapped());
-        
+
         contextMap.values().forEach(record -> {
             record.isHoldingLatestContext = record.dimension != outerDimension;
         });
     }
-    
-    public ResourceKey<Level> getCurrentDimension() {
+
+    public ResourceKey<World> getCurrentDimension() {
         if (swappedContext.empty()) {
             Validate.notNull(outerDimension);
             return outerDimension;
@@ -83,80 +83,80 @@ public class StaticFieldsSwappingManager<Context> {
             return swappedContext.peek().dimension;
         }
     }
-    
-    public void pushSwapping(ResourceKey<Level> newDimension) {
-        ResourceKey<Level> currentDimension = getCurrentDimension();
-        
+
+    public void pushSwapping(ResourceKey<World> newDimension) {
+        ResourceKey<World> currentDimension = getCurrentDimension();
+
         ContextRecord<Context> oldContext = contextMap.get(currentDimension);
         ContextRecord<Context> newContext = contextMap.computeIfAbsent(newDimension, k -> {
             return new ContextRecord<>(newDimension, contextConstructor.get(), true);
         });
         Validate.notNull(oldContext);
         Validate.notNull(newContext);
-        
+
         swappedContext.push(newContext);
-        
+
         transferDataFromStaticFieldsToObject(oldContext);
-        
+
         transferDataFromObjectToStaticFields(newContext);
     }
-    
+
     public void popSwapping() {
         ContextRecord<Context> outerContext = swappedContext.pop();
         ContextRecord<Context> innerContext = contextMap.get(getCurrentDimension());
-        
+
         transferDataFromStaticFieldsToObject(outerContext);
-        
+
         transferDataFromObjectToStaticFields(innerContext);
     }
-    
-    public void swapAndInvoke(ResourceKey<Level> newDimension, Runnable func) {
+
+    public void swapAndInvoke(ResourceKey<World> newDimension, Runnable func) {
         pushSwapping(newDimension);
         func.run();
         popSwapping();
     }
-    
+
     private void transferDataFromObjectToStaticFields(ContextRecord<Context> newContext) {
         if (!strictCheck) {
             if (newContext == null) {
                 return;
             }
         }
-        
+
         if (strictCheck) {
             Validate.isTrue(newContext.isHoldingLatestContext);
         }
         newContext.isHoldingLatestContext = false;
         copyFromObject.accept(newContext.context);
     }
-    
+
     private void transferDataFromStaticFieldsToObject(ContextRecord<Context> oldContext) {
         if (!strictCheck) {
             if (oldContext == null) {
                 return;
             }
         }
-        
+
         if (strictCheck) {
             Validate.isTrue(!oldContext.isHoldingLatestContext);
         }
         oldContext.isHoldingLatestContext = true;
         copyToObject.accept(oldContext.context);
     }
-    
+
     //called when player teleports
-    public void updateOuterDimensionAndChangeContext(ResourceKey<Level> newDimension) {
+    public void updateOuterDimensionAndChangeContext(ResourceKey<World> newDimension) {
         Validate.isTrue(!isSwapped());
         Validate.notNull(outerDimension);
-        
-        ResourceKey<Level> oldDimension = this.outerDimension;
-        
+
+        ResourceKey<World> oldDimension = this.outerDimension;
+
         transferDataFromStaticFieldsToObject(contextMap.get(oldDimension));
-        
+
         transferDataFromObjectToStaticFields(contextMap.get(newDimension));
-        
+
         outerDimension = newDimension;
     }
-    
-    
+
+
 }

@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.renderer.LightTexture;
@@ -21,8 +21,8 @@ import qouteall.imm_ptl.core.render.context_management.RenderStates;
 @Mixin(ParticleEngine.class)
 public class MixinParticleEngine implements IEParticleManager {
     @Shadow
-    protected ClientLevel level;
-    
+    protected World level;
+
     // skip particle rendering for far portals
     @Inject(
         method = "render",
@@ -38,7 +38,7 @@ public class MixinParticleEngine implements IEParticleManager {
             }
         }
     }
-    
+
     // maybe incompatible with sodium and iris
     @WrapWithCondition(
         method = "render",
@@ -52,7 +52,7 @@ public class MixinParticleEngine implements IEParticleManager {
     ) {
         return RenderStates.shouldRenderParticle(instance);
     }
-    
+
     // a lava ember particle can generate a smoke particle during ticking
     // avoid generating the particle into the wrong dimension
     @Inject(method = "Lnet/minecraft/client/particle/ParticleEngine;tickParticle(Lnet/minecraft/client/particle/Particle;)V", at = @At("HEAD"), cancellable = true)
@@ -61,10 +61,10 @@ public class MixinParticleEngine implements IEParticleManager {
             ci.cancel();
         }
     }
-    
+
     @Override
-    public void ip_setWorld(ClientLevel world_) {
+    public void ip_setWorld(World world_) {
         level = world_;
     }
-    
+
 }

@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,13 +19,13 @@ import java.util.List;
 public abstract class MixinContainerOpenersCounter {
     @Shadow
     protected abstract boolean isOwnContainer(Player player);
-    
+
     // the container could be opened via portal. the player could be anywhere in any dimension
     // check all players
     @Inject(method = "getPlayersWithContainerOpen", at = @At("HEAD"), cancellable = true)
-    private void getOpenCount(Level level, BlockPos pos, CallbackInfoReturnable<List<Player>> cir) {
+    private void getOpenCount(World level, BlockPos pos, CallbackInfoReturnable<List<Player>> cir) {
         List<Player> list = new ArrayList<>();
-        
+
         MinecraftServer server = level.getServer();
         assert server != null;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -33,7 +33,7 @@ public abstract class MixinContainerOpenersCounter {
                 list.add(player);
             }
         }
-        
+
         cir.setReturnValue(list);
     }
 }

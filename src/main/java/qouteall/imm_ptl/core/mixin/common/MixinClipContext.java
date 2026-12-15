@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.mixin.common;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -29,32 +29,32 @@ public abstract class MixinClipContext implements IERayTraceContext {
     @Final
     @Mutable
     private Vec3 from;
-    
+
     @Shadow
     @Final
     @Mutable
     private Vec3 to;
-    
+
     @Shadow
     @Final
     private ClipContext.Block block;
-    
+
     @Shadow
     @Final
     private CollisionContext collisionContext;
-    
+
     @Override
     public IERayTraceContext ip_setStart(Vec3 newStart) {
         from = newStart;
         return this;
     }
-    
+
     @Override
     public IERayTraceContext ip_setEnd(Vec3 newEnd) {
         to = newEnd;
         return this;
     }
-    
+
     // portal placeholder does not have outline if colliding with portal
     // placeholder blocks entity view
     @Inject(
@@ -70,7 +70,7 @@ public abstract class MixinClipContext implements IERayTraceContext {
     ) {
         if (blockState.getBlock() == PortalPlaceholderBlock.instance) {
             if (block == ClipContext.Block.OUTLINE) {
-                if (blockView instanceof Level world) {
+                if (blockView instanceof World world) {
                     boolean intersectingWithPortal = McHelper.traverseEntitiesByBox(
                         Portal.class,
                         world,
@@ -78,13 +78,13 @@ public abstract class MixinClipContext implements IERayTraceContext {
                         IPGlobal.maxNormalPortalRadius,
                         p -> McHelper.placeholder
                     ) != null;
-                    
+
                     if (intersectingWithPortal) {
                         cir.setReturnValue(Shapes.empty());
                     }
                 }
             }
-            
+
             // TODO disable non-player entity view through placeholder block?
         }
     }

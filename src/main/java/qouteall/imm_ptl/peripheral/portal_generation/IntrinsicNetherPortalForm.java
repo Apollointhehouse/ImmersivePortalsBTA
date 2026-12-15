@@ -3,7 +3,7 @@ package qouteall.imm_ptl.peripheral.portal_generation;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
@@ -26,18 +26,18 @@ public class IntrinsicNetherPortalForm extends NetherPortalLikeForm {
     public IntrinsicNetherPortalForm() {
         super(true);
     }
-    
+
     @Override
-    public void generateNewFrame(ServerLevel fromWorld, BlockPortalShape fromShape, ServerLevel toWorld, BlockPortalShape toShape) {
+    public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
         for (BlockPos blockPos : toShape.frameAreaWithCorner) {
             toWorld.setBlockAndUpdate(blockPos, Blocks.OBSIDIAN.defaultBlockState());
         }
     }
-    
+
     @Override
     public PortalGenInfo getNewPortalPlacement(
-        ServerLevel toWorld, BlockPos toPos,
-        ServerLevel fromWorld, BlockPortalShape fromShape,
+        World toWorld, BlockPos toPos,
+        World fromWorld, BlockPortalShape fromShape,
         @Nullable Entity triggeringEntity
     ) {
         if (encounteredVanillaPortalBlock) {
@@ -51,21 +51,21 @@ public class IntrinsicNetherPortalForm extends NetherPortalLikeForm {
                 }
             }
         }
-        
+
         return super.getNewPortalPlacement(toWorld, toPos, fromWorld, fromShape, triggeringEntity);
     }
-    
+
     @Override
     public BreakablePortalEntity[] generatePortalEntitiesAndPlaceholder(PortalGenInfo info) {
         info.generatePlaceholderBlocks();
         BreakablePortalEntity[] portals = info.generateBiWayBiFacedPortal(NetherPortalEntity.ENTITY_TYPE);
-        
+
         return portals;
     }
-    
+
     // not per-player, but mostly fine
     private static volatile boolean encounteredVanillaPortalBlock = false;
-    
+
     @Override
     public Predicate<BlockState> getOtherSideFramePredicate() {
         return blockState -> {
@@ -79,22 +79,22 @@ public class IntrinsicNetherPortalForm extends NetherPortalLikeForm {
             return false;
         };
     }
-    
+
     @Override
     public Predicate<BlockState> getThisSideFramePredicate() {
         return O_O::isObsidian;
     }
-    
+
     @Override
     public Predicate<BlockState> getAreaPredicate() {
         return BlockBehaviour.BlockStateBase::isAir;
     }
-    
+
     @Override
     public MapCodec<? extends PortalGenForm> getCodec() {
         throw new RuntimeException();
     }
-    
+
     @Override
     public PortalGenForm getReverse() {
         return this;

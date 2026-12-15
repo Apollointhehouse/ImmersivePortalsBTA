@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.mixin.client.sync;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.apache.commons.lang3.Validate;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,7 +19,7 @@ public class MixinServerboundMovePlayerPacketStatusOnly {
         if (!ImmPtlNetworkConfig.doesServerHaveImmPtl()) {
             return;
         }
-        ResourceKey<Level> playerDimension =
+        ResourceKey<World> playerDimension =
             ((IEPlayerMoveC2SPacket) this).ip_getPlayerDimension();
         Validate.notNull(playerDimension, "player dimension is null");
         buf.writeResourceKey(playerDimension);

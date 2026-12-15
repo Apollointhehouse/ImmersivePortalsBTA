@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -23,48 +23,48 @@ public class RequiemCompat {
     private static Class class_PossessionComponent;
     private static Method method_asPossessor;
     private static Method method_getPossessedEntity;
-    
+
     public static boolean getIsRequiemPresent() {
         return isRequiemPresent;
     }
-    
+
     public static void init() {
         isRequiemPresent = FabricLoader.getInstance().isModLoaded("requiem");
-        
+
         if (!isRequiemPresent) {
             return;
         }
-        
+
         class_RequiemPlayer = Helper.noError(() ->
             Class.forName("ladysnake.requiem.api.v1.RequiemPlayer"));
-        
+
         class_PossessionComponent = Helper.noError(() ->
             Class.forName("ladysnake.requiem.api.v1.possession.PossessionComponent"));
-        
+
         method_asPossessor = Helper.noError(() ->
             class_RequiemPlayer.getDeclaredMethod("asPossessor"));
-        
+
         method_getPossessedEntity = Helper.noError(() ->
             class_PossessionComponent.getDeclaredMethod("getPossessedEntity"));
-        
-        
+
+
     }
-    
+
     public static Mob getPossessedEntity(Player player) {
         Validate.isTrue(isRequiemPresent);
-        
+
         Object possessionComponent = Helper.noError(() -> method_asPossessor.invoke(player));
         Object possessedEntity = Helper.noError(() ->
             method_getPossessedEntity.invoke(possessionComponent));
         return (Mob) possessedEntity;
     }
-    
+
     @Environment(EnvType.CLIENT)
     public static void onPlayerTeleportedClient() {
         if (!isRequiemPresent) {
             return;
         }
-        
+
         LocalPlayer player = Minecraft.getInstance().player;
         Mob possessedEntity = getPossessedEntity(player);
         if (possessedEntity != null) {
@@ -72,18 +72,18 @@ public class RequiemCompat {
                 Helper.LOGGER.info("Move Requiem Possessed Entity at Client");
                 ClientTeleportationManager.moveClientEntityAcrossDimension(
                     possessedEntity,
-                    ((ClientLevel) player.level()),
+                    ((World) player.level()),
                     player.position()
                 );
             }
         }
     }
-    
+
     public static void onPlayerTeleportedServer(ServerPlayer player) {
         if (!isRequiemPresent) {
             return;
         }
-        
+
         Mob possessedEntity = getPossessedEntity(player);
         if (possessedEntity != null) {
             if (possessedEntity.level() != player.level()) {
@@ -97,6 +97,6 @@ public class RequiemCompat {
             }
         }
     }
-    
-    
+
+
 }

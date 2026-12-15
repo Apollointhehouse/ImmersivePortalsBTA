@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.McHelper;
@@ -22,7 +22,7 @@ public abstract class PortalGenForm {
             ResourceKey.createRegistryKey(McHelper.newResourceLocation("imm_ptl:custom_portal_gen_form")),
             Lifecycle.stable()
         );
-        
+
         Registry.register(
             registry, McHelper.newResourceLocation("imm_ptl:classical"), ClassicalForm.CODEC
         );
@@ -47,24 +47,24 @@ public abstract class PortalGenForm {
         Registry.register(
             registry, McHelper.newResourceLocation("imm_ptl:one_way"), OneWayForm.CODEC
         );
-        
+
         return registry;
     });
-    
+
     public static final Codec<PortalGenForm> GENERAL_CODEC =
         CODEC_REGISTRY.byNameCodec().dispatchStable(
             PortalGenForm::getCodec, Function.identity()
         );
-    
+
     public abstract MapCodec<? extends PortalGenForm> getCodec();
-    
+
     public abstract PortalGenForm getReverse();
-    
+
     // Return true for succeeded
     public abstract boolean perform(
         CustomPortalGeneration cpg,
-        ServerLevel fromWorld, BlockPos startingPos,
-        ServerLevel toWorld,
+        World fromWorld, BlockPos startingPos,
+        World toWorld,
         @Nullable Entity triggeringEntity
     );
 }

@@ -4,10 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import qouteall.imm_ptl.core.McHelper;
@@ -24,18 +24,18 @@ import java.util.stream.Collectors;
 public class WorldWrappingPortal extends GlobalTrackedPortal {
     public static final EntityType<WorldWrappingPortal> ENTITY_TYPE =
         createPortalEntityType(WorldWrappingPortal::new);
-    
+
     public boolean isInward = true;
     public int zoneId = -1;
-    
-    public WorldWrappingPortal(EntityType<?> entityType, Level world) {
+
+    public WorldWrappingPortal(EntityType<?> entityType, World world) {
         super(entityType, world);
     }
-    
+
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        
+
         if (compoundTag.contains("isInward")) {
             isInward = compoundTag.getBoolean("isInward");
         }
@@ -43,17 +43,17 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
             zoneId = compoundTag.getInt("zoneId");
         }
     }
-    
+
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        
+
         compoundTag.putBoolean("isInward", isInward);
         compoundTag.putInt("zoneId", zoneId);
     }
-    
+
     private static WorldWrappingPortal createWrappingPortal(
-        ServerLevel serverWorld,
+        World serverWorld,
         AABB area,
         Direction direction,
         int zoneId,
@@ -62,21 +62,21 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
         WorldWrappingPortal portal = WorldWrappingPortal.ENTITY_TYPE.create(serverWorld);
         portal.isInward = isInward;
         portal.zoneId = zoneId;
-        
+
         initWrappingPortal(serverWorld, area, direction, isInward, portal);
-        
+
         return portal;
     }
-    
+
     public static void initWrappingPortal(
-        ServerLevel serverWorld,
+        World serverWorld,
         AABB area,
         Direction direction,
         boolean isInward,
         Portal portal
     ) {
         Vec3 areaSize = Helper.getBoxSize(area);
-        
+
         Tuple<Direction, Direction> axises = Helper.getPerpendicularDirections(
             isInward ? direction : direction.getOpposite()
         );
@@ -86,23 +86,23 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
         Vec3 destination = oppositeSurface.getCenter();
         portal.setPos(center.x, center.y, center.z);
         portal.setDestination(destination);
-        
+
         portal.setAxisW(Vec3.atLowerCornerOf(axises.getA().getNormal()));
         portal.setAxisH(Vec3.atLowerCornerOf(axises.getB().getNormal()));
         portal.setWidth(Helper.getCoordinate(areaSize, axises.getA().getAxis()));
         portal.setHeight(Helper.getCoordinate(areaSize, axises.getB().getAxis()));
-        
+
         portal.setDestDim(serverWorld.dimension());
     }
-    
+
     public static class WrappingZone {
-        public ServerLevel world;
+        public World world;
         public boolean isInwardZone;
         public int id;
         public List<WorldWrappingPortal> portals;
-        
+
         public WrappingZone(
-            ServerLevel world,
+            World world,
             boolean isInwardZone,
             int id,
             List<WorldWrappingPortal> portals
@@ -112,7 +112,7 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
             this.id = id;
             this.portals = portals;
         }
-        
+
         public boolean isValid() {
             return (portals.size() == 4) &&
                 (portals.get(0).isInward == isInwardZone) &&
@@ -120,21 +120,21 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
                 (portals.get(2).isInward == isInwardZone) &&
                 (portals.get(3).isInward == isInwardZone);
         }
-        
+
         public void removeFromWorld() {
             GlobalPortalStorage gps = GlobalPortalStorage.get(world);
             portals.forEach(worldWrappingPortal -> gps.removePortal(worldWrappingPortal));
         }
-        
+
         public AABB getArea() {
             return portals.stream().map(
                 Portal::getThinBoundingBox
             ).reduce(AABB::minmax).orElse(null);
         }
-        
+
         public IntBox getIntArea() {
             AABB floatBox = getArea();
-            
+
             return new IntBox(
                 new BlockPos(
                     (int) Math.round(floatBox.minX), McHelper.getMinY(world), (int) Math.round(floatBox.minZ)
@@ -144,15 +144,15 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
                 )
             );
         }
-        
+
         public IntBox getBorderBox() {
-            
+
             if (!isInwardZone) {
                 return getIntArea();
             }
-            
+
             AABB floatBox = getArea();
-            
+
             return new IntBox(
                 new BlockPos(
                     (int) Math.round(floatBox.minX) - 1, McHelper.getMinY(world), (int) Math.round(floatBox.minZ) - 1
@@ -162,7 +162,7 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
                 )
             );
         }
-        
+
         @Override
         public String toString() {
             AABB area = getArea();
@@ -175,12 +175,12 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
             );
         }
     }
-    
-    public static List<WrappingZone> getWrappingZones(ServerLevel world) {
+
+    public static List<WrappingZone> getWrappingZones(World world) {
         GlobalPortalStorage gps = GlobalPortalStorage.get(world);
-        
+
         List<WrappingZone> result = new ArrayList<>();
-        
+
         gps.data.stream()
             .filter(portal -> portal instanceof WorldWrappingPortal)
             .map(portal -> ((WorldWrappingPortal) portal))
@@ -193,25 +193,25 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
                     zoneId, portals
                 ));
             });
-        
+
         return result;
     }
-    
+
     public static int getAvailableId(List<WrappingZone> zones) {
         return zones.stream()
             .max(Comparator.comparingInt(z -> z.id))
             .map(z -> z.id + 1)
             .orElse(1);
     }
-    
+
     public static void invokeAddWrappingZone(
-        ServerLevel world,
+        World world,
         int x1, int z1, int x2, int z2,
         boolean isInward,
         Consumer<Component> feedbackSender
     ) {
         List<WrappingZone> wrappingZones = getWrappingZones(world);
-        
+
         for (WrappingZone zone : wrappingZones) {
             if (!zone.isValid()) {
                 feedbackSender.accept(Component.translatable(
@@ -221,14 +221,14 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
                 zone.removeFromWorld();
             }
         }
-        
+
         int availableId = getAvailableId(wrappingZones);
-        
+
         AABB box = new IntBox(
             new BlockPos(x1, McHelper.getMinY(world), z1),
             new BlockPos(x2, McHelper.getMaxYExclusive(world) - 1, z2)
         ).toRealNumberBox();
-        
+
         WorldWrappingPortal p1 = createWrappingPortal(
             world, box, Direction.NORTH, availableId, isInward
         );
@@ -241,36 +241,36 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
         WorldWrappingPortal p4 = createWrappingPortal(
             world, box, Direction.EAST, availableId, isInward
         );
-        
+
         GlobalPortalStorage gps = GlobalPortalStorage.get(world);
         gps.addPortal(p1);
         gps.addPortal(p2);
         gps.addPortal(p3);
         gps.addPortal(p4);
     }
-    
+
     public static void invokeViewWrappingZones(
-        ServerLevel world,
+        World world,
         Consumer<Component> feedbackSender
     ) {
         List<WrappingZone> wrappingZones = getWrappingZones(world);
-        
+
         wrappingZones.forEach(wrappingZone -> {
             feedbackSender.accept(Component.literal(wrappingZone.toString()));
         });
     }
-    
+
     public static void invokeRemoveWrappingZone(
-        ServerLevel world,
+        World world,
         Vec3 playerPos,
         Consumer<Component> feedbackSender
     ) {
         List<WrappingZone> wrappingZones = getWrappingZones(world);
-        
+
         WrappingZone zone = wrappingZones.stream()
             .filter(z -> z.getArea().contains(playerPos))
             .findFirst().orElse(null);
-        
+
         if (zone != null) {
             zone.removeFromWorld();
             feedbackSender.accept(Component.translatable("imm_ptl.removed_portal", zone.toString()));
@@ -279,18 +279,18 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
             feedbackSender.accept(Component.translatable("imm_ptl.not_in_wrapping_zone"));
         }
     }
-    
+
     public static void invokeRemoveWrappingZone(
-        ServerLevel world,
+        World world,
         int zoneId,
         Consumer<Component> feedbackSender
     ) {
         List<WrappingZone> wrappingZones = getWrappingZones(world);
-        
+
         WrappingZone zone = wrappingZones.stream()
             .filter(wrappingZone -> wrappingZone.id == zoneId)
             .findFirst().orElse(null);
-        
+
         if (zone != null) {
             zone.removeFromWorld();
             feedbackSender.accept(Component.translatable("imm_ptl.removed_portal", zone.toString()));
@@ -299,5 +299,5 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
             feedbackSender.accept(Component.translatable("imm_ptl.cannot_find_zone"));
         }
     }
-    
+
 }

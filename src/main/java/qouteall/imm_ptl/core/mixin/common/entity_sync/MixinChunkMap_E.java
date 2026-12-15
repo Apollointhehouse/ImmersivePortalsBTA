@@ -4,7 +4,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ChunkMap.TrackedEntity;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import org.apache.commons.lang3.Validate;
@@ -26,21 +26,21 @@ import java.util.List;
 
 @Mixin(ChunkMap.class)
 public abstract class MixinChunkMap_E implements IEChunkMap {
-    
+
     @Shadow
     @Final
     public Int2ObjectMap<TrackedEntity> entityMap;
-    
+
     @Shadow
     abstract void updatePlayerStatus(ServerPlayer player, boolean added);
-    
+
     @Shadow
     @Final
-    private ServerLevel level;
-    
+    private World level;
+
     @Shadow
     protected abstract @Nullable ChunkHolder getUpdatingChunkIfPresent(long l);
-    
+
     @Redirect(
         method = "addEntity",
         at = @At(
@@ -53,7 +53,7 @@ public abstract class MixinChunkMap_E implements IEChunkMap {
     ) {
         ((IETrackedEntity) trackedEntity).ip_updateEntityTrackingStatus();
     }
-    
+
     @IPVanillaCopy
     @Inject(
         method = "Lnet/minecraft/server/level/ChunkMap;removeEntity(Lnet/minecraft/world/entity/Entity;)V",
@@ -71,11 +71,11 @@ public abstract class MixinChunkMap_E implements IEChunkMap {
             else {
                 entityMap.remove(entity.getId());
             }
-            
+
             ci.cancel();
         }
     }
-    
+
     /**
      * Managed by {@link EntitySync}
      */
@@ -83,33 +83,33 @@ public abstract class MixinChunkMap_E implements IEChunkMap {
     private void onTickEntityMovement(CallbackInfo ci) {
         ci.cancel();
     }
-    
+
     @Override
     public void ip_onPlayerUnload(ServerPlayer oldPlayer) {
         entityMap.values().forEach(obj -> {
             obj.removePlayer(oldPlayer);
         });
     }
-    
+
     @Override
     public void ip_onDimensionRemove() {
         entityMap.values().forEach(obj -> {
             ((IETrackedEntity) obj).ip_onDimensionRemove();
         });
     }
-    
+
     @Override
     public void ip_resendSpawnPacketToTrackers(Entity entity) {
         Object tracker = entityMap.get(entity.getId());
         Validate.notNull(tracker, "entity not yet tracked");
         ((IETrackedEntity) tracker).ip_resendSpawnPacketToTrackers();
     }
-    
+
     @Override
     public Int2ObjectMap<TrackedEntity> ip_getEntityTrackerMap() {
         return entityMap;
     }
-    
+
     @Override
     public @Nullable ChunkHolder ip_getUpdatingChunkIfPresent(long chunkPos) {
         return getUpdatingChunkIfPresent(chunkPos);

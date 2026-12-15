@@ -12,12 +12,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.PlayerChunkSender;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -37,30 +37,30 @@ import java.util.Set;
  */
 @SuppressWarnings({"JavadocReference", "DanglingJavadoc", "UnstableApiUsage"})
 public class PlayerChunkLoading {
-    
+
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     /**
      * Gets cleared in {@link ImmPtlChunkTracking#updateForPlayer(ServerPlayer)} and re-calculated
      */
-    public final Set<ResourceKey<Level>> visibleDimensions = new ObjectOpenHashSet<>();
-    
+    public final Set<ResourceKey<World>> visibleDimensions = new ObjectOpenHashSet<>();
+
     /**
      * Per-player chunk loaders. Added and removed via the API.
      */
     public final ArrayList<ChunkLoader> additionalChunkLoaders = new ArrayList<>();
-    
+
     public final ArrayList<ObjectArrayList<ImmPtlChunkTracking.PlayerWatchRecord>> distanceToPendingChunks =
         new ArrayList<>();
-    
+
     public int loadedChunks = 0;
-    
+
     // normally chunk loading will update following to an interval
     // but if this is true, it will immediately update next tick
     public boolean shouldUpdateImmediately = false;
-    
+
     public PerformanceLevel performanceLevel = PerformanceLevel.bad;
-    
+
     /**
      * Do similar functionality as {@link PlayerChunkSender},
      * but for multi-dim and non-near-loading-only
@@ -70,11 +70,11 @@ public class PlayerChunkLoading {
     private float batchQuota;
     private int unacknowledgedBatches;
     private int maxUnacknowledgedBatches = 1;
-    
+
     public PlayerChunkLoading(boolean isMemoryConnection) {
         this.isMemoryConnection = isMemoryConnection;
     }
-    
+
     /**
      * one chunk may mark pending loading multiple times with different distanceToSource
      */
@@ -85,7 +85,7 @@ public class PlayerChunkLoading {
             ObjectArrayList::new
         ).add(record);
     }
-    
+
     /**
      * {@link PlayerChunkSender#sendNextChunks(ServerPlayer)}
      */
@@ -94,7 +94,7 @@ public class PlayerChunkLoading {
         if (this.unacknowledgedBatches >= this.maxUnacknowledgedBatches) {
             return;
         }
-        
+
         if (isMemoryConnection) {
             this.batchQuota = 256;
         }
@@ -103,40 +103,40 @@ public class PlayerChunkLoading {
                 this.batchQuota + this.desiredChunksPerTick,
                 Math.max(1.0F, this.desiredChunksPerTick)
             );
-            
+
             if (this.batchQuota < 1.0F) {
                 return;
             }
         }
-        
+
         ServerGamePacketListenerImpl connection = serverPlayer.connection;
         MinecraftServer server = serverPlayer.server;
-        
+
         int maxSendNum = (int) Math.floor(batchQuota);
         Validate.isTrue(maxSendNum != 0);
-        
+
         MutableInt sentNum = new MutableInt(0);
         for (var recs : distanceToPendingChunks) {
             if (recs == null || recs.isEmpty()) {
                 continue;
             }
-            
+
             if (sentNum.getValue() >= maxSendNum) {
                 break;
             }
-            
+
             Helper.removeIfWithEarlyExit(recs, (record, shouldStop) -> {
                 // chunk unloaded, remove
                 if (!record.isValid) {
                     return true;
                 }
-                
+
                 // already loaded to player, remove
                 if (record.isLoadedToPlayer) {
                     return true;
                 }
-                
-                ServerLevel world = server.getLevel(record.dimension);
+
+                World world = server.getLevel(record.dimension);
                 if (world == null) {
                     LOGGER.error(
                         "Missing dimension when flushing pending loading {}",
@@ -144,55 +144,55 @@ public class PlayerChunkLoading {
                     );
                     return true;
                 }
-                
+
                 ChunkMap chunkMap = world.getChunkSource().chunkMap;
                 ChunkHolder chunkHolder = ((IEChunkMap) chunkMap).ip_getChunkHolder(record.chunkPos);
-                
+
                 if (chunkHolder == null) {
                     return false; // skip
                 }
-                
+
                 LevelChunk tickingChunk = chunkHolder.getTickingChunk();
-                
+
                 // skip that chunk if not yet loaded
                 if (tickingChunk == null) {
                     return false;
                 }
-                
+
                 record.isLoadedToPlayer = true;
-                
+
                 if (sentNum.getValue() == 0) {
                     ++this.unacknowledgedBatches;
                     connection.send(ClientboundChunkBatchStartPacket.INSTANCE);
                 }
                 sentNum.increment();
-                
+
                 sendChunkPacket(
                     connection, world, tickingChunk
                 );
-                
+
                 if (sentNum.getValue() >= maxSendNum) {
                     shouldStop.setValue(true);
                 }
-                
+
                 return true; // remove from list
             });
         }
-        
+
         if (sentNum.getValue() != 0) {
             connection.send(new ClientboundChunkBatchFinishedPacket(sentNum.getValue()));
         }
-        
+
         this.batchQuota -= (float) sentNum.getValue();
     }
-    
+
     /**
-     * {@link PlayerChunkSender#sendChunk(ServerGamePacketListenerImpl, ServerLevel, LevelChunk)}
+     * {@link PlayerChunkSender#sendChunk(ServerGamePacketListenerImpl, World, LevelChunk)}
      */
     @IPVanillaCopy
     private static void sendChunkPacket(
         ServerGamePacketListenerImpl serverGamePacketListenerImpl,
-        ServerLevel serverLevel,
+        World serverLevel,
         LevelChunk levelChunk
     ) {
         PacketRedirection.withForceRedirect(
@@ -203,12 +203,12 @@ public class PlayerChunkLoading {
                         levelChunk, serverLevel.getLightEngine(), null, null
                     )
                 );
-                
+
                 onSendPacket(serverGamePacketListenerImpl, levelChunk);
             }
         );
     }
-    
+
     /**
      * Fabric API's mixin {@link net.fabricmc.fabric.mixin.attachment.ChunkDataSenderMixin}
      * is cancelled in {@link qouteall.imm_ptl.core.mixin.common.chunk_sync.MixinPlayerChunkSender}.
@@ -217,15 +217,15 @@ public class PlayerChunkLoading {
     @IPVanillaCopy
     private static void onSendPacket(ServerGamePacketListenerImpl listener, LevelChunk chunk) {
         ServerPlayer player = listener.player;
-        
+
         List<AttachmentChange> changes = new ArrayList<>();
         ((AttachmentTargetImpl) chunk).fabric_computeInitialSyncChanges(player, changes::add);
-        
+
         if (!changes.isEmpty()) {
             AttachmentChange.partitionAndSendPackets(changes, player);
         }
     }
-    
+
     /**
      * {@link PlayerChunkSender#onChunkBatchReceivedByClient(float)}
      */
@@ -237,7 +237,7 @@ public class PlayerChunkLoading {
         if (this.unacknowledgedBatches == 0) {
             this.batchQuota = 1.0F;
         }
-        
+
         this.maxUnacknowledgedBatches = 10;
     }
 }

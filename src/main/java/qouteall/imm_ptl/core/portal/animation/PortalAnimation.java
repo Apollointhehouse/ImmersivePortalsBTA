@@ -26,7 +26,7 @@ public class PortalAnimation {
      */
     @NotNull
     public DefaultPortalAnimation defaultAnimation = DefaultPortalAnimation.createDefault();
-    
+
     /**
      * The animation driver controls the real animation.
      * The real animation runs on both sides and can do relative teleportation.
@@ -35,26 +35,26 @@ public class PortalAnimation {
     public List<PortalAnimationDriver> thisSideAnimations = new ArrayList<>();
     @NotNull
     public List<PortalAnimationDriver> otherSideAnimations = new ArrayList<>();
-    
+
     public long pauseTime = 0;
     public long timeOffset = 0;
-    
+
     @Nullable
     public UnilateralPortalState thisSideReferenceState;
     @Nullable
     public UnilateralPortalState otherSideReferenceState;
-    
+
     @Nullable
     private UnilateralPortalState pausedThisSideState;
     @Nullable
     private UnilateralPortalState pausedOtherSideState;
-    
+
     @Nullable
     public PortalState lastTickAnimatedState;
     @Nullable
     public PortalState thisTickAnimatedState;
     public long updateCounter;
-    
+
     // for client player teleportation
     @Nullable
     public PortalState clientLastFramePortalState;
@@ -62,7 +62,7 @@ public class PortalAnimation {
     @Nullable
     public PortalState clientCurrentFramePortalState;
     public long clientCurrentFramePortalStateCounter = -1;
-    
+
     public void readFromTag(CompoundTag tag) {
         if (tag.contains("animation")) {
             defaultAnimation = DefaultPortalAnimation.fromNbt(tag.getCompound("animation"));
@@ -73,7 +73,7 @@ public class PortalAnimation {
         else {
             defaultAnimation = DefaultPortalAnimation.createDefault();
         }
-        
+
         if (tag.contains("thisSideAnimations")) {
             ListTag listTag = tag.getList("thisSideAnimations", 10);
             thisSideAnimations = Helper.listTagToList(listTag, PortalAnimationDriver::fromTag);
@@ -81,7 +81,7 @@ public class PortalAnimation {
         else {
             thisSideAnimations.clear();
         }
-        
+
         if (tag.contains("otherSideAnimations")) {
             ListTag listTag = tag.getList("otherSideAnimations", 10);
             otherSideAnimations = Helper.listTagToList(listTag, PortalAnimationDriver::fromTag);
@@ -89,42 +89,42 @@ public class PortalAnimation {
         else {
             otherSideAnimations.clear();
         }
-        
+
         if (tag.contains("pauseTime")) {
             pauseTime = tag.getLong("pauseTime");
         }
         else {
             pauseTime = 0;
         }
-        
+
         if (tag.contains("timeOffset")) {
             timeOffset = tag.getLong("timeOffset");
         }
         else {
             timeOffset = 0;
         }
-        
+
         if (tag.contains("thisSideReferenceState")) {
             thisSideReferenceState = UnilateralPortalState.fromTag(tag.getCompound("thisSideReferenceState"));
         }
         else {
             thisSideReferenceState = null;
         }
-        
+
         if (tag.contains("otherSideReferenceState")) {
             otherSideReferenceState = UnilateralPortalState.fromTag(tag.getCompound("otherSideReferenceState"));
         }
         else {
             otherSideReferenceState = null;
         }
-        
+
         if (tag.contains("pausedThisSideState")) {
             pausedThisSideState = UnilateralPortalState.fromTag(tag.getCompound("pausedThisSideState"));
         }
         else {
             pausedThisSideState = null;
         }
-        
+
         if (tag.contains("pausedOtherSideState")) {
             pausedOtherSideState = UnilateralPortalState.fromTag(tag.getCompound("pausedOtherSideState"));
         }
@@ -132,38 +132,38 @@ public class PortalAnimation {
             pausedOtherSideState = null;
         }
     }
-    
+
     public void writeToTag(CompoundTag tag) {
         tag.put("defaultAnimation", defaultAnimation.toNbt());
-        
+
         if (!thisSideAnimations.isEmpty()) {
             tag.put(
                 "thisSideAnimations",
                 Helper.listToListTag(thisSideAnimations, PortalAnimationDriver::toTag)
             );
         }
-        
+
         if (!otherSideAnimations.isEmpty()) {
             tag.put(
                 "otherSideAnimations",
                 Helper.listToListTag(otherSideAnimations, PortalAnimationDriver::toTag)
             );
         }
-        
+
         if (pauseTime != 0) {
             tag.putLong("pauseTime", pauseTime);
         }
         if (timeOffset != 0) {
             tag.putLong("timeOffset", timeOffset);
         }
-        
+
         if (thisSideReferenceState != null) {
             tag.put("thisSideReferenceState", thisSideReferenceState.toTag());
         }
         if (otherSideReferenceState != null) {
             tag.put("otherSideReferenceState", otherSideReferenceState.toTag());
         }
-        
+
         if (pausedThisSideState != null) {
             tag.put("pausedThisSideState", pausedThisSideState.toTag());
         }
@@ -171,28 +171,28 @@ public class PortalAnimation {
             tag.put("pausedOtherSideState", pausedOtherSideState.toTag());
         }
     }
-    
+
     public boolean isRoughlyRunningAnimation() {
         return lastTickAnimatedState != null || thisTickAnimatedState != null || hasRunningAnimationDriver();
     }
-    
+
     public boolean hasRunningAnimationDriver() {
         return !isPaused() && hasAnimationDriver();
     }
-    
+
     public boolean hasAnimationDriver() {
         return !thisSideAnimations.isEmpty() || !otherSideAnimations.isEmpty();
     }
-    
+
     public boolean isPaused() {
         return pauseTime != 0;
     }
-    
+
     public void setPaused(Portal portal, boolean paused) {
         if (paused == isPaused()) {
             return;
         }
-        
+
         if (paused) {
             pauseTime = portal.level().getGameTime();
             PortalState portalState = portal.getPortalState();
@@ -203,7 +203,7 @@ public class PortalAnimation {
         else {
             timeOffset -= portal.level().getGameTime() - pauseTime;
             pauseTime = 0;
-            
+
             if (pausedThisSideState != null && pausedOtherSideState != null) {
                 PortalState currentState = portal.getPortalState();
                 assert currentState != null;
@@ -221,10 +221,10 @@ public class PortalAnimation {
                 pausedOtherSideState = null;
             }
         }
-        
+
         PortalExtension.forClusterPortals(portal, Portal::reloadAndSyncToClientNextTick);
     }
-    
+
     public void setBackToPausingState(Portal portal) {
         if (this.pausedThisSideState != null && this.pausedOtherSideState != null) {
             // put the portal back to pausing state, avoid moving the reference state when resuming
@@ -233,17 +233,17 @@ public class PortalAnimation {
             ));
         }
     }
-    
+
     public long getEffectiveTime(long gameTime) {
         return (isPaused() ? pauseTime : gameTime) + timeOffset;
     }
-    
+
     public void tick(Portal portal) {
         swapTickRelativeStateIfNeeded(portal);
-        
+
         if (!portal.level().isClientSide()) {
             /*
-              The server ticking process {@link ServerLevel#tick(BooleanSupplier)}:
+              The server ticking process {@link World#tick(BooleanSupplier)}:
               1. increase game time
               2. tick entities (including portals)
               So use 1 as partial tick
@@ -251,7 +251,7 @@ public class PortalAnimation {
             updateAnimationDriver(
                 portal, portal.animation, portal.level().getGameTime(), 1, true, true
             );
-            
+
             if (thisSideAnimations.isEmpty()) {
                 thisSideReferenceState = null;
             }
@@ -262,7 +262,7 @@ public class PortalAnimation {
 //            if (thisSideAnimations.isEmpty() && otherSideAnimations.isEmpty()) {
 //                timeOffset = 0;
 //            }
-            
+
             if (!hasAnimationDriver()) {
                 // when having no animation, don't pause
                 setPaused(portal, false);
@@ -275,7 +275,7 @@ public class PortalAnimation {
             }
         }
     }
-    
+
     /**
      * There should not be any assumption about ticking order between entities in one tick.
      * We need to make sure that it works the same whether the driver portal ticks first or not.
@@ -288,7 +288,7 @@ public class PortalAnimation {
             updateCounter = counter;
         }
     }
-    
+
     private void provideThisTickState(Portal portal, PortalState portalState) {
         swapTickRelativeStateIfNeeded(portal);
         if (thisTickAnimatedState != null) {
@@ -301,12 +301,12 @@ public class PortalAnimation {
         }
         thisTickAnimatedState = portalState;
     }
-    
+
     @Environment(EnvType.CLIENT)
     private static void markRequiresClientAnimationUpdate(Portal portal) {
         ClientPortalAnimationManagement.markRequiresCustomAnimationUpdate(portal);
     }
-    
+
     public void updateAnimationDriver(
         Portal portal,
         PortalAnimation animation,
@@ -318,40 +318,40 @@ public class PortalAnimation {
         if (!hasAnimationDriver()) {
             return;
         }
-        
+
         if (isPaused()) {
             return;
         }
-        
+
         PortalState portalState = portal.getPortalState();
         if (portalState == null) {
             return;
         }
-        
+
         initializeReferenceStates(portalState);
         assert thisSideReferenceState != null;
         assert otherSideReferenceState != null;
-        
+
         long effectiveGameTime = animation.getEffectiveTime(gameTime);
         float effectivePartialTicks = animation.isPaused() ? 0 : partialTicks;
-        
+
         UnilateralPortalState.Builder thisSideState = new UnilateralPortalState.Builder().from(thisSideReferenceState);
         UnilateralPortalState.Builder otherSideState = new UnilateralPortalState.Builder().from(otherSideReferenceState);
-        
+
         int originalThisSideAnimationCount = thisSideAnimations.size();
         int originalOtherSideAnimationCount = otherSideAnimations.size();
-        
+
         AnimationContext context = new AnimationContext(portal.level().isClientSide(), isTicking);
-        
+
         thisSideAnimations.removeIf(animationDriver -> {
             AnimationResult animationResult = animationDriver.getAnimationResult(effectiveGameTime, effectivePartialTicks, context);
-            
+
             if (animationResult.delta() != null) {
                 thisSideState.apply(animationResult.delta());
             }
-            
+
             boolean animationRemoved = canRemoveAnimation && animationResult.isFinished();
-            
+
             if (animationRemoved) {
                 if (animationResult.delta() != null) {
                     assert thisSideReferenceState != null;
@@ -361,19 +361,19 @@ public class PortalAnimation {
                         .build();
                 }
             }
-            
+
             return animationRemoved;
         });
-        
+
         otherSideAnimations.removeIf(animationDriver -> {
             AnimationResult animationResult = animationDriver.getAnimationResult(effectiveGameTime, effectivePartialTicks, context);
-            
+
             if (animationResult.delta() != null) {
                 otherSideState.apply(animationResult.delta());
             }
-            
+
             boolean animationRemoved = canRemoveAnimation && animationResult.isFinished();
-            
+
             if (animationRemoved) {
                 if (animationResult.delta() != null) {
                     assert otherSideReferenceState != null;
@@ -383,10 +383,10 @@ public class PortalAnimation {
                         .build();
                 }
             }
-            
+
             return animationRemoved;
         });
-        
+
         if (thisSideState.dimension != portalState.fromWorld || otherSideState.dimension != portalState.toWorld) {
             Helper.err("Portal animation driver cannot change dimension");
             if (!portal.level().isClientSide()) {
@@ -394,17 +394,17 @@ public class PortalAnimation {
             }
             return;
         }
-        
+
         UnilateralPortalState newThisSideState = thisSideState.build();
         UnilateralPortalState newOtherSideState = otherSideState.build();
         PortalState newPortalState =
             UnilateralPortalState.combine(newThisSideState, newOtherSideState);
         portal.setPortalState(newPortalState);
-        
+
         if (isTicking) {
             provideThisTickState(portal, newPortalState);
         }
-        
+
         portal.rectifyClusterPortals(false);
         if (isTicking) {
             PortalExtension.forConnectedPortals(
@@ -412,7 +412,7 @@ public class PortalAnimation {
                 p -> p.animation.provideThisTickState(p, p.getPortalState())
             );
         }
-        
+
         if (!portal.level().isClientSide()) {
             if ((thisSideAnimations.size() != originalThisSideAnimationCount ||
                 otherSideAnimations.size() != originalOtherSideAnimationCount)
@@ -422,7 +422,7 @@ public class PortalAnimation {
             }
         }
     }
-    
+
     public void initializeReferenceStates(PortalState portalState) {
         if (thisSideReferenceState == null) {
             thisSideReferenceState = UnilateralPortalState.extractThisSide(portalState);
@@ -431,7 +431,7 @@ public class PortalAnimation {
             otherSideReferenceState = UnilateralPortalState.extractOtherSide(portalState);
         }
     }
-    
+
     public void resetReferenceState(Portal portal, boolean thisSide, boolean otherSide) {
         PortalState portalState = portal.getPortalState();
         assert portalState != null;
@@ -442,27 +442,27 @@ public class PortalAnimation {
             otherSideReferenceState = UnilateralPortalState.extractOtherSide(portalState);
         }
     }
-    
+
     public void clearAnimationDrivers(Portal portal, boolean clearThisSide, boolean clearOtherSide) {
         Validate.isTrue(!portal.level().isClientSide());
-        
+
         setPaused(portal, false);
-        
+
         if (thisSideAnimations.isEmpty() && otherSideAnimations.isEmpty()) {
             return;
         }
-        
+
         AnimationContext context = new AnimationContext(portal.level().isClientSide(), true);
-        
+
         PortalState portalState = portal.getPortalState();
         assert portalState != null;
         UnilateralPortalState.Builder from = new UnilateralPortalState.Builder()
             .from(UnilateralPortalState.extractThisSide(portalState));
         UnilateralPortalState.Builder to = new UnilateralPortalState.Builder()
             .from(UnilateralPortalState.extractOtherSide(portalState));
-        
+
         applyEndingState(portal, clearThisSide, clearOtherSide, context, from, to);
-        
+
         if (clearThisSide) {
             thisSideReferenceState = null;
             thisSideAnimations.clear();
@@ -471,13 +471,13 @@ public class PortalAnimation {
             otherSideReferenceState = null;
             otherSideAnimations.clear();
         }
-        
+
         PortalState newState = UnilateralPortalState.combine(from.build(), to.build());
         portal.setPortalState(newState);
-        
+
         PortalExtension.get(portal).rectifyClusterPortals(portal, true);
     }
-    
+
     private void applyEndingState(
         Portal portal,
         boolean includeThisSide, boolean includeOtherSide,
@@ -493,7 +493,7 @@ public class PortalAnimation {
                 }
             }
         }
-        
+
         if (includeOtherSide) {
             for (PortalAnimationDriver animationDriver : otherSideAnimations) {
                 DeltaUnilateralPortalState endingResult = animationDriver.getEndingResult(effectiveGameTime, context);
@@ -503,50 +503,50 @@ public class PortalAnimation {
             }
         }
     }
-    
+
     public PortalState getAnimationEndingState(Portal portal) {
         PortalState portalState = portal.getPortalState();
         assert portalState != null;
-        
+
         initializeReferenceStates(portalState);
         assert thisSideReferenceState != null;
         assert otherSideReferenceState != null;
-        
+
         UnilateralPortalState.Builder from = new UnilateralPortalState.Builder()
             .from(thisSideReferenceState);
         UnilateralPortalState.Builder to = new UnilateralPortalState.Builder()
             .from(otherSideReferenceState);
-        
+
         applyEndingState(
             portal, true, true,
             new AnimationContext(portal.level().isClientSide(), true),
             from, to
         );
-        
+
         return UnilateralPortalState.combine(from.build(), to.build());
     }
-    
+
     @Environment(EnvType.CLIENT)
     public void updateClientState(Portal portal, long currentTeleportationCounter) {
         if (currentTeleportationCounter == clientCurrentFramePortalStateCounter) {
             return;
         }
-        
+
         if (isRoughlyRunningAnimation()) {
             clientLastFramePortalState = clientCurrentFramePortalState;
             clientLastFramePortalStateCounter = clientCurrentFramePortalStateCounter;
-            
+
             clientCurrentFramePortalState = portal.getPortalState();
             clientCurrentFramePortalStateCounter = currentTeleportationCounter;
         }
     }
-    
+
     public Component getInfo(Portal portal, boolean reverse) {
         MutableComponent component = Component.literal("");
-        
+
         List<PortalAnimationDriver> l1 = reverse ? otherSideAnimations : thisSideAnimations;
         List<PortalAnimationDriver> l2 = reverse ? thisSideAnimations : otherSideAnimations;
-        
+
         component.append(Component.literal("This Side:\n"));
         for (int i = 0; i < l1.size(); i++) {
             PortalAnimationDriver animation = l1.get(i);
@@ -557,7 +557,7 @@ public class PortalAnimation {
                     .append("\n")
             );
         }
-        
+
         component.append(Component.literal("Other Side:\n"));
         for (int i = 0; i < l2.size(); i++) {
             PortalAnimationDriver animation = l2.get(i);
@@ -568,7 +568,7 @@ public class PortalAnimation {
                     .append("\n")
             );
         }
-        
+
         return component;
     }
 }

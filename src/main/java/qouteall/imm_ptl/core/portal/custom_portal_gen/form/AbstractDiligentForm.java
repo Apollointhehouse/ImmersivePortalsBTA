@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.level.block.state.BlockState;
 import qouteall.imm_ptl.core.portal.custom_portal_gen.PortalGenInfo;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
@@ -14,17 +14,17 @@ public abstract class AbstractDiligentForm extends NetherPortalLikeForm {
     public AbstractDiligentForm(boolean generateFrameIfNotFound) {
         super(generateFrameIfNotFound);
     }
-    
+
     @Override
     public FrameSearching.FrameSearchingFunc<PortalGenInfo> getFrameMatchingFunc(
-        ServerLevel fromWorld, ServerLevel toWorld, BlockPortalShape fromShape
+        World fromWorld, World toWorld, BlockPortalShape fromShape
     ) {
         List<DiligentMatcher.TransformedShape> matchableShapeVariants =
             DiligentMatcher.getMatchableShapeVariants(fromShape, BlockPortalShape.defaultLengthLimit);
-        
+
         Predicate<BlockState> areaPredicate = getAreaPredicate();
         Predicate<BlockState> otherSideFramePredicate = getOtherSideFramePredicate();
-        
+
         return (blockAccess, x, y, z) -> {
             for (DiligentMatcher.TransformedShape matchableShapeVariant : matchableShapeVariants) {
                 FastBlockPortalShape template = matchableShapeVariant.fastTransformedShape;
@@ -33,16 +33,16 @@ public abstract class AbstractDiligentForm extends NetherPortalLikeForm {
                     (px, py, pz) -> otherSideFramePredicate.test(blockAccess.getBlockState(px, py, pz)),
                     (px, py, pz) -> areaPredicate.test(blockAccess.getBlockState(px, py, pz))
                 );
-                
+
                 if (matches) {
                     boolean matchToSelf = fromWorld == toWorld
                         && x == template.basePosX()
                         && y == template.basePosY()
                         && z == template.basePosZ();
-                    
+
                     if (!matchToSelf) {
                         FastBlockPortalShape moved = template.withNewBase(x, y, z);
-                        
+
                         return new PortalGenInfo(
                             fromWorld.dimension(),
                             toWorld.dimension(),
@@ -53,7 +53,7 @@ public abstract class AbstractDiligentForm extends NetherPortalLikeForm {
                     }
                 }
             }
-            
+
             return null;
         };
     }

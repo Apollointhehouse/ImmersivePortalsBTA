@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.client.render;
 
 import net.minecraft.client.Camera;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.material.FogType;
@@ -20,7 +20,7 @@ import qouteall.imm_ptl.core.render.context_management.WorldRenderInfo;
 @Mixin(Camera.class)
 public abstract class MixinCamera implements IECamera {
 //    private static float lastClipSpaceResult = 1;
-    
+
     @Shadow
     private Vec3 position;
     @Shadow
@@ -31,13 +31,13 @@ public abstract class MixinCamera implements IECamera {
     private float eyeHeight;
     @Shadow
     private float eyeHeightOld;
-    
+
     @Shadow
     protected abstract void setPosition(Vec3 vec3d_1);
-    
+
     @Shadow
     public abstract Entity getEntity();
-    
+
     @Inject(
         method = "Lnet/minecraft/client/Camera;setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V",
         at = @At("RETURN")
@@ -49,7 +49,7 @@ public abstract class MixinCamera implements IECamera {
         Camera this_ = (Camera) (Object) this;
         WorldRenderInfo.adjustCameraPos(this_);
     }
-    
+
     @Inject(
         method = "Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;",
         at = @At("HEAD"),
@@ -61,7 +61,7 @@ public abstract class MixinCamera implements IECamera {
             cir.cancel();
         }
     }
-    
+
 //    @Inject(method = "getMaxZoom", at = @At("HEAD"), cancellable = true)
 //    private void onGetMaxZoomHead(float f, CallbackInfoReturnable<Float> cir) {
 //        if (PortalRendering.isRendering()) {
@@ -75,7 +75,7 @@ public abstract class MixinCamera implements IECamera {
 //    private void onGetMaxZoomReturn(float f, CallbackInfoReturnable<Float> cir) {
 //        lastClipSpaceResult = cir.getReturnValue();
 //    }
-    
+
     // to let the player be rendered when rendering portal
     @Inject(method = "Lnet/minecraft/client/Camera;isDetached()Z", at = @At("HEAD"), cancellable = true)
     private void onIsThirdPerson(CallbackInfoReturnable<Boolean> cir) {
@@ -83,34 +83,34 @@ public abstract class MixinCamera implements IECamera {
             cir.setReturnValue(true);
         }
     }
-    
+
     @Override
-    public void ip_resetState(Vec3 pos, ClientLevel currWorld) {
+    public void ip_resetState(Vec3 pos, World currWorld) {
         setPosition(pos);
         level = currWorld;
     }
-    
+
     @Override
     public float ip_getCameraY() {
         return eyeHeight;
     }
-    
+
     @Override
     public float ip_getLastCameraY() {
         return eyeHeightOld;
     }
-    
+
     @Override
     public void ip_setCameraY(float cameraY_, float lastCameraY_) {
         eyeHeight = cameraY_;
         eyeHeightOld = lastCameraY_;
     }
-    
+
     @Override
     public void portal_setPos(Vec3 pos) {
         setPosition(pos);
     }
-    
+
     @Override
     public void portal_setFocusedEntity(Entity arg) {
         entity = arg;

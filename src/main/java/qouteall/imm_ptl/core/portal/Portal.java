@@ -18,7 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerEntity;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -29,7 +29,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -83,14 +83,14 @@ import java.util.stream.Collectors;
 public class Portal extends Entity implements
     PortalLike, IPEntityEventListenableEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static final EntityType<Portal> ENTITY_TYPE = createPortalEntityType(Portal::new);
-    
+
     public static final Event<Consumer<Portal>> CLIENT_PORTAL_ACCEPT_SYNC_EVENT =
         Helper.createConsumerEvent();
     public static final Event<Consumer<Portal>> CLIENT_PORTAL_SPAWN_EVENT =
         Helper.createConsumerEvent();
-    
+
     public static <T extends Portal> EntityType<T> createPortalEntityType(
         EntityType.EntityFactory<T> constructor
     ) {
@@ -106,25 +106,25 @@ public class Portal extends Entity implements
             .forceTrackedVelocityUpdates(true)
             .build();
     }
-    
+
     private static final AABB NULL_BOX =
         new AABB(0, 0, 0, 0, 0, 0);
-    
+
     protected double width = 0;
     protected double height = 0;
     protected double thickness = 0;
-    
+
     protected Vec3 axisW;
     protected Vec3 axisH;
-    
-    protected ResourceKey<Level> dimensionTo;
-    
+
+    protected ResourceKey<World> dimensionTo;
+
     protected Vec3 destination;
-    
+
     protected boolean teleportable = true;
-    
+
     protected @Nullable PortalShape portalShape;
-    
+
     /**
      * If not null, this portal can only be accessed by one player
      * If it's {@link Util#NIL_UUID} the portal can only be accessed by entities
@@ -132,37 +132,37 @@ public class Portal extends Entity implements
      */
     @Nullable
     public UUID specificPlayerId;
-    
+
     @Nullable
     protected DQuaternion rotation;
-    
+
     protected double scaling = 1.0;
-    
+
     protected boolean teleportChangesScale = true;
-    
+
     /**
      * Whether the entity gravity direction changes after crossing the portal
      */
     protected boolean teleportChangesGravity = IPConfig.getConfig().portalsChangeGravityByDefault;
-    
+
     /**
      * Whether the player can place and break blocks across the portal
      */
     protected boolean interactable = true;
-    
+
     PortalExtension extension;
-    
+
     @Nullable
     public String portalTag;
-    
+
     /**
      * Non-global portals are normal entities,
      * global portals are in GlobalPortalStorage and always loaded
      */
     public boolean isGlobalPortal = false;
-    
+
     protected boolean fuseView = false;
-    
+
     /**
      * If true, if the portal touches another portal that have the same spacial transformation,
      * these two portals' rendering will be merged.
@@ -173,28 +173,28 @@ public class Portal extends Entity implements
      */
     @Deprecated
     public boolean renderingMergable = false;
-    
+
     protected boolean crossPortalCollisionEnabled = true;
-    
+
     protected boolean doRenderPlayer = true;
-    
+
     /**
      * If it's invisible, it will not be rendered. But collision, teleportation and chunk loading will still work.
      */
     protected boolean visible = true;
-    
+
     @Nullable
     protected List<String> commandsOnTeleported;
-    
+
     @Environment(EnvType.CLIENT)
     PortalRenderInfo portalRenderInfo;
-    
+
     public final PortalAnimation animation = new PortalAnimation();
-    
+
     protected @Nullable PortalState lastTickPortalState;
-    
+
     protected boolean reloadAndSyncNextTick = false;
-    
+
     // these are caches
     private @Nullable AABB thinBoundingBoxCache;
     private @Nullable AABB boundingBoxCache;
@@ -204,31 +204,31 @@ public class Portal extends Entity implements
     private @Nullable VoxelShape thisSideCollisionExclusion;
     private @Nullable UnilateralPortalState thisSideStateCache;
     private @Nullable UnilateralPortalState otherSideStateCache;
-    
+
     public static final Event<Consumer<Portal>> CLIENT_PORTAL_TICK_SIGNAL =
         Helper.createConsumerEvent();
     public static final Event<Consumer<Portal>> SERVER_PORTAL_TICK_SIGNAL =
         Helper.createConsumerEvent();
-    
+
     public static final Event<Consumer<Portal>> PORTAL_DISPOSE_SIGNAL =
         Helper.createConsumerEvent();
-    
+
     public static final Event<BiConsumer<Portal, CompoundTag>> READ_PORTAL_DATA_SIGNAL =
         Helper.createBiConsumerEvent();
     public static final Event<BiConsumer<Portal, CompoundTag>> WRITE_PORTAL_DATA_SIGNAL =
         Helper.createBiConsumerEvent();
-    
+
     public Portal(
-        EntityType<?> entityType, Level world
+        EntityType<?> entityType, World world
     ) {
         super(entityType, world);
     }
-    
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         // nothing
     }
-    
+
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         width = compoundTag.getDouble("width");
@@ -239,7 +239,7 @@ public class Portal extends Entity implements
         dimensionTo = Helper.getWorldId(compoundTag, "dimensionTo");
         destination = Helper.getVec3d(compoundTag, "destination");
         specificPlayerId = Helper.getUuid(compoundTag, "specificPlayer");
-        
+
         if (compoundTag.contains("portalShape")) {
             CompoundTag portalShapeTag = compoundTag.getCompound("portalShape");
             PortalShape portalShape = PortalShapeSerialization.deserialize(portalShapeTag);
@@ -254,11 +254,11 @@ public class Portal extends Entity implements
         else {
             // upgrade old data
             Mesh2D mesh2D;
-            
+
             if (compoundTag.contains("specialShape")) {
                 // if missing, it will be false
                 boolean shapeNormalized = compoundTag.getBoolean("shapeNormalized");
-                
+
                 if (shapeNormalized) {
                     mesh2D = GeometryPortalShape.readOldMeshFromTag(
                         compoundTag.getList("specialShape", 6)
@@ -274,7 +274,7 @@ public class Portal extends Entity implements
             else {
                 mesh2D = null;
             }
-            
+
             if (mesh2D == null) {
                 portalShape = RectangularPortalShape.INSTANCE;
             }
@@ -282,11 +282,11 @@ public class Portal extends Entity implements
                 portalShape = new SpecialFlatPortalShape(mesh2D);
             }
         }
-        
+
         if (compoundTag.contains("teleportable")) {
             teleportable = compoundTag.getBoolean("teleportable");
         }
-        
+
         if (compoundTag.contains("rotationA")) {
             setRotationTransformationD(new DQuaternion(
                 compoundTag.getFloat("rotationB"),
@@ -298,11 +298,11 @@ public class Portal extends Entity implements
         else {
             rotation = null;
         }
-        
+
         if (compoundTag.contains("interactable")) {
             interactable = compoundTag.getBoolean("interactable");
         }
-        
+
         if (compoundTag.contains("scale")) {
             scaling = compoundTag.getDouble("scale");
         }
@@ -315,23 +315,23 @@ public class Portal extends Entity implements
         else {
             teleportChangesGravity = IPConfig.getConfig().portalsChangeGravityByDefault;
         }
-        
+
         if (compoundTag.contains("portalTag")) {
             portalTag = compoundTag.getString("portalTag");
         }
-        
+
         if (compoundTag.contains("fuseView")) {
             fuseView = compoundTag.getBoolean("fuseView");
         }
-        
+
         if (compoundTag.contains("renderingMergable")) {
             renderingMergable = compoundTag.getBoolean("renderingMergable");
         }
-        
+
         if (compoundTag.contains("hasCrossPortalCollision")) {
             crossPortalCollisionEnabled = compoundTag.getBoolean("hasCrossPortalCollision");
         }
-        
+
         if (compoundTag.contains("commandsOnTeleported")) {
             ListTag list = compoundTag.getList("commandsOnTeleported", 8);
             commandsOnTeleported = list.stream()
@@ -340,28 +340,28 @@ public class Portal extends Entity implements
         else {
             commandsOnTeleported = null;
         }
-        
+
         if (compoundTag.contains("doRenderPlayer")) {
             doRenderPlayer = compoundTag.getBoolean("doRenderPlayer");
         }
         else {
             doRenderPlayer = true;
         }
-        
+
         if (compoundTag.contains("isVisible")) {
             visible = compoundTag.getBoolean("isVisible");
         }
         else {
             visible = true;
         }
-        
+
         animation.readFromTag(compoundTag);
-        
+
         READ_PORTAL_DATA_SIGNAL.invoker().accept(this, compoundTag);
-        
+
         updateCache();
     }
-    
+
     @Override
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
         compoundTag.putDouble("width", width);
@@ -371,43 +371,43 @@ public class Portal extends Entity implements
         Helper.putVec3d(compoundTag, "axisH", axisH);
         Helper.putWorldId(compoundTag, "dimensionTo", dimensionTo);
         Helper.putVec3d(compoundTag, "destination", getDestPos());
-        
+
         if (specificPlayerId != null) {
             Helper.putUuid(compoundTag, "specificPlayer", specificPlayerId);
         }
-        
+
         CompoundTag portalShapeTag = PortalShapeSerialization.serialize(getPortalShape());
         compoundTag.put("portalShape", portalShapeTag);
-        
+
         compoundTag.putBoolean("teleportable", teleportable);
-        
+
         if (rotation != null) {
             compoundTag.putDouble("rotationA", rotation.w);
             compoundTag.putDouble("rotationB", rotation.x);
             compoundTag.putDouble("rotationC", rotation.y);
             compoundTag.putDouble("rotationD", rotation.z);
         }
-        
+
         compoundTag.putBoolean("interactable", interactable);
-        
+
         compoundTag.putDouble("scale", scaling);
         compoundTag.putBoolean("teleportChangesScale", teleportChangesScale);
         compoundTag.putBoolean("teleportChangesGravity", teleportChangesGravity);
-        
+
         if (portalTag != null) {
             compoundTag.putString("portalTag", portalTag);
         }
-        
+
         compoundTag.putBoolean("fuseView", fuseView);
-        
+
         compoundTag.putBoolean("renderingMergable", renderingMergable);
-        
+
         compoundTag.putBoolean("hasCrossPortalCollision", crossPortalCollisionEnabled);
-        
+
         compoundTag.putBoolean("doRenderPlayer", doRenderPlayer);
-        
+
         compoundTag.putBoolean("isVisible", visible);
-        
+
         if (commandsOnTeleported != null) {
             ListTag list = new ListTag();
             for (String command : commandsOnTeleported) {
@@ -418,55 +418,55 @@ public class Portal extends Entity implements
                 list
             );
         }
-        
+
         animation.writeToTag(compoundTag);
-        
+
         WRITE_PORTAL_DATA_SIGNAL.invoker().accept(this, compoundTag);
-        
+
     }
-    
+
     public @NotNull PortalShape getPortalShape() {
         if (portalShape == null) {
             portalShape = RectangularPortalShape.INSTANCE;
         }
-        
+
         return portalShape;
     }
-    
+
     public void setPortalShape(PortalShape portalShape) {
         this.portalShape = portalShape;
-        
+
         if (portalShape.isPlanar()) {
             thickness = 0;
         }
-        
+
         updateCache();
     }
-    
+
     public void setPortalShapeToDefault() {
         setPortalShape(RectangularPortalShape.INSTANCE);
     }
-    
+
     @Override
     public void ip_onEntityPositionUpdated() {
         updateCache();
     }
-    
+
     @Override
     public void ip_onRemoved(RemovalReason reason) {
         PORTAL_DISPOSE_SIGNAL.invoker().accept(this);
     }
-    
+
     /**
      * @return use the portal's transformation to transform a point
      */
     @Override
     public Vec3 transformPoint(Vec3 pos) {
         Vec3 localPos = pos.subtract(getOriginPos());
-        
+
         return transformLocalVec(localPos).add(getDestPos());
     }
-    
+
     /**
      * Transform a vector in portal-centered coordinate (without translation transformation)
      */
@@ -474,7 +474,7 @@ public class Portal extends Entity implements
     public Vec3 transformLocalVec(Vec3 localVec) {
         return transformLocalVecNonScale(localVec).scale(scaling);
     }
-    
+
     /**
      * @return The normal vector of the portal plane
      * Note: the normal is no longer the plane normal for 3D portals.
@@ -485,7 +485,7 @@ public class Portal extends Entity implements
         }
         return normalCache;
     }
-    
+
     /**
      * @return The direction of "portal content", the "direction" of the "inner world view"
      * Note: it should not be used for 3D portals.
@@ -496,7 +496,7 @@ public class Portal extends Entity implements
         }
         return contentDirectionCache;
     }
-    
+
     /**
      * Will be invoked when an entity teleports through this portal on server side.
      * This method can be overridden.
@@ -506,7 +506,7 @@ public class Portal extends Entity implements
             McHelper.invokeCommandAs(entity, commandsOnTeleported);
         }
     }
-    
+
     /**
      * Update the portal's cache and send the portal data to client.
      * Call this when you changed the portal after spawning the portal.
@@ -518,25 +518,25 @@ public class Portal extends Entity implements
      */
     public void reloadAndSyncToClient() {
         reloadAndSyncNextTick = false;
-        
+
         Validate.isTrue(!isGlobalPortal, "global portal is not synced by this");
         Validate.isTrue(!level().isClientSide(), "must be used on server side");
         updateCache();
-        
+
         var packet = createSyncPacket();
-        
+
         McHelper.sendToTrackers(this, packet);
     }
-    
+
     public void reloadAndSyncToClientNextTick() {
         Validate.isTrue(!level().isClientSide(), "must be used on server side");
         reloadAndSyncNextTick = true;
     }
-    
+
     public void reloadAndSyncClusterToClientNextTick() {
         PortalExtension.forClusterPortals(this, Portal::reloadAndSyncToClientNextTick);
     }
-    
+
     public void reloadAndSyncToClientWithTickDelay(int tickDelay) {
         Validate.isTrue(!level().isClientSide(), "must be used on server side");
         ServerTaskList.of(getServer()).addTask(MyTaskList.withDelay(tickDelay, () -> {
@@ -544,7 +544,7 @@ public class Portal extends Entity implements
             return true;
         }));
     }
-    
+
     /**
      * The bounding box, normal vector, content direction vector is cached
      * If the portal attributes get changed, these cache should be updated
@@ -553,7 +553,7 @@ public class Portal extends Entity implements
         if (axisW == null || axisH == null) {
             return;
         }
-        
+
         portalStateCache = null;
         boundingBoxCache = null;
         thinBoundingBoxCache = null;
@@ -562,13 +562,13 @@ public class Portal extends Entity implements
         thisSideCollisionExclusion = null;
         thisSideStateCache = null;
         otherSideStateCache = null;
-        
+
         // after reload it will update cache, avoid infinite update
 //        if (!level().isClientSide()) {
 //            reloadAndSyncToClientNextTick();
 //        }
     }
-    
+
     @Override
     public @NotNull AABB getBoundingBox() {
         if (boundingBoxCache == null) {
@@ -576,7 +576,7 @@ public class Portal extends Entity implements
         }
         return boundingBoxCache;
     }
-    
+
     /**
      * @return The portal center
      */
@@ -584,7 +584,7 @@ public class Portal extends Entity implements
     public Vec3 getOriginPos() {
         return position();
     }
-    
+
     /**
      * @return The destination position
      */
@@ -592,7 +592,7 @@ public class Portal extends Entity implements
     public Vec3 getDestPos() {
         return destination;
     }
-    
+
     /**
      * Set the portal's center position
      */
@@ -601,15 +601,15 @@ public class Portal extends Entity implements
         setPos(pos);
         /**In {@link MixinEntity_U} it will update the cache.*/
     }
-    
+
     /**
      * Set the destination dimension
      * If the dimension does not exist, the portal is invalid and will be automatically removed
      */
-    public void setDestinationDimension(ResourceKey<Level> dim) {
+    public void setDestinationDimension(ResourceKey<World> dim) {
         dimensionTo = dim;
     }
-    
+
     /**
      * Set the portal's destination
      */
@@ -617,7 +617,7 @@ public class Portal extends Entity implements
         this.destination = destination;
         updateCache();
     }
-    
+
     /**
      * If true, the portal rendering will not render the sky and maintain the outer world depth.
      * So that the things inside portal will look fused with the things outside portal
@@ -626,12 +626,12 @@ public class Portal extends Entity implements
     public boolean isFuseView() {
         return fuseView;
     }
-    
+
     @Deprecated
     public boolean isRenderingMergable() {
         return renderingMergable;
     }
-    
+
     /**
      * Determines whether the player should be able to reach through the portal or not.
      * Update: Should use {@link Portal#isInteractableBy(Player)}.
@@ -642,7 +642,7 @@ public class Portal extends Entity implements
     public boolean isInteractable() {
         return interactable;
     }
-    
+
     /**
      * Changes the reach-through behavior of the portal.
      *
@@ -652,37 +652,37 @@ public class Portal extends Entity implements
     public void setInteractable(boolean interactable) {
         this.interactable = interactable;
     }
-    
+
     @Override
-    public Level getOriginWorld() {
+    public World getOriginWorld() {
         return level();
     }
-    
+
     @Override
-    public Level getDestWorld() {
+    public World getDestWorld() {
         return getDestinationWorld();
     }
-    
+
     @Override
-    public ResourceKey<Level> getDestDim() {
+    public ResourceKey<World> getDestDim() {
         return dimensionTo;
     }
-    
+
     @Override
     public double getScale() {
         return scaling;
     }
-    
+
     @Override
     public boolean getIsGlobal() {
         return isGlobalPortal;
     }
-    
+
     @Override
     public boolean isVisible() {
         return visible;
     }
-    
+
     /**
      * Set whether the portal is visible.
      * Note: Don't use vanilla's {@link Entity#setInvisible(boolean)}. It has no effect on portals.
@@ -690,7 +690,7 @@ public class Portal extends Entity implements
     public void setIsVisible(boolean visible) {
         this.visible = visible;
     }
-    
+
     /**
      * @return Can the portal teleport this entity.
      */
@@ -716,15 +716,15 @@ public class Portal extends Entity implements
                 }
             }
         }
-        
+
         if (!O_O.allowTeleportingEntity(entity, this)) {
             return false;
         }
-        
+
         // cannot use entity.canChangeDimensions() because that disables riding entity to go through portal
         return ((ImmPtlEntityExtension) entity).imm_ptl_canTeleportThroughPortal(this);
     }
-    
+
     /**
      * @return Can the entity collide with the portal.
      * Note: {@link Portal#crossPortalCollisionEnabled} determined other-side collision.
@@ -734,7 +734,7 @@ public class Portal extends Entity implements
         // by default, a non-teleportable portal disallows collision
         return canTeleportEntity(entity);
     }
-    
+
     /**
      * Can the player interact with blocks through portal
      */
@@ -751,7 +751,7 @@ public class Portal extends Entity implements
         }
         return canTeleportEntity(player);
     }
-    
+
     /**
      * @return the portal's rotation transformation. may be null
      */
@@ -760,7 +760,7 @@ public class Portal extends Entity implements
     public DQuaternion getRotation() {
         return rotation;
     }
-    
+
     /**
      * @return the portal's rotation transformation. will not be null.
      */
@@ -768,20 +768,20 @@ public class Portal extends Entity implements
     public DQuaternion getRotationD() {
         return DQuaternion.fromNullable(getRotation());
     }
-    
+
     @Override
     public boolean getDoRenderPlayer() {
         return doRenderPlayer;
     }
-    
+
     public boolean getTeleportable() {
         return teleportable;
     }
-    
+
     public void setTeleportable(boolean teleportable) {
         this.teleportable = teleportable;
     }
-    
+
     public void setOrientationAndSize(
         Vec3 newAxisW, Vec3 newAxisH,
         double newWidth, double newHeight
@@ -789,42 +789,42 @@ public class Portal extends Entity implements
         setOrientation(newAxisW, newAxisH);
         width = newWidth;
         height = newHeight;
-        
+
         updateCache();
     }
-    
+
     public void setOrientation(Vec3 newAxisW, Vec3 newAxisH) {
         axisW = newAxisW.normalize();
         axisH = newAxisH.normalize();
         updateCache();
     }
-    
+
     public void setWidth(double newWidth) {
         width = newWidth;
         updateCache();
     }
-    
+
     public void setHeight(double newHeight) {
         height = newHeight;
         updateCache();
     }
-    
+
     public void setThickness(double newThickness) {
         thickness = newThickness;
         updateCache();
     }
-    
+
     public void setPortalSize(double newWidth, double newHeight, double newThickness) {
         width = newWidth;
         height = newHeight;
         thickness = newThickness;
         updateCache();
     }
-    
+
     public DQuaternion getOrientationRotation() {
         return PortalManipulation.getPortalOrientationQuaternion(axisW, axisH);
     }
-    
+
     public void setOrientationRotation(DQuaternion quaternion) {
         DQuaternion fixed = level().isClientSide() ? quaternion : quaternion.fixFloatingPointErrorAccumulation();
         setOrientation(
@@ -832,7 +832,7 @@ public class Portal extends Entity implements
             McHelper.getAxisHFromOrientation(fixed)
         );
     }
-    
+
     /**
      * NOTE: This is not the portal orientation. It's the rotation transformation.
      *
@@ -841,11 +841,11 @@ public class Portal extends Entity implements
     public void setRotation(@Nullable DQuaternion quaternion) {
         setRotationTransformationD(quaternion);
     }
-    
+
     public void setRotationTransformation(@Nullable DQuaternion quaternion) {
         setRotationTransformationD(quaternion);
     }
-    
+
     public void setRotationTransformationD(@Nullable DQuaternion quaternion) {
         if (quaternion == null) {
             rotation = null;
@@ -855,18 +855,18 @@ public class Portal extends Entity implements
         }
         updateCache();
     }
-    
+
     public void setOtherSideOrientation(DQuaternion otherSideOrientation) {
         setRotation(PortalManipulation.computeDeltaTransformation(
             getOrientationRotation(), otherSideOrientation
         ));
     }
-    
+
     public void setScaleTransformation(double newScale) {
         scaling = newScale;
     }
-    
-    
+
+
     /**
      * @param portalPosRelativeToCamera The portal position relative to camera
      * @param vertexOutput              Output the triangles that constitute the portal view area.
@@ -885,7 +885,7 @@ public class Portal extends Entity implements
             portalPosRelativeToCamera = portalPosRelativeToCamera.add(
                 ((Mirror) this).getNormal().scale(mirrorOffset));
         }
-        
+
         getPortalShape().renderViewAreaMesh(
             portalPosRelativeToCamera,
             getThisSideState(),
@@ -893,21 +893,21 @@ public class Portal extends Entity implements
             getIsGlobal()
         );
     }
-    
+
     @Override
     public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(
         ServerEntity serverEntity
     ) {
         return createSyncPacket();
     }
-    
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Packet<ClientGamePacketListener> createSyncPacket() {
         Validate.isTrue(!level().isClientSide());
-        
+
         CompoundTag compoundTag = new CompoundTag();
         addAdditionalSaveData(compoundTag);
-        
+
         // the listener generic parameter is contravariant. this is fine
         return (Packet<ClientGamePacketListener>) (Packet)
             ServerPlayNetworking.createS2CPacket(new ImmPtlNetworking.PortalSyncPacket(
@@ -917,7 +917,7 @@ public class Portal extends Entity implements
                 compoundTag
             ));
     }
-    
+
     @Override
     public boolean broadcastToPlayer(ServerPlayer spectator) {
         if (specificPlayerId == null) {
@@ -925,21 +925,21 @@ public class Portal extends Entity implements
         }
         return spectator.getUUID().equals(specificPlayerId);
     }
-    
+
     @Override
     public void tick() {
         if (getBoundingBox().equals(NULL_BOX)) {
             LOGGER.error("Abnormal bounding box {}", this);
         }
-        
+
         lastTickPortalState = getThisTickPortalState();
-        
+
         if (!level().isClientSide()) {
             if (reloadAndSyncNextTick) {
                 reloadAndSyncToClient();
             }
         }
-        
+
         if (level().isClientSide()) {
             CLIENT_PORTAL_TICK_SIGNAL.invoker().accept(this);
         }
@@ -951,12 +951,12 @@ public class Portal extends Entity implements
             }
             SERVER_PORTAL_TICK_SIGNAL.invoker().accept(this);
         }
-        
+
         animation.tick(this);
-        
+
         super.tick();
     }
-    
+
     @Override
     protected @NotNull AABB makeBoundingBox() {
         if (axisW == null) {
@@ -974,16 +974,16 @@ public class Portal extends Entity implements
         }
         return boundingBoxCache;
     }
-    
+
     protected boolean shouldLimitBoundingBox() {
         return !getIsGlobal();
     }
-    
+
     @Override
     public void move(MoverType type, Vec3 movement) {
         //portal cannot be moved
     }
-    
+
     /**
      * Invalid portals will be automatically removed
      */
@@ -998,8 +998,8 @@ public class Portal extends Entity implements
             axisH.lengthSqr() > 0.9 &&
             getY() > (McHelper.getMinY(level()) - 100);
         if (valid) {
-            if (level() instanceof ServerLevel serverLevel) {
-                ServerLevel destWorld = serverLevel.getServer().getLevel(dimensionTo);
+            if (level() instanceof World serverLevel) {
+                World destWorld = serverLevel.getServer().getLevel(dimensionTo);
                 if (destWorld == null) {
                     LOGGER.error("Portal Dest Dimension Missing {}", dimensionTo.location());
                     return false;
@@ -1010,16 +1010,16 @@ public class Portal extends Entity implements
                     return false;
                 }
             }
-            
+
             if (level().isClientSide()) {
                 return isPortalValidClient();
             }
-            
+
             return true;
         }
         return false;
     }
-    
+
     @Environment(EnvType.CLIENT)
     private boolean isPortalValidClient() {
         boolean contains = ClientWorldLoader.getServerDimensions().contains(dimensionTo);
@@ -1028,7 +1028,7 @@ public class Portal extends Entity implements
         }
         return contains;
     }
-    
+
     /**
      * @return A UUID for discriminating portal rendering units.
      */
@@ -1037,7 +1037,7 @@ public class Portal extends Entity implements
     public UUID getDiscriminator() {
         return getUUID();
     }
-    
+
     @Override
     public @NotNull String toString() {
         return String.format(
@@ -1052,13 +1052,13 @@ public class Portal extends Entity implements
             portalTag != null ? "," + portalTag : ""
         );
     }
-    
+
     public Direction getApproximateFacingDirection() {
         return Direction.getNearest(
             getNormal().x, getNormal().y, getNormal().z
         );
     }
-    
+
     /**
      * @param originalVelocityRelativeToPortal The velocity relative to portal movement. In world coordinate (not portal local coordinate).
      * @param oldEntityPos
@@ -1069,21 +1069,21 @@ public class Portal extends Entity implements
         Vec3 oldEntityPos
     ) {
         Vec3 result = transformLocalVec(originalVelocityRelativeToPortal);
-        
+
         final int maxVelocity = 15;
         if (originalVelocityRelativeToPortal.length() > maxVelocity) {
             // cannot be too fast
             result = result.normalize().scale(maxVelocity);
         }
-        
+
         // avoid cannot push minecart out of nether portal
         if (entity instanceof AbstractMinecart && result.lengthSqr() < 0.5) {
             result = result.scale(2);
         }
-        
+
         return result;
     }
-    
+
     /**
      * @param pos
      * @return the distance to the portal plane without regarding the shape
@@ -1092,7 +1092,7 @@ public class Portal extends Entity implements
     public double getDistanceToPlane(Vec3 pos) {
         return pos.subtract(getOriginPos()).dot(getNormal());
     }
-    
+
     /**
      * @param pos
      * @return is the point in front of the portal plane without regarding the shape
@@ -1101,7 +1101,7 @@ public class Portal extends Entity implements
     public boolean isInFrontOfPortal(Vec3 pos) {
         return getDistanceToPlane(pos) > 0;
     }
-    
+
     /**
      * @param xInPlane
      * @param yInPlane
@@ -1110,7 +1110,7 @@ public class Portal extends Entity implements
     public Vec3 getPointInPlane(double xInPlane, double yInPlane) {
         return getOriginPos().add(getPointInPlaneLocal(xInPlane, yInPlane));
     }
-    
+
     /**
      * @param xInPlane
      * @param yInPlane
@@ -1119,14 +1119,14 @@ public class Portal extends Entity implements
     public Vec3 getPointInPlaneLocal(double xInPlane, double yInPlane) {
         return axisW.scale(xInPlane).add(axisH.scale(yInPlane));
     }
-    
+
     public Vec3 getPointInPlaneLocalClamped(double xInPlane, double yInPlane) {
         return getPointInPlaneLocal(
             Mth.clamp(xInPlane, -width / 2, width / 2),
             Mth.clamp(yInPlane, -height / 2, height / 2)
         );
     }
-    
+
     //3  2
     //1  0
     public Vec3[] getFourVerticesLocal(double shrinkFactor) {
@@ -1147,10 +1147,10 @@ public class Portal extends Entity implements
             -width / 2 + shrinkFactor,
             height / 2 - shrinkFactor
         );
-        
+
         return vertices;
     }
-    
+
     //3  2
     //1  0
     private Vec3[] getFourVerticesLocalRotated(double shrinkFactor) {
@@ -1161,7 +1161,7 @@ public class Portal extends Entity implements
         fourVerticesLocal[3] = transformLocalVec(fourVerticesLocal[3]);
         return fourVerticesLocal;
     }
-    
+
     //3  2
     //1  0
     private Vec3[] getFourVerticesLocalCullable(double shrink) {
@@ -1169,7 +1169,7 @@ public class Portal extends Entity implements
         double xEnd = width / 2;
         double yStart = -height / 2;
         double yEnd = height / 2;
-        
+
         Vec3[] vertices = new Vec3[4];
         vertices[0] = getPointInPlaneLocal(
             xEnd - shrink,
@@ -1187,10 +1187,10 @@ public class Portal extends Entity implements
             xStart + shrink,
             yEnd - shrink
         );
-        
+
         return vertices;
     }
-    
+
     /**
      * Transform a point regardless of rotation transformation and scale transformation
      */
@@ -1198,33 +1198,33 @@ public class Portal extends Entity implements
         Vec3 offset = getDestPos().subtract(getOriginPos());
         return pos.add(offset);
     }
-    
+
     public Vec3 transformLocalVecNonScale(Vec3 localVec) {
         if (rotation == null) {
             return localVec;
         }
-        
+
         return rotation.rotate(localVec);
     }
-    
+
     public Vec3 inverseTransformLocalVecNonScale(Vec3 localVec) {
         if (rotation == null) {
             return localVec;
         }
-        
+
         return rotation.getConjugated().rotate(localVec);
     }
-    
+
     @Override
     public Vec3 inverseTransformLocalVec(Vec3 localVec) {
         return inverseTransformLocalVecNonScale(localVec).scale(1.0 / scaling);
     }
-    
+
     @Override
     public Vec3 inverseTransformPoint(Vec3 point) {
         return getOriginPos().add(inverseTransformLocalVec(point.subtract(getDestPos())));
     }
-    
+
     /**
      * NOTE: This does not count animation into consideration.
      */
@@ -1234,33 +1234,33 @@ public class Portal extends Entity implements
     ) {
         return rayTrace(lastTickPos, pos) != null;
     }
-    
+
     @Nullable
     public Vec3 rayTrace(
         Vec3 from, Vec3 to
     ) {
         return lenientRayTrace(from, to, 0.001);
     }
-    
+
     @Nullable
     public Vec3 lenientRayTrace(Vec3 from, Vec3 to, double leniency) {
         RayTraceResult rayTraceResult = getPortalShape().raytracePortalShape(
             getThisSideState(), from, to, leniency
         );
-        
+
         if (rayTraceResult == null) {
             return null;
         }
-        
+
         return rayTraceResult.hitPos();
     }
-    
+
     public @Nullable RayTraceResult generalRayTrace(Vec3 from, Vec3 to, double leniency) {
         return getPortalShape().raytracePortalShape(
             getThisSideState(), from, to, leniency
         );
     }
-    
+
     @Override
     public double getDistanceToNearestPointInPortal(
         Vec3 point
@@ -1269,41 +1269,41 @@ public class Portal extends Entity implements
             getThisSideState(), point
         );
     }
-    
+
     public Vec3 getPointProjectedToPlane(Vec3 pos) {
         Vec3 originPos = getOriginPos();
         return getLocalVecProjectedToPlane(pos.subtract(originPos)).add(originPos);
     }
-    
+
     public Vec3 getLocalVecProjectedToPlane(Vec3 offset) {
         double yInPlane = offset.dot(axisH);
         double xInPlane = offset.dot(axisW);
-        
+
         return axisW.scale(xInPlane).add(axisH.scale(yInPlane));
     }
-    
+
     public Vec3 getNearestPointInPortal(Vec3 pos) {
         Vec3 originPos = getOriginPos();
         Vec3 offset = pos.subtract(originPos);
-        
+
         double yInPlane = offset.dot(axisH);
         double xInPlane = offset.dot(axisW);
-        
+
         xInPlane = Mth.clamp(xInPlane, -width / 2, width / 2);
         yInPlane = Mth.clamp(yInPlane, -height / 2, height / 2);
-        
+
         return originPos.add(
             axisW.scale(xInPlane)
         ).add(
             axisH.scale(yInPlane)
         );
     }
-    
-    public Level getDestinationWorld() {
+
+    public World getDestinationWorld() {
         return getDestinationWorld(level().isClientSide());
     }
-    
-    private Level getDestinationWorld(boolean isClient) {
+
+    private World getDestinationWorld(boolean isClient) {
         if (isClient) {
             return CHelper.getClientWorld(dimensionTo);
         }
@@ -1313,7 +1313,7 @@ public class Portal extends Entity implements
             return server.getLevel(dimensionTo);
         }
     }
-    
+
     public static boolean isParallelPortal(Portal a, Portal b) {
         if (a == b) {
             return false;
@@ -1324,16 +1324,16 @@ public class Portal extends Entity implements
             a.getDestPos().distanceTo(b.getOriginPos()) < 0.1 &&
             a.getNormal().dot(b.getContentDirection()) < -0.9;
     }
-    
+
     public static boolean isParallelOrientedPortal(Portal currPortal, Portal outerPortal) {
         double dot = currPortal.getOriginPos().subtract(outerPortal.getDestPos())
             .dot(outerPortal.getContentDirection());
-        
+
         return currPortal.level().dimension() == outerPortal.dimensionTo &&
             currPortal.getNormal().dot(outerPortal.getContentDirection()) < -0.9 &&
             Math.abs(dot) < 0.001;
     }
-    
+
     public static boolean isReversePortal(Portal a, Portal b) {
         return a.dimensionTo == b.level().dimension() &&
             a.level().dimension() == b.dimensionTo &&
@@ -1341,7 +1341,7 @@ public class Portal extends Entity implements
             a.getDestPos().distanceTo(b.getOriginPos()) < 0.1 &&
             a.getNormal().dot(b.getContentDirection()) > 0.9;
     }
-    
+
     public static boolean isFlippedPortal(Portal a, Portal b) {
         if (a == b) {
             return false;
@@ -1352,17 +1352,17 @@ public class Portal extends Entity implements
             a.getDestPos().distanceTo(b.getDestPos()) < 0.1 &&
             a.getNormal().dot(b.getNormal()) < -0.9;
     }
-    
+
     @Override
     public double getDestAreaRadiusEstimation() {
         return Math.max(this.width, this.height) * this.scaling;
     }
-    
+
     @Override
     public boolean isConventionalPortal() {
         return true;
     }
-    
+
     @Override
     public AABB getThinBoundingBox() {
         if (thinBoundingBoxCache == null) {
@@ -1370,10 +1370,10 @@ public class Portal extends Entity implements
                 getThisSideState(), false, 0.001
             );
         }
-        
+
         return thinBoundingBoxCache;
     }
-    
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isRoughlyVisibleTo(Vec3 cameraPos) {
@@ -1382,7 +1382,7 @@ public class Portal extends Entity implements
             IrisInterface.invoker.isShaders()
         );
     }
-    
+
     @Nullable
     @Override
     public Plane getInnerClipping() {
@@ -1390,7 +1390,7 @@ public class Portal extends Entity implements
             getThisSideState(), getOtherSideState(), this
         );
     }
-    
+
     //3  2
     //1  0
     @Nullable
@@ -1398,8 +1398,8 @@ public class Portal extends Entity implements
     public Vec3[] getOuterFrustumCullingVertices() {
         return getFourVerticesLocalCullable(0);
     }
-    
-    
+
+
     public Matrix4d getFullSpaceTransformation() {
         Vec3 originPos = getOriginPos();
         Vec3 destPos = getDestPos();
@@ -1410,22 +1410,22 @@ public class Portal extends Entity implements
             .rotate(rot.toMcQuaternion())
             .translate(-originPos.x, -originPos.y, -originPos.z);
     }
-    
+
     /**
      * The portal area length along axisW
      */
     public double getWidth() {
         return width;
     }
-    
+
     public double getHeight() {
         return height;
     }
-    
+
     public double getThickness() {
         return thickness;
     }
-    
+
     /**
      * axisW and axisH define the orientation of the portal
      * They should be normalized and should be perpendicular to each other
@@ -1433,87 +1433,87 @@ public class Portal extends Entity implements
     public Vec3 getAxisW() {
         return axisW;
     }
-    
+
     public void setAxisW(Vec3 axisW) {
         this.axisW = axisW;
         updateCache();
     }
-    
+
     public Vec3 getAxisH() {
         return axisH;
     }
-    
+
     public void setAxisH(Vec3 axisH) {
         this.axisH = axisH;
         updateCache();
     }
-    
-    public void setDestDim(ResourceKey<Level> dimensionTo) {
+
+    public void setDestDim(ResourceKey<World> dimensionTo) {
         this.dimensionTo = dimensionTo;
     }
-    
+
     /**
      * The destination position
      */
     public Vec3 getDestination() {
         return destination;
     }
-    
+
     /**
      * The scaling transformation of the portal
      */
     public double getScaling() {
         return scaling;
     }
-    
+
     public void setScaling(double scaling) {
         this.scaling = scaling;
         updateCache();
     }
-    
+
     /**
      * Whether the entity scale changes after crossing the portal
      */
     public boolean isTeleportChangesScale() {
         return teleportChangesScale;
     }
-    
+
     public void setFuseView(boolean fuseView) {
         this.fuseView = fuseView;
     }
-    
+
     /**
      * If false, the cross portal collision will be ignored
      */
     public boolean isCrossPortalCollisionEnabled() {
         return crossPortalCollisionEnabled;
     }
-    
+
     public void setCrossPortalCollisionEnabled(boolean crossPortalCollisionEnabled) {
         this.crossPortalCollisionEnabled = crossPortalCollisionEnabled;
     }
-    
+
     /**
      * Whether to render player inside this portal
      */
     public boolean isDoRenderPlayer() {
         return doRenderPlayer;
     }
-    
+
     public void setDoRenderPlayer(boolean doRenderPlayer) {
         this.doRenderPlayer = doRenderPlayer;
     }
-    
+
     public @Nullable List<String> getCommandsOnTeleported() {
         return commandsOnTeleported;
     }
-    
+
     public void setCommandsOnTeleported(@Nullable List<String> commandsOnTeleported) {
         this.commandsOnTeleported = commandsOnTeleported;
     }
-    
+
     public record TransformationDesc(
-        ResourceKey<Level> dimensionTo,
+        ResourceKey<World> dimensionTo,
         Matrix4d fullSpaceTransformation,
         DQuaternion rotation,
         double scaling
@@ -1522,7 +1522,7 @@ public class Portal extends Entity implements
             if (a.dimensionTo != b.dimensionTo) {
                 return false;
             }
-            
+
             Matrix4d diff = new Matrix4d().set(a.fullSpaceTransformation).sub(b.fullSpaceTransformation);
             double diffSquareSum = diff.m00() * diff.m00()
                 + diff.m01() * diff.m01()
@@ -1543,7 +1543,7 @@ public class Portal extends Entity implements
             return diffSquareSum < 0.1;
         }
     }
-    
+
     public TransformationDesc getTransformationDesc() {
         return new TransformationDesc(
             getDestDim(),
@@ -1552,7 +1552,7 @@ public class Portal extends Entity implements
             getScale()
         );
     }
-    
+
     @Override
     public boolean cannotRenderInMe(Portal portal) {
         if (respectParallelOrientedPortal()) {
@@ -1562,23 +1562,23 @@ public class Portal extends Entity implements
             return isParallelOrientedPortal(portal, this);
         }
     }
-    
+
     public void myUnsetRemoved() {
         unsetRemoved();
     }
-    
+
     @Override
     public void refreshDimensions() {
         boundingBoxCache = null;
     }
-    
+
     // Scaling does not interfere camera transformation
     @Override
     @Nullable
     public Matrix4f getAdditionalCameraTransformation() {
         return PortalRenderer.getPortalTransformation(this);
     }
-    
+
     public boolean canDoOuterFrustumCulling() {
         if (isFuseView()) {
             return false;
@@ -1588,7 +1588,7 @@ public class Portal extends Entity implements
         }
         return getPortalShape().canDoOuterFrustumCulling();
     }
-    
+
     /**
      * Note: Use canTeleportEntity to test whether it can actually teleport an entity.
      * This is just a filtering condition.
@@ -1596,7 +1596,7 @@ public class Portal extends Entity implements
     public boolean isTeleportable() {
         return teleportable;
     }
-    
+
     /**
      * If true, the parallel-oriented portal of the current portal will be rendered,
      * and checked in teleportation.
@@ -1613,61 +1613,61 @@ public class Portal extends Entity implements
     public boolean respectParallelOrientedPortal() {
         return false;
     }
-    
+
     // can be overridden
     // NOTE you should not add or remove or move entity here
     public void onCollidingWithEntity(Entity entity) {
-    
+
     }
-    
+
     @Override
     public boolean getHasCrossPortalCollision() {
         return crossPortalCollisionEnabled;
     }
-    
+
     public boolean getTeleportChangesScale() {
         return teleportChangesScale;
     }
-    
+
     public void setTeleportChangesScale(boolean teleportChangesScale) {
         this.teleportChangesScale = teleportChangesScale;
     }
-    
+
     public boolean getTeleportChangesGravity() {
         return teleportChangesGravity;
     }
-    
+
     public boolean isTeleportChangesGravity() {
         return teleportChangesGravity;
     }
-    
+
     public void setTeleportChangesGravity(boolean cond) {
         teleportChangesGravity = cond;
     }
-    
+
     public Direction getTeleportedGravityDirection(Direction oldGravityDir) {
         if (!getTeleportChangesGravity()) {
             return oldGravityDir;
         }
         return getTransformedGravityDirection(oldGravityDir);
     }
-    
+
     public Direction getTransformedGravityDirection(Direction oldGravityDir) {
         Vec3 oldGravityVec = Vec3.atLowerCornerOf(oldGravityDir.getNormal());
-        
+
         Vec3 newGravityVec = transformLocalVecNonScale(oldGravityVec);
-        
+
         return Direction.getNearest(
             newGravityVec.x, newGravityVec.y, newGravityVec.z
         );
     }
-    
+
     // if the portal is not yet initialized, will return null
     public @NotNull PortalState getPortalState() {
         Validate.isTrue(
             axisH != null, "the portal is not yet initialized"
         );
-        
+
         return new PortalState(
             level().dimension(),
             getOriginPos(),
@@ -1680,15 +1680,15 @@ public class Portal extends Entity implements
             this instanceof Mirror
         );
     }
-    
+
     public void setPortalState(PortalState state) {
         Validate.isTrue(level().dimension() == state.fromWorld);
         Validate.isTrue(dimensionTo == state.toWorld);
-        
+
         width = state.width;
         height = state.height;
         thickness = state.thickness;
-        
+
         setOriginPos(state.fromPos);
         setDestination(state.toPos);
         PortalManipulation.setPortalOrientationQuaternion(this, state.orientation);
@@ -1698,10 +1698,10 @@ public class Portal extends Entity implements
         else {
             setRotationTransformationD(state.rotation);
         }
-        
+
         setScaleTransformation(state.scaling);
     }
-    
+
     public UnilateralPortalState getThisSideState() {
         if (thisSideStateCache == null) {
             thisSideStateCache = new UnilateralPortalState(
@@ -1709,51 +1709,51 @@ public class Portal extends Entity implements
                 getOrientationRotation(), width, height, thickness
             );
         }
-        
+
         return thisSideStateCache;
     }
-    
+
     public UnilateralPortalState getOtherSideState() {
         if (otherSideStateCache == null) {
             PortalState portalState = getPortalState();
             otherSideStateCache = UnilateralPortalState.extractOtherSide(portalState);
         }
-        
+
         return otherSideStateCache;
     }
-    
+
     public void setThisSideState(UnilateralPortalState ups) {
         setThisSideState(ups, false);
     }
-    
+
     public void setThisSideState(UnilateralPortalState ups, boolean lockScale) {
         Validate.notNull(ups);
         PortalState portalState = getPortalState();
-        
+
         PortalState newPortalState = portalState.withThisSideUpdated(ups, lockScale);
         setPortalState(newPortalState);
     }
-    
+
     @Environment(EnvType.CLIENT)
     public void acceptDataSync(Vec3 pos, CompoundTag customData) {
         PortalState oldState = getPortalState();
-        
+
         setPos(pos);
         readAdditionalSaveData(customData);
-        
+
         if (animation.defaultAnimation.durationTicks > 0) {
             animation.defaultAnimation.startClientDefaultAnimation(this, oldState);
         }
-        
+
         CLIENT_PORTAL_ACCEPT_SYNC_EVENT.invoker().accept(this);
     }
-    
+
     public CompoundTag writePortalDataToNbt() {
         CompoundTag nbtCompound = new CompoundTag();
         addAdditionalSaveData(nbtCompound);
         return nbtCompound;
     }
-    
+
     public void readPortalDataFromNbt(CompoundTag compound) {
         try {
             readAdditionalSaveData(compound);
@@ -1765,21 +1765,21 @@ public class Portal extends Entity implements
             }
         }
     }
-    
+
     public void updatePortalFromNbt(CompoundTag newNbt) {
         CompoundTag data = writePortalDataToNbt();
-        
+
         newNbt.getAllKeys().forEach(
             key -> data.put(key, newNbt.get(key))
         );
-        
+
         readPortalDataFromNbt(data);
     }
-    
+
     public void rectifyClusterPortals(boolean sync) {
         PortalExtension.get(this).rectifyClusterPortals(this, sync);
     }
-    
+
     /**
      * Use this after modifying the portal on server side.
      * This will:
@@ -1794,37 +1794,37 @@ public class Portal extends Entity implements
         rectifyClusterPortals(true);
         reloadAndSyncToClientNextTick();
     }
-    
+
     public DefaultPortalAnimation getDefaultAnimation() {
         return animation.defaultAnimation;
     }
-    
+
     public void clearAnimationDrivers(boolean clearThisSide, boolean clearOtherSide) {
         animation.clearAnimationDrivers(this, clearThisSide, clearOtherSide);
     }
-    
+
     public void addThisSideAnimationDriver(PortalAnimationDriver driver) {
         getAnimationView().addThisSideAnimation(driver);
         reloadAndSyncClusterToClientNextTick();
     }
-    
+
     public void addOtherSideAnimationDriver(PortalAnimationDriver driver) {
         getAnimationView().addOtherSideAnimation(driver);
         reloadAndSyncClusterToClientNextTick();
     }
-    
+
     public void pauseAnimation() {
         animation.setPaused(this, true);
     }
-    
+
     public void resumeAnimation() {
         animation.setPaused(this, false);
     }
-    
+
     public void resetAnimationReferenceState(boolean resetThisSide, boolean resetOtherSide) {
         this.animation.resetReferenceState(this, resetThisSide, resetOtherSide);
     }
-    
+
     public AnimationView getAnimationView() {
         PortalExtension extension = PortalExtension.get(this);
         if (extension.flippedPortal != null) {
@@ -1835,7 +1835,7 @@ public class Portal extends Entity implements
                 );
             }
         }
-        
+
         if (extension.reversePortal != null) {
             if (extension.reversePortal.animation.hasAnimationDriver()) {
                 return new AnimationView(
@@ -1844,7 +1844,7 @@ public class Portal extends Entity implements
                 );
             }
         }
-        
+
         if (extension.parallelPortal != null) {
             if (extension.parallelPortal.animation.hasAnimationDriver()) {
                 return new AnimationView(
@@ -1853,22 +1853,22 @@ public class Portal extends Entity implements
                 );
             }
         }
-        
+
         return new AnimationView(
             this, this,
             IntraClusterRelation.SAME
         );
     }
-    
+
     public boolean isOtherSideChunkLoaded() {
         Validate.isTrue(!level().isClientSide());
-        
+
         return McHelper.isServerChunkFullyLoaded(
-            (ServerLevel) getDestWorld(),
+            (World) getDestWorld(),
             new ChunkPos(BlockPos.containing(getDestPos()))
         );
     }
-    
+
     // return null if the portal is not yet initialized
     @Nullable
     public PortalState getLastTickPortalState() {
@@ -1877,7 +1877,7 @@ public class Portal extends Entity implements
         }
         return lastTickPortalState;
     }
-    
+
     // return null if the portal is not yet initialized
     @Nullable
     public PortalState getThisTickPortalState() {
@@ -1886,15 +1886,15 @@ public class Portal extends Entity implements
         }
         return portalStateCache;
     }
-    
+
     public PortalState getAnimationEndingState() {
         return animation.getAnimationEndingState(this);
     }
-    
+
     public Vec3 transformFromPortalLocalToWorld(Vec3 localPos) {
         return axisW.scale(localPos.x).add(axisH.scale(localPos.y)).add(getNormal().scale(localPos.z)).add(getOriginPos());
     }
-    
+
     public Vec3 transformFromWorldToPortalLocal(Vec3 worldPos) {
         Vec3 relativePos = worldPos.subtract(getOriginPos());
         return new Vec3(
@@ -1903,36 +1903,36 @@ public class Portal extends Entity implements
             relativePos.dot(getNormal())
         );
     }
-    
+
     @Nullable
     public Portal getAnimationHolder() {
         if (animation.hasAnimationDriver()) {
             return this;
         }
-        
+
         PortalExtension portalExtension = PortalExtension.get(this);
-        
+
         if (portalExtension.flippedPortal != null) {
             if (portalExtension.flippedPortal.animation.hasAnimationDriver()) {
                 return portalExtension.flippedPortal;
             }
         }
-        
+
         if (portalExtension.reversePortal != null) {
             if (portalExtension.reversePortal.animation.hasAnimationDriver()) {
                 return portalExtension.reversePortal;
             }
         }
-        
+
         if (portalExtension.parallelPortal != null) {
             if (portalExtension.parallelPortal.animation.hasAnimationDriver()) {
                 return portalExtension.parallelPortal;
             }
         }
-        
+
         return null;
     }
-    
+
     public Portal getPossibleAnimationHolder() {
         Portal holder = getAnimationHolder();
         if (holder != null) {
@@ -1940,24 +1940,24 @@ public class Portal extends Entity implements
         }
         return this;
     }
-    
+
     public long getAnimationEffectiveTime() {
         Portal holder = getPossibleAnimationHolder();
         return holder.animation.getEffectiveTime(holder.level().getGameTime());
     }
-    
+
     public void disableDefaultAnimation() {
         animation.defaultAnimation.durationTicks = 0;
         reloadAndSyncToClientNextTick();
     }
-    
+
     public VoxelShape getThisSideCollisionExclusion() {
         if (thisSideCollisionExclusion == null) {
             thisSideCollisionExclusion = getPortalShape()
                 .getThisSideCollisionExclusion(getThisSideState());
-            
+
         }
         return thisSideCollisionExclusion;
     }
-    
+
 }

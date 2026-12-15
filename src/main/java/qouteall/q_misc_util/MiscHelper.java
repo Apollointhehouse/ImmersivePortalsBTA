@@ -17,7 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,38 +28,38 @@ import java.lang.reflect.Type;
 import java.nio.file.Path;
 
 public class MiscHelper {
-    
+
     private static final Logger LOGGER = LogManager.getLogger();
-    
+
     public static final Gson gson;
-    
+
     private static class DimensionIDJsonAdapter
-        implements JsonSerializer<ResourceKey<Level>>, JsonDeserializer<ResourceKey<Level>> {
-        
+        implements JsonSerializer<ResourceKey<World>>, JsonDeserializer<ResourceKey<World>> {
+
         @Override
-        public ResourceKey<Level> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+        public ResourceKey<World> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             String str = json.getAsString();
             return Helper.dimIdToKey(str);
         }
-        
+
         @Override
-        public JsonElement serialize(ResourceKey<Level> src, Type typeOfSrc, JsonSerializationContext context) {
+        public JsonElement serialize(ResourceKey<World> src, Type typeOfSrc, JsonSerializationContext context) {
             return new JsonPrimitive(src.location().toString());
         }
     }
-    
+
     static {
         GsonBuilder gsonBuilder = new GsonBuilder();
         gsonBuilder.setPrettyPrinting();
-        
+
         gsonBuilder.registerTypeAdapter(
-            new TypeToken<ResourceKey<Level>>() {}.getType(),
+            new TypeToken<ResourceKey<World>>() {}.getType(),
             new DimensionIDJsonAdapter()
         );
-        
+
         gson = gsonBuilder.create();
     }
-    
+
     /**
      * {@link ReentrantBlockableEventLoop#scheduleExecutables()}
      * The execution may get deferred on the render thread
@@ -67,7 +67,7 @@ public class MiscHelper {
     @Environment(EnvType.CLIENT)
     public static void executeOnRenderThread(Runnable runnable) {
         Minecraft client = Minecraft.getInstance();
-        
+
         if (client.isSameThread()) {
             try {
                 runnable.run();
@@ -80,7 +80,7 @@ public class MiscHelper {
             client.execute(runnable);
         }
     }
-    
+
     /**
      * TODO support multi-server-in-one-JVM
      */
@@ -88,7 +88,7 @@ public class MiscHelper {
     public static MinecraftServer getServer() {
         return MiscGlobals.refMinecraftServer.get();
     }
-    
+
     public static void executeOnServerThread(MinecraftServer server, Runnable runnable) {
         if (server.isSameThread()) {
             try {
@@ -102,12 +102,12 @@ public class MiscHelper {
             server.execute(runnable);
         }
     }
-    
+
     public static boolean isDedicatedServer() {
         return FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER;
     }
-    
-    
+
+
     public static Path getWorldSavingDirectory(MinecraftServer server) {
         Validate.notNull(server);
         Path saveDir =

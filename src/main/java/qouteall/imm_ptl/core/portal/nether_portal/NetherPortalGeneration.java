@@ -6,10 +6,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -35,12 +35,12 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class NetherPortalGeneration {
-    
+
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     @Nullable
     public static IntBox findAirCubePlacement(
-        ServerLevel toWorld,
+        World toWorld,
         BlockPos mappedPosInOtherDimension,
         Direction.Axis axis,
         BlockPos neededAreaSize,
@@ -51,7 +51,7 @@ public class NetherPortalGeneration {
             0,
             toWorld.getRandom().nextBoolean() ? 1 : -1
         );
-        
+
         IntBox foundAirCube =
             axis == Direction.Axis.Y ?
                 NetherPortalMatcher.findHorizontalPortalPlacement(
@@ -60,25 +60,25 @@ public class NetherPortalGeneration {
                 NetherPortalMatcher.findVerticalPortalPlacement(
                     neededAreaSize, toWorld, mappedPosInOtherDimension.offset(randomShift)
                 );
-        
+
         if (foundAirCube == null) {
             LOGGER.info("Cannot find normal portal placement");
             foundAirCube = NetherPortalMatcher.findCubeAirAreaAtAnywhere(
                 neededAreaSize, toWorld, mappedPosInOtherDimension, 32
             );
-            
+
             if (foundAirCube != null) {
                 if (isFloating(toWorld, foundAirCube)) {
                     foundAirCube = NetherPortalMatcher.levitateBox(toWorld, foundAirCube, 50);
                 }
             }
         }
-        
+
         if (foundAirCube == null) {
             if (allowForcePlacement) {
                 Helper.err("Cannot find air cube within 32 blocks? " +
                     "Force placed portal. It will occupy normal blocks.");
-    
+
                 return IntBox.fromBasePointAndSize(mappedPosInOtherDimension, neededAreaSize);
             }
             else {
@@ -87,15 +87,15 @@ public class NetherPortalGeneration {
         }
         return foundAirCube;
     }
-    
-    private static boolean isFloating(ServerLevel toWorld, IntBox foundAirCube) {
+
+    private static boolean isFloating(World toWorld, IntBox foundAirCube) {
         return foundAirCube.getSurfaceLayer(Direction.DOWN).stream().noneMatch(
             blockPos -> toWorld.getBlockState(blockPos.below()).isSolid()
         );
     }
-    
+
     public static void setPortalContentBlock(
-        ServerLevel world,
+        World world,
         BlockPos pos,
         Direction.Axis normalAxis
     ) {
@@ -106,9 +106,9 @@ public class NetherPortalGeneration {
             )
         );
     }
-    
+
     public static void startGeneratingPortal(
-        ServerLevel fromWorld, ServerLevel toWorld,
+        World fromWorld, World toWorld,
         BlockPortalShape fromShape,
         BlockPos toPos,
         int existingFrameSearchingRadius,
@@ -118,16 +118,16 @@ public class NetherPortalGeneration {
         //return null for not generate new frame
         Supplier<PortalGenInfo> newFramePlacer,
         BooleanSupplier portalIntegrityChecker,
-        
+
         FrameSearching.FrameSearchingFunc<PortalGenInfo> matchShapeByFramePos
     ) {
-        ResourceKey<Level> fromDimension = fromWorld.dimension();
-        ResourceKey<Level> toDimension = toWorld.dimension();
-        
+        ResourceKey<World> fromDimension = fromWorld.dimension();
+        ResourceKey<World> toDimension = toWorld.dimension();
+
         MinecraftServer server = fromWorld.getServer();
-        
+
         Vec3 indicatorPos = fromShape.innerAreaBox.getCenterVec();
-        
+
         LoadingIndicatorEntity indicatorEntity =
             LoadingIndicatorEntity.entityType.create(fromWorld);
         indicatorEntity.isValid = true;
@@ -136,27 +136,27 @@ public class NetherPortalGeneration {
         );
         indicatorEntity.setBox(fromShape.innerAreaBox);
         fromWorld.addFreshEntity(indicatorEntity);
-        
+
         Runnable onGenerateNewFrame = () -> {
             indicatorEntity.inform(Component.translatable(
                 "imm_ptl.generating_new_frame"
             ));
-            
+
             PortalGenInfo info = newFramePlacer.get();
-            
+
             if (info != null) {
                 newFrameGenerateFunc.accept(info.toShape);
-                
+
                 portalEntityGeneratingFunc.accept(info);
-                
+
                 O_O.postPortalSpawnEventForge(info);
             }
         };
-        
+
         boolean otherSideChunkAlreadyGenerated = McHelper.getDoesRegionFileExist(toDimension, toPos);
-        
+
         int frameSearchingRadius = Math.floorDiv(existingFrameSearchingRadius, 16) + 1;
-        
+
         /**
          * if the other side chunk is already generated, generate 128 range for searching the frame
          * if the other side chunk is not yet generated, generate 1 or 2 chunk range for searching the frame placing position
@@ -173,23 +173,23 @@ public class NetherPortalGeneration {
         ChunkLoader chunkLoader = new ChunkLoader(
             new DimensionalChunkPos(toDimension, new ChunkPos(toPos)), loaderRadius
         );
-        
+
         ImmPtlChunkTracking.addGlobalAdditionalChunkLoader(server, chunkLoader);
-        
+
         Runnable finalizer = () -> {
             indicatorEntity.remove(Entity.RemovalReason.KILLED);
             ImmPtlChunkTracking.removeGlobalAdditionalChunkLoader(server, chunkLoader);
         };
-        
+
         ServerTaskList.of(server).addTask(() -> {
-            
+
             boolean isPortalIntact = portalIntegrityChecker.getAsBoolean();
-            
+
             if (!isPortalIntact) {
                 finalizer.run();
                 return true;
             }
-            
+
             int loadedChunks = chunkLoader.getLoadedChunkNum(server);
             int allChunksNeedsLoading = chunkLoader.getChunkNum();
             if (loadedChunks < allChunksNeedsLoading) {
@@ -198,22 +198,22 @@ public class NetherPortalGeneration {
                 ));
                 return false;
             }
-            
+
             if (!otherSideChunkAlreadyGenerated) {
                 onGenerateNewFrame.run();
                 finalizer.run();
                 return true;
             }
-            
+
             ChunkLoader chunkLoader1 = new ChunkLoader(
                 chunkLoader.getCenter(), frameSearchingRadius
             );
-            ServerLevel world = McHelper.getServerWorld(server, chunkLoader1.dimension());
-            
+            World world = McHelper.getServerWorld(server, chunkLoader1.dimension());
+
             FastBlockAccess chunkRegion = chunkLoader1.createFastBlockAccess(world);
-            
+
             indicatorEntity.inform(Component.translatable("imm_ptl.searching_for_frame"));
-            
+
             FrameSearching.startSearchingPortalFrameAsync(
                 chunkRegion,
                 frameSearchingRadius, toPos,
@@ -222,19 +222,19 @@ public class NetherPortalGeneration {
                 (info) -> {
                     portalEntityGeneratingFunc.accept(info);
                     finalizer.run();
-                    
+
                     O_O.postPortalSpawnEventForge(info);
                 }, () -> {
                     onGenerateNewFrame.run();
                     finalizer.run();
                 });
-            
+
             return true;
         });
     }
-    
-    public static boolean isOtherGenerationRunning(ServerLevel fromWorld, Vec3 indicatorPos) {
-        
+
+    public static boolean isOtherGenerationRunning(World fromWorld, Vec3 indicatorPos) {
+
         boolean isOtherGenerationRunning = McHelper.getEntitiesNearby(
             fromWorld, indicatorPos, LoadingIndicatorEntity.class, 1
         ).stream().findAny().isPresent();
@@ -246,23 +246,23 @@ public class NetherPortalGeneration {
         }
         return false;
     }
-    
+
     private static final LimitedLogger limitedLogger = new LimitedLogger(50);
-    
-    public static boolean checkPortalGeneration(ServerLevel fromWorld, BlockPos startingPos) {
+
+    public static boolean checkPortalGeneration(World fromWorld, BlockPos startingPos) {
         if (!fromWorld.hasChunkAt(startingPos)) {
             Helper.log("Cancel Portal Generation Because Chunk Not Loaded");
             return false;
         }
-        
+
         limitedLogger.log(String.format("Portal Generation Attempted %s %s %s %s",
             fromWorld.dimension().location(), startingPos.getX(), startingPos.getY(), startingPos.getZ()
         ));
         return true;
     }
-    
+
     public static BlockPortalShape findFrameShape(
-        ServerLevel fromWorld, BlockPos startingPos,
+        World fromWorld, BlockPos startingPos,
         Predicate<BlockState> thisSideAreaPredicate,
         Predicate<BlockState> thisSideFramePredicate
     ) {
@@ -280,9 +280,9 @@ public class NetherPortalGeneration {
                 Objects::nonNull
             ).findFirst().orElse(null);
     }
-    
+
     public static void embodyNewFrame(
-        ServerLevel toWorld,
+        World toWorld,
         BlockPortalShape toShape,
         BlockState frameBlockState
     ) {
@@ -290,9 +290,9 @@ public class NetherPortalGeneration {
             toWorld.setBlockAndUpdate(blockPos, frameBlockState)
         );
     }
-    
+
     public static void fillInPlaceHolderBlocks(
-        ServerLevel world,
+        World world,
         BlockPortalShape blockPortalShape
     ) {
         blockPortalShape.area.forEach(
@@ -301,6 +301,6 @@ public class NetherPortalGeneration {
             )
         );
     }
-    
-    
+
+
 }

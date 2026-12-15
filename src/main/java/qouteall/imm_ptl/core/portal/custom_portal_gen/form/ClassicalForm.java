@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
@@ -21,11 +21,11 @@ public class ClassicalForm extends NetherPortalLikeForm {
             Codec.BOOL.fieldOf("generate_frame_if_not_found").forGetter(o -> o.generateFrameIfNotFound)
         ).apply(instance, instance.stable(ClassicalForm::new));
     });
-    
+
     public final Block fromFrameBlock;
     public final Block areaBlock;
     public final Block toFrameBlock;
-    
+
     public ClassicalForm(
         Block fromFrameBlock, Block areaBlock, Block toFrameBlock, boolean generateFrameIfNotFound
     ) {
@@ -34,12 +34,12 @@ public class ClassicalForm extends NetherPortalLikeForm {
         this.areaBlock = areaBlock;
         this.toFrameBlock = toFrameBlock;
     }
-    
+
     @Override
     public MapCodec<? extends PortalGenForm> getCodec() {
         return CODEC;
     }
-    
+
     @Override
     public PortalGenForm getReverse() {
         return new ClassicalForm(
@@ -49,12 +49,12 @@ public class ClassicalForm extends NetherPortalLikeForm {
             generateFrameIfNotFound
         );
     }
-    
+
     @Override
     public void generateNewFrame(
-        ServerLevel fromWorld,
+        World fromWorld,
         BlockPortalShape fromShape,
-        ServerLevel toWorld,
+        World toWorld,
         BlockPortalShape toShape
     ) {
         NetherPortalGeneration.embodyNewFrame(
@@ -63,17 +63,17 @@ public class ClassicalForm extends NetherPortalLikeForm {
             toFrameBlock.defaultBlockState()
         );
     }
-    
+
     @Override
     public Predicate<BlockState> getOtherSideFramePredicate() {
         return blockState -> blockState.getBlock() == toFrameBlock;
     }
-    
+
     @Override
     public Predicate<BlockState> getThisSideFramePredicate() {
         return blockState -> blockState.getBlock() == fromFrameBlock;
     }
-    
+
     @Override
     public Predicate<BlockState> getAreaPredicate() {
         return blockState -> blockState.getBlock() == areaBlock;

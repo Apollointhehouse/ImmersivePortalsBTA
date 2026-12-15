@@ -6,12 +6,12 @@ import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.RelativeMovement;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -55,47 +55,47 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
     private int awaitingTeleportTime;
     @Shadow
     private int tickCount;
-    
+
     @Shadow
     private double vehicleLastGoodX;
-    
+
     @Shadow
     private double vehicleLastGoodY;
-    
+
     @Shadow
     private double vehicleLastGoodZ;
-    
+
     @Shadow
     private double vehicleFirstGoodX;
-    
+
     @Shadow
     private double vehicleFirstGoodY;
-    
+
     @Shadow
     private double vehicleFirstGoodZ;
-    
+
     @Shadow
     private Entity lastVehicle;
-    
+
     @Shadow
     private boolean clientVehicleIsFloating;
-    
+
     @Shadow
     @Final
     static Logger LOGGER;
-    
+
     @Shadow
     public abstract ServerPlayer getPlayer();
-    
+
     @Shadow
     private boolean clientIsFloating;
-    
+
     @Unique
     private static final CountDownInt LOG_LIMIT = new CountDownInt(20);
-    
+
     @Unique
     private int ip_wrongMovePacketCount = 0;
-    
+
     /**
      * Attach the dimension information to
      * {@link ServerGamePacketListenerImpl#awaitingPositionFromClient}
@@ -113,21 +113,21 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
      */
     @SuppressWarnings("JavadocReference")
     @Unique
-    private @Nullable ResourceKey<Level> ip_dimOfAwaitingPosition;
-    
+    private @Nullable ResourceKey<World> ip_dimOfAwaitingPosition;
+
     //do not process move packet when client dimension and server dimension are not synced
     @Inject(
         method = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;handleMovePlayer(Lnet/minecraft/network/protocol/game/ServerboundMovePlayerPacket;)V",
         at = @At(
             value = "INVOKE",
             shift = At.Shift.AFTER,
-            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V"
+            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/World;)V"
         ),
         cancellable = true
     )
     private void onProcessMovePacket(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
-        ResourceKey<Level> packetDimension = ((IEPlayerMoveC2SPacket) packet).ip_getPlayerDimension();
-        
+        ResourceKey<World> packetDimension = ((IEPlayerMoveC2SPacket) packet).ip_getPlayerDimension();
+
         if (packetDimension == null) {
             // this actually never happens, because the vanilla client will disconnect immediately
             // when receiving the position sync packet that has the extra dimension field
@@ -140,7 +140,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
             });
             return;
         }
-        
+
         if (player.level().dimension() != packetDimension) {
             if (LOG_LIMIT.tryDecrement()) {
                 LOGGER.info(
@@ -151,9 +151,9 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
                     packet.getZ(player.getZ())
                 );
             }
-            
+
             ip_wrongMovePacketCount += 1;
-            
+
             if (ip_wrongMovePacketCount > 10) {
                 LOGGER.info(
                     "[ImmPtl] Force move player {} {} {}",
@@ -164,14 +164,14 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
                 );
                 ip_wrongMovePacketCount = 0;
             }
-            
+
             ci.cancel();
         }
         else {
             ip_wrongMovePacketCount = 0;
         }
     }
-    
+
     /**
      * @reason make PlayerPositionLookS2CPacket contain dimension data and do some special handling
      * @author qouteall
@@ -183,7 +183,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
         Set<RelativeMovement> relativeAttrs
     ) {
         // it may request teleport while this.player is marked removed during respawn
-        
+
         if (player.getRemovalReason() != null) {
             LOGGER.error(
                 "[ImmPtl] Tries to send player pos packet to a removed player {}",
@@ -191,26 +191,26 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
             );
             return;
         }
-        
+
         if (IPConfig.getConfig().serverTeleportLogging) {
             LOGGER.info(
                 "Teleporting player {} to {} {} {} {}",
                 player, player.level().dimension().location(), x, y, z
             );
         }
-        
+
         double xBase = relativeAttrs.contains(RelativeMovement.X) ? this.player.getX() : 0.0;
         double yBase = relativeAttrs.contains(RelativeMovement.Y) ? this.player.getY() : 0.0;
         double zBase = relativeAttrs.contains(RelativeMovement.Z) ? this.player.getZ() : 0.0;
         float yRotBase = relativeAttrs.contains(RelativeMovement.Y_ROT) ? this.player.getYRot() : 0.0f;
         float xRotBase = relativeAttrs.contains(RelativeMovement.X_ROT) ? this.player.getXRot() : 0.0f;
-        
+
         this.awaitingPositionFromClient = new Vec3(x, y, z);
         this.ip_dimOfAwaitingPosition = player.level().dimension();
         if (++this.awaitingTeleport == Integer.MAX_VALUE) {
             this.awaitingTeleport = 0;
         }
-        
+
         this.awaitingTeleportTime = this.tickCount;
         this.player.absMoveTo(x, y, z, yaw, pitch);
         ClientboundPlayerPositionPacket lookPacket = new ClientboundPlayerPositionPacket(
@@ -218,12 +218,12 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
             yaw - yRotBase, pitch - xRotBase,
             relativeAttrs, this.awaitingTeleport
         );
-        
+
         ((IEPlayerPositionLookS2CPacket) lookPacket).ip_setPlayerDimension(player.level().dimension());
-        
+
         this.player.connection.send(lookPacket);
     }
-    
+
     @Inject(
         method = "isPlayerCollidingWithAnythingNew", at = @At("HEAD"), cancellable = true
     )
@@ -233,32 +233,32 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
         if (!IPGlobal.crossPortalCollision) {
             return;
         }
-        
+
         // for this to work, the player's portal collision status must be updated after teleporting
-        
+
         AABB activePlayerBB = ((IEEntity) player).ip_getActiveCollisionBox(playerBB);
-        
+
         if (activePlayerBB == null) {
             cir.setReturnValue(false);
             return;
         }
-        
+
         AABB newBB = this.player.getBoundingBox().move(
             newX - this.player.getX(), newY - this.player.getY(), newZ - this.player.getZ()
         );
-        
+
         AABB activeNewBB = ((IEEntity) player).ip_getActiveCollisionBox(newBB);
-        
+
         if (activeNewBB == null) {
             cir.setReturnValue(false);
             return;
         }
-        
+
         Iterable<VoxelShape> newBBCollisions =
             level.getCollisions(this.player, activeNewBB.deflate(1.0E-5F));
-        
+
         VoxelShape activePlayerBBShape = Shapes.create(activePlayerBB.deflate(1.0E-5F));
-        
+
         for (VoxelShape shape : newBBCollisions) {
             if (!Shapes.joinIsNotEmpty(shape, activePlayerBBShape, BooleanOp.AND)) {
                 // when a new collision box does not intersect with old bounding box
@@ -267,10 +267,10 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
                 return;
             }
         }
-        
+
         cir.setReturnValue(false);
     }
-    
+
     // don't get recognized as floating when standing on blocks on other side of portal
     @Inject(method = "tick", at = @At("HEAD"))
     private void onTick(CallbackInfo ci) {
@@ -278,7 +278,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
             clientIsFloating = false;
         }
     }
-    
+
     // if the awaiting position is in a different dimension, move the player accordingly
     // avoid messing up position for different dimensions
     @Inject(
@@ -295,15 +295,15 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
             LOGGER.error("[ImmPtl] ip_dimOfAwaitingPosition is null {}", player);
             return;
         }
-        
+
         if (ip_dimOfAwaitingPosition != player.level().dimension()) {
             LOGGER.info(
                 "Accepted teleport to another dimension {} {}",
                 ip_dimOfAwaitingPosition, awaitingPositionFromClient
             );
-            
-            ServerLevel destWorld = player.server.getLevel(ip_dimOfAwaitingPosition);
-            
+
+            World destWorld = player.server.getLevel(ip_dimOfAwaitingPosition);
+
             if (destWorld == null) {
                 LOGGER.error(
                     "[ImmPtl] Cannot find destination world {}",
@@ -311,7 +311,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
                 );
                 return;
             }
-            
+
             ServerTeleportationManager.of(player.server)
                 .forceTeleportPlayer(
                     player, ip_dimOfAwaitingPosition,
@@ -320,7 +320,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
             ip_dimOfAwaitingPosition = null;
         }
     }
-    
+
     @Inject(
         method = "handlePlayerCommand",
         at = @At(
@@ -334,7 +334,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
     ) {
         ip_dimOfAwaitingPosition = player.level().dimension();
     }
-    
+
     @Override
     public boolean ip_hasAwaitingTeleport() {
         return awaitingPositionFromClient != null;

@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.phys.Vec3;
@@ -54,23 +54,23 @@ public class NetherPortalEntity extends BreakablePortalEntity {
         0,
         null
     );
-    
-    
+
+
     public static final EntityType<NetherPortalEntity> ENTITY_TYPE =
         createPortalEntityType(NetherPortalEntity::new);
-    
-    public NetherPortalEntity(EntityType<?> entityType, Level world) {
+
+    public NetherPortalEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
     }
-    
+
     @Override
     public void tick() {
         super.tick();
     }
-    
+
     @Override
     protected boolean isPortalIntactOnThisSide() {
-        
+
         return blockPortalShape.area.stream()
             .allMatch(blockPos ->
                 level().getBlockState(blockPos).getBlock() == PortalPlaceholderBlock.instance
@@ -80,29 +80,29 @@ public class NetherPortalEntity extends BreakablePortalEntity {
                     O_O.isObsidian(level().getBlockState(blockPos))
                 );
     }
-    
+
     @Override
     @Environment(EnvType.CLIENT)
     protected void addSoundAndParticle() {
         if (!IPGlobal.enableNetherPortalEffect) {
             return;
         }
-        
+
         RandomSource random = level().getRandom();
-        
+
         for (int i = 0; i < (int) Math.ceil(getWidth() * getHeight() / 20); i++) {
             if (random.nextInt(10) == 0) {
                 double px = (random.nextDouble() * 2 - 1) * (getWidth() / 2);
                 double py = (random.nextDouble() * 2 - 1) * (getHeight() / 2);
-                
+
                 Vec3 pos = getPointInPlane(px, py);
-                
+
                 double speedMultiplier = 20;
-                
+
                 double vx = speedMultiplier * ((double) random.nextFloat() - 0.5D) * 0.5D;
                 double vy = speedMultiplier * ((double) random.nextFloat() - 0.5D) * 0.5D;
                 double vz = speedMultiplier * ((double) random.nextFloat() - 0.5D) * 0.5D;
-                
+
                 level().addParticle(
                     ParticleTypes.PORTAL,
                     pos.x, pos.y, pos.z,
@@ -110,7 +110,7 @@ public class NetherPortalEntity extends BreakablePortalEntity {
                 );
             }
         }
-        
+
         if (random.nextInt(800) == 0) {
             level().playLocalSound(
                 getX(),
@@ -124,7 +124,7 @@ public class NetherPortalEntity extends BreakablePortalEntity {
             );
         }
     }
-    
+
     @Override
     public OverlayInfo getActualOverlay() {
         if (IPGlobal.netherPortalOverlay) {
@@ -134,7 +134,7 @@ public class NetherPortalEntity extends BreakablePortalEntity {
                 case Z -> {return overlay_z;}
             }
         }
-        
+
         return super.getActualOverlay();
     }
 }

@@ -6,13 +6,13 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -37,29 +37,29 @@ public class MixinPlayerList {
     @Shadow
     @Final
     private List<ServerPlayer> players;
-    
+
     @Shadow
     @Final
     private MinecraftServer server;
-    
-    @Inject(method = "Lnet/minecraft/server/players/PlayerList;sendLevelInfo(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/level/ServerLevel;)V", at = @At("RETURN"))
-    private void onSendWorldInfo(ServerPlayer player, ServerLevel world, CallbackInfo ci) {
+
+    @Inject(method = "Lnet/minecraft/server/players/PlayerList;sendLevelInfo(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/level/World;)V", at = @At("RETURN"))
+    private void onSendWorldInfo(ServerPlayer player, World world, CallbackInfo ci) {
         if (!ServerTeleportationManager.of(player.server).isFiringMyChangeDimensionEvent) {
             GlobalPortalStorage.onPlayerLoggedIn(player);
         }
     }
-    
+
     @Inject(method = "placeNewPlayer", at = @At("TAIL"))
     private void onOnPlayerConnect(
         Connection connection, ServerPlayer player,
         CommonListenerCookie commonListenerCookie, CallbackInfo ci
     ) {
         ImmPtlChunkTracking.immediatelyUpdateForPlayer(player);
-        
+
         // debug
         Helper.LOGGER.info("Player login {} {}", player.level().getGameTime(), player);
     }
-    
+
     //with redirection
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Inject(
@@ -67,7 +67,7 @@ public class MixinPlayerList {
         at = @At("HEAD"),
         cancellable = true
     )
-    public void sendToDimension(Packet<?> packet, ResourceKey<Level> dimension, CallbackInfo ci) {
+    public void sendToDimension(Packet<?> packet, ResourceKey<World> dimension, CallbackInfo ci) {
         for (ServerPlayer player : players) {
             if (player.level().dimension() == dimension) {
                 PacketRedirection.sendRedirectedMessage(
@@ -77,10 +77,10 @@ public class MixinPlayerList {
                 );
             }
         }
-        
+
         ci.cancel();
     }
-    
+
     /**
      * correct the player reference, so that in
      * {@link qouteall.imm_ptl.core.mixin.common.position_sync.MixinServerGamePacketListenerImpl#teleport(double, double, double, float, float, Set)}
@@ -95,10 +95,10 @@ public class MixinPlayerList {
     )
     private void onRestoreFrom(ServerPlayer newPlayer, ServerPlayer that, boolean keepEverything) {
         newPlayer.restoreFrom(that, keepEverything);
-        
+
         newPlayer.connection.player = newPlayer;
     }
-    
+
     /**
      * @author qoutall
      * mostly for sound events
@@ -108,17 +108,17 @@ public class MixinPlayerList {
     public void broadcast(
         @Nullable Player excludingPlayer,
         double x, double y, double z, double distance,
-        ResourceKey<Level> dimension, Packet<?> packet
+        ResourceKey<World> dimension, Packet<?> packet
     ) {
         ChunkPos chunkPos = new ChunkPos(BlockPos.containing(new Vec3(x, y, z)));
-        
+
         var recs =
             ImmPtlChunkTracking.getWatchRecordForChunk(dimension, chunkPos.x, chunkPos.z);
-        
+
         if (recs == null) {
             return;
         }
-        
+
         for (ImmPtlChunkTracking.PlayerWatchRecord rec : recs.values()) {
             if (rec.isLoadedToPlayer && rec.player != excludingPlayer) {
                 if (ImmPtlChunkTracking.isPlayerWatchingChunkWithinRadius(

@@ -22,25 +22,25 @@ import qouteall.imm_ptl.core.chunk_loading.ImmPtlChunkTracking;
 @Mixin(value = PlayerChunkSender.class)
 public class MixinPlayerChunkSender {
     @Shadow @Final private static Logger LOGGER;
-    
+
     /**
      * @author qouteall
      * @reason see class comment
      */
     @Overwrite
     public void markChunkPendingToSend(LevelChunk levelChunk) {
-    
+
     }
-    
+
     /**
      * @author qouteall
      * @reason see class comment
      */
     @Overwrite
     public void dropChunk(ServerPlayer serverPlayer, ChunkPos chunkPos) {
-    
+
     }
-    
+
     /**
      * Fabric API mixins this method
      * {@link net.fabricmc.fabric.mixin.attachment.ChunkDataSenderMixin}
@@ -51,19 +51,19 @@ public class MixinPlayerChunkSender {
         cancellable = true
     )
     public void sendNextChunks(ServerPlayer serverPlayer, CallbackInfo ci) {
-        ImmPtlChunkTracking.getPlayerInfo(serverPlayer).doChunkSending(serverPlayer);
+        ImmPtlChunkTracking.getPlayerProfile(serverPlayer).doChunkSending(serverPlayer);
         ci.cancel();
     }
-    
+
     /**
      * @author qouteall
      * @reason see class comment
      */
     @Overwrite
     public void onChunkBatchReceivedByClient(float f) {
-    
+
     }
-    
+
     /**
      * @author qouteall
      * @reason see class comment

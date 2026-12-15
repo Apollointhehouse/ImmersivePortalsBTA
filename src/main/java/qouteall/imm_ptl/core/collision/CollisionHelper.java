@@ -5,13 +5,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -38,9 +38,9 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class CollisionHelper {
-    
+
     private static final LimitedLogger limitedLogger = new LimitedLogger(20);
-    
+
     /**
      * cut a box with a plane.
      * the facing that normal points to will be remained.
@@ -50,7 +50,7 @@ public class CollisionHelper {
         boolean xForward = planeNormal.x > 0;
         boolean yForward = planeNormal.y > 0;
         boolean zForward = planeNormal.z > 0;
-        
+
         Vec3 pushedPos = new Vec3(
             xForward ? box.minX : box.maxX,
             yForward ? box.minY : box.maxY,
@@ -61,7 +61,7 @@ public class CollisionHelper {
             yForward ? box.maxY : box.minY,
             zForward ? box.maxZ : box.minZ
         );
-        
+
         double tOfPushedPos = Helper.getCollidingT(planePos, planeNormal, pushedPos, planeNormal);
         boolean isPushedPosInFrontOfPlane = tOfPushedPos < 0;
         if (isPushedPosInFrontOfPlane) {
@@ -75,27 +75,27 @@ public class CollisionHelper {
             //the box is fully cut by plane
             return null;
         }
-        
+
         //the plane cut the box halfly
         Vec3 afterBeingPushed = pushedPos.add(planeNormal.scale(tOfPushedPos));
         return new AABB(afterBeingPushed, staticPos);
     }
-    
-    
+
+
     public static boolean isBoxFullyBehindPlane(Vec3 planePos, Vec3 planeNormal, AABB box) {
         boolean xForward = planeNormal.x > 0;
         boolean yForward = planeNormal.y > 0;
         boolean zForward = planeNormal.z > 0;
-        
+
         Vec3 testingPos = new Vec3(
             xForward ? box.maxX : box.minX,
             yForward ? box.maxY : box.minY,
             zForward ? box.maxZ : box.minZ
         );
-        
+
         return testingPos.subtract(planePos).dot(planeNormal) < 0;
     }
-    
+
     public static boolean canCollideWithPortal(
         Entity entity, Portal portal, float partialTick
     ) {
@@ -105,7 +105,7 @@ public class CollisionHelper {
             entity.getBoundingBox()
         );
     }
-    
+
     public static boolean mayEntityCollideWithPortal(
         Entity entity, Portal portal,
         Vec3 entityEyePos, AABB entityBoundingBox
@@ -113,16 +113,16 @@ public class CollisionHelper {
         if (!portal.canCollideWithEntity(entity)) {
             return false;
         }
-        
+
         return portal.getPortalShape().canCollideWith(
             portal, portal.getThisSideState(), entityEyePos, entityBoundingBox
         );
     }
-    
+
     public static double absMin(double a, double b) {
         return Math.abs(a) < Math.abs(b) ? a : b;
     }
-    
+
     // floating point deviation may cause collision issues
     public static double fixCoordinateFloatingPointError(
         double attemptedMove, double result
@@ -131,15 +131,15 @@ public class CollisionHelper {
         if (Math.abs(attemptedMove - result) < 0.001) {
             return attemptedMove;
         }
-        
+
         //0 may become 0.0000001 after rotation. avoid falling through floor
         if (Math.abs(result) < 0.0001) {
             return 0;
         }
-        
+
         return result;
     }
-    
+
     /**
      * Clips a VoxelShape with a plane.
      * The things behind the plane (the opposite side of normal) will be clipped.
@@ -149,7 +149,7 @@ public class CollisionHelper {
         if (shape.isEmpty()) {
             return null;
         }
-        
+
         AABB shapeBoundingBox = shape.bounds();
         boolean boxBehindPlane = isBoxFullyBehindPlane(
             clippingPlanePos, clippingPlaneNormal, shapeBoundingBox
@@ -157,43 +157,43 @@ public class CollisionHelper {
         if (boxBehindPlane) {
             return null;
         }
-        
+
         boolean isFullyInFrontOfPlane = isBoxFullyBehindPlane(
             clippingPlanePos, clippingPlaneNormal.scale(-1), shapeBoundingBox
         );
-        
+
         if (isFullyInFrontOfPlane) {
             return shape;
         }
-        
+
         // the shape is intersecting the clipping plane
         // clip the shape
         AABB clippedBoundingBox = clipBox(
             shapeBoundingBox, clippingPlanePos, clippingPlaneNormal
         );
-        
+
         if (clippedBoundingBox == null) {
             return null;
         }
-        
+
         VoxelShape result = Shapes.joinUnoptimized(
             shape,
             Shapes.create(clippedBoundingBox),
             BooleanOp.AND
         );
-        
+
         return result;
     }
-    
+
     // only for reference
     private static Vec3 refHandleCollisionWithShapeProcessor(Entity entity, Vec3 attemptedMove, Function<VoxelShape, VoxelShape> filter) {
         AABB boundingBox = entity.getBoundingBox();
         List<VoxelShape> entityCollisions = entity.level().getEntityCollisions(entity, boundingBox.expandTowards(attemptedMove));
-        
+
         // introduce a helper func to reduce argument count
         BiFunction<Vec3, AABB, Vec3> collisionFunc = (attempt, bb) ->
             collideBoundingBox(entity, attempt, bb, entity.level(), entityCollisions, filter);
-        
+
         // firstly do a normal collision regardless of stepping
         Vec3 collidedMovement = attemptedMove.lengthSqr() == 0.0D ? attemptedMove :
             collisionFunc.apply(attemptedMove, boundingBox);
@@ -227,7 +227,7 @@ public class CollisionHelper {
                     stepping = horizontalMoveAfterVerticalStepping;
                 }
             }
-            
+
             if (stepping.horizontalDistanceSqr() > collidedMovement.horizontalDistanceSqr()) {
                 // in the stepped position, move down (because the max step height may be higher than slab height)
                 Vec3 movingDown = collisionFunc.apply(
@@ -237,10 +237,10 @@ public class CollisionHelper {
                 return stepping.add(movingDown);
             }
         }
-        
+
         return collidedMovement;
     }
-    
+
     /**
      * Vanilla copy {@link Entity#collide(Vec3)}
      * But filters collisions behind the clipping plane and handles stepping with rotated gravity.
@@ -249,19 +249,19 @@ public class CollisionHelper {
     @IPVanillaCopy
     public static Vec3 handleCollisionWithShapeProcessor(
         Entity entity,
-        AABB boundingBox, Level world,
+        AABB boundingBox, World world,
         Vec3 attemptedMove, Function<VoxelShape, VoxelShape> filter,
         Direction gravity, double steppingScale
     ) {
         Direction jumpDirection = gravity.getOpposite();
         Direction.Axis gravityAxis = gravity.getAxis();
-        
+
         List<VoxelShape> entityCollisions = world.getEntityCollisions(entity, boundingBox.expandTowards(attemptedMove));
-        
+
         // introduce a helper func to reduce argument count
         BiFunction<Vec3, AABB, Vec3> collisionFunc = (attempt, bb) ->
             collideBoundingBox(entity, attempt, bb, world, entityCollisions, filter);
-        
+
         // firstly do a normal collision regardless of stepping
         Vec3 collidedMovement = attemptedMove.lengthSqr() == 0.0D ? attemptedMove :
             collisionFunc.apply(attemptedMove, boundingBox);
@@ -302,13 +302,13 @@ public class CollisionHelper {
                     stepping = horizontalMoveAfterVerticalStepping;
                 }
             }
-            
+
             if (Helper.getDistanceSqrOnAxisPlane(stepping, gravityAxis) >
                 Helper.getDistanceSqrOnAxisPlane(collidedMovement, gravityAxis)
             ) {
                 double steppingVerticalLen = Helper.getSignedCoordinate(stepping, jumpDirection);
                 double attemptMoveVerticalLen = Helper.getSignedCoordinate(attemptedMove, jumpDirection);
-                
+
                 // in the stepped position, move down (because the max step height may be higher than slab height)
                 Vec3 movingDown = collisionFunc.apply(
                     Helper.putSignedCoordinate(
@@ -320,10 +320,10 @@ public class CollisionHelper {
                 return stepping.add(movingDown);
             }
         }
-        
+
         return collidedMovement;
     }
-    
+
     public static boolean movesOnNonGravityAxis(Vec3 vec, Direction.Axis gravityAxis) {
         return switch (gravityAxis) {
             case X -> vec.y != 0 || vec.z != 0;
@@ -331,52 +331,52 @@ public class CollisionHelper {
             case Z -> vec.x != 0 || vec.y != 0;
         };
     }
-    
+
     /**
-     * Vanilla copy {@link Entity#collideBoundingBox(Entity, Vec3, AABB, Level, List)}
+     * Vanilla copy {@link Entity#collideBoundingBox(Entity, Vec3, AABB, World, List)}
      * But filters collisions behind the clipping plane
      */
     @IPVanillaCopy
     public static Vec3 collideBoundingBox(
         Entity entity, Vec3 vec,
-        AABB collisionBox, Level level,
+        AABB collisionBox, World level,
         List<VoxelShape> potentialHits,
         Function<VoxelShape, VoxelShape> shapeProcessor
     ) {
         ImmutableList.Builder<VoxelShape> builder =
             ImmutableList.builderWithExpectedSize(potentialHits.size() + 1);
-        
+
         for (VoxelShape potentialHit : potentialHits) {
             VoxelShape processed = shapeProcessor.apply(potentialHit);
             if (processed != null) {
                 builder.add(processed);
             }
         }
-        
+
         WorldBorder worldBorder = level.getWorldBorder();
-        
+
         Vec3 boundingBoxCenter = collisionBox.getCenter();
-        
+
         boolean addWorldBorderCollision =
             worldBorder.isWithinBounds(boundingBoxCenter.x, boundingBoxCenter.z)
                 && worldBorder.getDistanceToBorder(boundingBoxCenter.x, boundingBoxCenter.z) < 32;
         if (addWorldBorderCollision) {
             builder.add(worldBorder.getCollisionShape());
         }
-        
+
         // the entity is only used for collision context. the context does not use entity position
         Iterable<VoxelShape> blockCollisions = level.getBlockCollisions(entity, collisionBox.expandTowards(vec));
-        
+
         for (VoxelShape blockCollision : blockCollisions) {
             VoxelShape processed = shapeProcessor.apply(blockCollision);
             if (processed != null) {
                 builder.add(processed);
             }
         }
-        
+
         return IEEntity_Collision.ip_CollideWithShapes(vec, collisionBox, builder.build());
     }
-    
+
     public static AABB transformBox(Portal portal, AABB originalBox) {
         if (portal.getRotation() == null && portal.getScale() == 1) {
             return originalBox.move(portal.getDestPos().subtract(portal.getOriginPos()));
@@ -385,9 +385,9 @@ public class CollisionHelper {
             return Helper.transformBox(originalBox, portal::transformPoint);
         }
     }
-    
+
     @Deprecated
-    public static Level getWorld(boolean isClient, ResourceKey<Level> dimension) {
+    public static World getWorld(boolean isClient, ResourceKey<World> dimension) {
         if (isClient) {
             return CHelper.getClientWorld(dimension);
         }
@@ -395,17 +395,17 @@ public class CollisionHelper {
             return MiscHelper.getServer().getLevel(dimension);
         }
     }
-    
+
     public static boolean isCollidingWithAnyPortal(Entity entity) {
         return ((IEEntity) entity).ip_getCollidingPortal() != null;
     }
-    
-    public static void updateCollidingPortalForWorld(Level world, float partialTick) {
+
+    public static void updateCollidingPortalForWorld(World world, float partialTick) {
         world.getProfiler().push("update_colliding_portal");
-        
+
         List<Portal> globalPortals = GlobalPortalStorage.getGlobalPortals(world);
         Iterable<Entity> worldEntityList = McHelper.getWorldEntityList(world);
-        
+
         for (Entity entity : worldEntityList) {
             if (entity instanceof Portal portal) {
                 // the colliding portal update must happen after all entities finishes ticking,
@@ -424,39 +424,39 @@ public class CollisionHelper {
                 }
             }
         }
-        
+
         world.getProfiler().pop();
     }
-    
+
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register((server) -> {
-            for (ServerLevel world : server.getAllLevels()) {
+            for (World world : server.getAllLevels()) {
                 updateCollidingPortalForWorld(world, 0);
             }
         });
     }
-    
+
     @Environment(EnvType.CLIENT)
     public static void initClient() {
         IPGlobal.POST_CLIENT_TICK_EVENT.register(CollisionHelper::tickClient);
     }
-    
+
     @Environment(EnvType.CLIENT)
     public static void tickClient() {
         updateClientCollidingStatus();
-        
+
         updateClientStagnateStatus();
     }
-    
+
     @Environment(EnvType.CLIENT)
     private static void updateClientCollidingStatus() {
         if (ClientWorldLoader.getIsInitialized()) {
-            for (ClientLevel world : ClientWorldLoader.getClientWorlds()) {
+            for (World world : ClientWorldLoader.getClientWorlds()) {
                 updateCollidingPortalForWorld(world, 0);
             }
         }
     }
-    
+
     /**
      * Note that there are 3 kinds of portals in the aspect of collision:
      * 1. non-teleportable portal, doesn't affect collision
@@ -467,9 +467,9 @@ public class CollisionHelper {
         if (!portal.isTeleportable()) {
             return;
         }
-        
+
         AABB portalBoundingBox = portal.getBoundingBox();
-        
+
         McHelper.foreachEntitiesByBoxApproximateRegions(
             Entity.class, portal.level(),
             portalBoundingBox, 8,
@@ -486,12 +486,12 @@ public class CollisionHelper {
                 if (!canCollideWithPortal) {
                     return;
                 }
-                
+
                 ((IEEntity) entity).ip_notifyCollidingWithPortal(portal);
             }
         );
     }
-    
+
     public static AABB getStretchedBoundingBox(Entity entity) {
         // normal colliding portal update lags 1 tick before collision calculation
         // the velocity updates later after updating colliding portal
@@ -501,25 +501,25 @@ public class CollisionHelper {
         AABB box = entity.getBoundingBox()
             .expandTowards(forwardExpand.scale(1.2))
             .expandTowards(backwardExpand);
-        
+
         // when the scale is big, the entity could move quickly abruptly
         double scale = ScaleUtils.getScale(entity);
         if (scale > 4) {
             box = box.inflate(scale);
         }
-        
+
         return box;
     }
-    
+
     private static boolean thisTickStagnate = false;
     private static boolean lastTickStagnate = false;
-    
+
     @Environment(EnvType.CLIENT)
     public static void informClientStagnant() {
         thisTickStagnate = true;
         limitedLogger.log("client movement stagnated");
     }
-    
+
     @Environment(EnvType.CLIENT)
     private static void updateClientStagnateStatus() {
         if (thisTickStagnate && lastTickStagnate) {
@@ -534,15 +534,15 @@ public class CollisionHelper {
                 false
             );
         }
-        
+
         lastTickStagnate = thisTickStagnate;
         thisTickStagnate = false;
     }
-    
+
     @Nullable
     public static AABB getTotalBlockCollisionBox(Entity entity, AABB box, Function<VoxelShape, VoxelShape> shapeFilter) {
         Iterable<VoxelShape> collisions = entity.level().getBlockCollisions(entity, box);
-        
+
         AABB collisionUnion = null;
         for (VoxelShape c : collisions) {
             VoxelShape currCollision = shapeFilter.apply(c);
@@ -558,5 +558,5 @@ public class CollisionHelper {
         }
         return collisionUnion;
     }
-    
+
 }

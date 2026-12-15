@@ -13,7 +13,7 @@ import qouteall.imm_ptl.core.chunk_loading.ImmPtlChunkTracking;
 @Mixin(ServerGamePacketListenerImpl.class)
 public class MixinServerGamePacketListenerImpl_ChunkSync {
     @Shadow public ServerPlayer player;
-    
+
     @Inject(
         method = "handleChunkBatchReceived",
         at = @At(
@@ -24,8 +24,8 @@ public class MixinServerGamePacketListenerImpl_ChunkSync {
     private void redirectOnChunkBatchReceivedByClient(
         ServerboundChunkBatchReceivedPacket packet, CallbackInfo ci
     ) {
-        ImmPtlChunkTracking.getPlayerInfo(player)
+        ImmPtlChunkTracking.getPlayerProfile(player)
             .onChunkBatchReceivedByClient(packet.desiredChunksPerTick());
     }
-    
+
 }

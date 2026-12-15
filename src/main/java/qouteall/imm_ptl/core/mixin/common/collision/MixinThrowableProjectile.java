@@ -9,11 +9,11 @@ public class MixinThrowableProjectile {
 //        method = "tick",
 //        at = @At(
 //            value = "INVOKE",
-//            target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
+//            target = "Lnet/minecraft/world/level/World;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
 //        )
 //    )
 //    private BlockState wrapGetBlockState(
-//        Level level, BlockPos blockPos, Operation<BlockState> original,
+//        World level, BlockPos blockPos, Operation<BlockState> original,
 //        @Share("immptl_shouldCancelHit") LocalBooleanRef shouldCancelHit
 //    ) {
 //        BlockState blockState = original.call(level, blockPos);
@@ -27,7 +27,7 @@ public class MixinThrowableProjectile {
 //
 //        return blockState;
 //    }
-    
+
     // TODO check projectile go through nether portal
 //    @WrapWithCondition(
 //        method = "tick",

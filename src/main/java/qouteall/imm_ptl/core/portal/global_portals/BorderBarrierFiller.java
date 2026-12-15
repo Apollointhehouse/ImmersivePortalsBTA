@@ -4,7 +4,7 @@ import com.google.common.base.Supplier;
 import com.google.common.collect.Streams;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.world.level.block.Blocks;
@@ -22,66 +22,66 @@ import java.util.stream.Stream;
 public class BorderBarrierFiller {
     private static final WeakHashMap<ServerPlayer, Object> warnedPlayers
         = new WeakHashMap<>();
-    
+
     public static void onCommandExecuted(
         ServerPlayer player
     ) {
-        ServerLevel world = (ServerLevel) player.level();
+        World world = (World) player.level();
         Vec3 playerPos = player.position();
-        
+
         List<WorldWrappingPortal.WrappingZone> wrappingZones =
             WorldWrappingPortal.getWrappingZones(world);
-        
+
         WorldWrappingPortal.WrappingZone zone = wrappingZones.stream().filter(
             wrappingZone -> wrappingZone.getArea().contains(playerPos)
         ).findFirst().orElse(null);
-        
+
         if (zone == null) {
             player.displayClientMessage(Component.translatable("imm_ptl.cannot_find_zone"), false);
             return;
         }
-        
+
         doInvoke(player, world, zone);
     }
-    
+
     public static void onCommandExecuted(
         ServerPlayer player,
         int zoneId
     ) {
-        ServerLevel world = (ServerLevel) player.level();
-        
+        World world = (World) player.level();
+
         List<WorldWrappingPortal.WrappingZone> wrappingZones =
             WorldWrappingPortal.getWrappingZones(world);
-        
+
         WorldWrappingPortal.WrappingZone zone = wrappingZones.stream().filter(
             wrappingZone -> wrappingZone.id == zoneId
         ).findFirst().orElse(null);
-        
+
         if (zone == null) {
             player.displayClientMessage(Component.translatable("imm_ptl.cannot_find_zone"), false);
             return;
         }
-        
+
         doInvoke(player, world, zone);
     }
-    
+
     private static void doInvoke(
         ServerPlayer player,
-        ServerLevel world,
+        World world,
         WorldWrappingPortal.WrappingZone zone
     ) {
         IntBox borderBox = zone.getBorderBox();
-        
+
         boolean warned = warnedPlayers.containsKey(player);
         if (!warned) {
             warnedPlayers.put(player, null);
-            
+
             BlockPos size = borderBox.getSize();
             int totalColumns = size.getX() * 2 + size.getZ() * 2;
-            
+
             // according to my test 80000 columns increase world saving by 465 MB
             double sizeEstimationGB = (totalColumns / 80000.0) * 0.5;
-            
+
             player.displayClientMessage(
                 Component.translatable(
                     "imm_ptl.clear_border_warning",
@@ -92,19 +92,19 @@ public class BorderBarrierFiller {
         }
         else {
             warnedPlayers.remove(player);
-            
+
             player.displayClientMessage(
                 Component.translatable("imm_ptl.start_clearing_border"),
                 false
             );
-            
-            
+
+
             startFillingBorder(world, borderBox, l -> player.displayClientMessage(l, false));
         }
     }
-    
+
     private static void startFillingBorder(
-        ServerLevel world,
+        World world,
         IntBox borderBox,
         Consumer<Component> informer
     ) {
@@ -122,15 +122,15 @@ public class BorderBarrierFiller {
             zStream.get().mapToObj(z -> temp.set(borderBox.l.getX(), 0, z)),
             zStream.get().mapToObj(z -> temp.set(borderBox.h.getX(), 0, z))
         );
-        
+
         BlockPos size = borderBox.getSize();
         int totalColumns = size.getX() * 2 + size.getZ() * 2;
-    
+
         int minY = McHelper.getMinY(world);
         int maxYEx = McHelper.getMaxYExclusive(world);
-        
+
         ThreadedLevelLightEngine lightingProvider = world.getChunkSource().getLightEngine();
-        
+
         McHelper.performMultiThreadedFindingTaskOnServer(
             world.getServer(),
             stream,
@@ -141,7 +141,7 @@ public class BorderBarrierFiller {
                     chunk.setBlockState(temp1, Blocks.AIR.defaultBlockState(), false);
                     lightingProvider.checkBlock(temp1);
                 }
-                
+
                 return false;
             },
             columns -> {
@@ -159,7 +159,7 @@ public class BorderBarrierFiller {
                 informer.accept(Component.translatable("imm_ptl.finished_clearing_border"));
             },
             () -> {
-            
+
             }
         );
     }

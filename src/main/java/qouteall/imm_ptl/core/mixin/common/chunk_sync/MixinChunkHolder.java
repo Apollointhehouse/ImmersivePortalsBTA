@@ -2,10 +2,10 @@ package qouteall.imm_ptl.core.mixin.common.chunk_sync;
 
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ChunkHolder;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.LevelHeightAccessor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,11 +21,11 @@ import java.util.List;
 
 @Mixin(ChunkHolder.class)
 public class MixinChunkHolder implements IEChunkHolder {
-    
+
     @Shadow
     @Final
     private LevelHeightAccessor levelHeightAccessor;
-    
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     @ModifyVariable(
         method = "broadcast",
@@ -33,14 +33,14 @@ public class MixinChunkHolder implements IEChunkHolder {
         argsOnly = true
     )
     private Packet<?> modifyPacket(Packet<?> packet) {
-        ServerLevel serverWorld = (ServerLevel) levelHeightAccessor;
+        World serverWorld = (World) levelHeightAccessor;
         return PacketRedirection.createRedirectedMessage(
             serverWorld.getServer(),
             serverWorld.dimension(),
             ((Packet) packet)
         );
     }
-    
+
     /**
      * Does not mixin {@link net.minecraft.server.level.ChunkMap#getPlayers(ChunkPos, boolean)}
      * because the current chunk map tracking implementation should coexist with vanilla tracking
@@ -55,7 +55,7 @@ public class MixinChunkHolder implements IEChunkHolder {
     )
     private List<ServerPlayer> redirectGetPlayers(ChunkHolder.PlayerProvider playerProvider, ChunkPos chunkPos, boolean boundaryOnly) {
         return ImmPtlChunkTracking.getPlayersViewingChunk(
-            ((Level) levelHeightAccessor).dimension(),
+            ((World) levelHeightAccessor).dimension(),
             chunkPos.x, chunkPos.z,
             boundaryOnly
         );

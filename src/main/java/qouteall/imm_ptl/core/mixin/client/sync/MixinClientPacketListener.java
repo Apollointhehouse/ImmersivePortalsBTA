@@ -1,10 +1,10 @@
 package qouteall.imm_ptl.core.mixin.client.sync;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.CommonListenerCookie;
-import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.multiplayer.PlayerProfile;
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.RegistryAccess;
@@ -18,7 +18,7 @@ import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -45,36 +45,36 @@ import java.util.UUID;
 @Mixin(ClientPacketListener.class)
 public abstract class MixinClientPacketListener implements IEClientPlayNetworkHandler {
     private static CountDownInt LOG_LIMIT = new CountDownInt(20);
-    
+
     @Shadow
-    private ClientLevel level;
-    
+    private World level;
+
     @Mutable
     @Shadow
     @Final
-    private Map<UUID, PlayerInfo> playerInfoMap;
-    
+    private Map<UUID, PlayerProfile> playerInfoMap;
+
     @Shadow
     public abstract void handleSetEntityPassengersPacket(ClientboundSetPassengersPacket entityPassengersSetS2CPacket_1);
-    
+
     @Shadow
     protected abstract void applyLightData(int x, int z, ClientboundLightUpdatePacketData data);
-    
+
     @Shadow
     @Final
     private static Logger LOGGER;
-    
+
     @Shadow
     public abstract RegistryAccess.Frozen registryAccess();
-    
+
     @Shadow
     protected abstract void enableChunkLight(LevelChunk chunk, int x, int z);
-    
+
     @Override
-    public void ip_setWorld(ClientLevel world) {
+    public void ip_setWorld(World world) {
         this.level = world;
     }
-    
+
     @Inject(
         method = "<init>",
         at = @At("RETURN")
@@ -84,7 +84,7 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
     ) {
         isReProcessingPassengerPacket = false;
     }
-    
+
     @Inject(
         method = "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleMovePlayer(Lnet/minecraft/network/protocol/game/ClientboundPlayerPositionPacket;)V",
         at = @At(
@@ -100,20 +100,20 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
         if (!ImmPtlNetworkConfig.doesServerHaveImmPtl()) {
             return;
         }
-        
-        ResourceKey<Level> packetDim = ((IEPlayerPositionLookS2CPacket) packet).ip_getPlayerDimension();
-        
+
+        ResourceKey<World> packetDim = ((IEPlayerPositionLookS2CPacket) packet).ip_getPlayerDimension();
+
         LocalPlayer player = Minecraft.getInstance().player;
         assert player != null;
-        Level playerWorld = player.level();
-        
+        World playerWorld = player.level();
+
         if (packetDim != playerWorld.dimension()) {
             LOGGER.info(
                 "[ImmPtl] Client accepted position packet in another dimension. Packet: {} {} {} {}. Player: {} {} {} {}",
                 packetDim.location(), packet.getX(), packet.getY(), packet.getZ(),
                 playerWorld.dimension().location(), player.getX(), player.getY(), player.getZ()
             );
-            
+
             ClientTeleportationManager.forceTeleportPlayer(
                 packetDim,
                 new Vec3(packet.getX(), packet.getY(), packet.getZ())
@@ -121,15 +121,15 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
 
 //            ClientTeleportationManager.disableTeleportFor(2);
         }
-        
+
         LOGGER.info(
             "[ImmPtl] Client accepted position packet {} {} {} {}",
             packetDim.location(), packet.getX(), packet.getY(), packet.getZ()
         );
     }
-    
+
     private boolean isReProcessingPassengerPacket;
-    
+
     @Inject(
         method = "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleSetEntityPassengersPacket(Lnet/minecraft/network/protocol/game/ClientboundSetPassengersPacket;)V",
         at = @At(
@@ -157,16 +157,16 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
             }
         }
     }
-    
+
     // for debug
     @Redirect(
         method = "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleSetEntityData(Lnet/minecraft/network/protocol/game/ClientboundSetEntityDataPacket;)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/multiplayer/ClientLevel;getEntity(I)Lnet/minecraft/world/entity/Entity;"
+            target = "Lnet/minecraft/client/multiplayer/World;getEntity(I)Lnet/minecraft/world/entity/Entity;"
         )
     )
-    private Entity redirectGetEntityById(ClientLevel clientWorld, int id) {
+    private Entity redirectGetEntityById(World clientWorld, int id) {
         Entity entity = clientWorld.getEntity(id);
         if (entity == null) {
             if (LOG_LIMIT.tryDecrement()) {
@@ -175,7 +175,7 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
         }
         return entity;
     }
-    
+
     // make sure that the game time is synchronized for all dimensions
     @Inject(
         method = "handleSetTime",
@@ -183,15 +183,15 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
     )
     private void onSetTime(ClientboundSetTimePacket packet, CallbackInfo ci) {
         if (ClientWorldLoader.getIsInitialized()) {
-            ClientLevel currentWorld = Minecraft.getInstance().level;
-            for (ClientLevel clientWorld : ClientWorldLoader.getClientWorlds()) {
+            World currentWorld = Minecraft.getInstance().level;
+            for (World clientWorld : ClientWorldLoader.getClientWorlds()) {
                 if (clientWorld != currentWorld) {
                     clientWorld.setGameTime(packet.getGameTime());
                 }
             }
         }
     }
-    
+
     /**
      * Vanilla has a block change acknowledge system.
      * All player actions that involve block change has a sequence number.
@@ -207,15 +207,15 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
         method = "handleBlockChangedAck",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/multiplayer/ClientLevel;handleBlockChangedAck(I)V"
+            target = "Lnet/minecraft/client/multiplayer/World;handleBlockChangedAck(I)V"
         )
     )
-    private void redirectHandleBlockChangedAck(ClientLevel instance, int seqNumber) {
-        for (ClientLevel clientWorld : ClientWorldLoader.getClientWorlds()) {
+    private void redirectHandleBlockChangedAck(World instance, int seqNumber) {
+        for (World clientWorld : ClientWorldLoader.getClientWorlds()) {
             clientWorld.handleBlockChangedAck(seqNumber);
         }
     }
-    
+
     @Inject(
         method = "handleAddEntity",
         at = @At(
@@ -227,29 +227,29 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
     )
     private void onHandleAddEntity(ClientboundAddEntityPacket packet, CallbackInfo ci) {
         int entityId = packet.getId();
-        
+
         Entity existingEntity = level.getEntity(entityId);
-        
+
         if (existingEntity != null && !existingEntity.getPassengers().isEmpty()) {
             LOGGER.warn("[ImmPtl] Entity already exists and has passengers when accepting add-entity packet. Ignoring. {} {}", existingEntity, packet);
             ci.cancel();
         }
     }
-    
+
 //    // It uses `this.level` which is not correct when switched (the lambda captures this)
 //    // Make it capture level
 //    @Inject(
 //        method = "handleLevelChunkWithLight",
 //        at = @At(
 //            value = "INVOKE",
-//            target = "Lnet/minecraft/client/multiplayer/ClientLevel;queueLightUpdate(Ljava/lang/Runnable;)V"
+//            target = "Lnet/minecraft/client/multiplayer/World;queueLightUpdate(Ljava/lang/Runnable;)V"
 //        ),
 //        cancellable = true
 //    )
 //    private void redirectQueueLightUpdate(
 //        ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci
 //    ) {
-//        ClientLevel world = this.level;
+//        World world = this.level;
 //        int x = packet.getX();
 //        int z = packet.getZ();
 //        ClientboundLightUpdatePacketData lightData = packet.getLightData();
@@ -264,7 +264,7 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
 //        ci.cancel();
 //
 //    }
-    
+
     // for debugging
     @Inject(
         method = "handleLevelChunkWithLight",
@@ -281,7 +281,7 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
             LOGGER.info("Chunk Load Packet {} {} {}", level.dimension().location(), packet.getX(), packet.getZ());
         }
     }
-    
+
     // for debugging
     @Inject(
         method = "handleForgetLevelChunk",

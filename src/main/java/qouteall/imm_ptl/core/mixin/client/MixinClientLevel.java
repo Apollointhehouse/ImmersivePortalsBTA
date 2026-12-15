@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.mixin.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -35,80 +35,80 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-@Mixin(ClientLevel.class)
+@Mixin(World.class)
 public abstract class MixinClientLevel implements IEClientWorld {
-    
+
     private List<Portal> portal_globalPortals;
-    
+
     private static final LimitedLogger limitedLogger = new LimitedLogger(100);
-    
+
     @Shadow
     @Final
     @Mutable
     private ClientPacketListener connection;
-    
+
     @Mutable
     @Shadow
     @Final
     private ClientChunkCache chunkSource;
-    
+
     @Shadow
     public abstract Entity getEntity(int id);
-    
+
     @Shadow
     @Final
     private Minecraft minecraft;
-    
+
     @Mutable
     @Shadow
     @Final
     private LevelRenderer levelRenderer;
-    
+
     @Shadow
     @Final
     private EntityTickList tickingEntities;
-    
+
     @Shadow
     protected abstract Map<String, MapItemSavedData> getAllMapData();
-    
+
     @Shadow
     protected abstract void addMapData(Map<String, MapItemSavedData> map);
-    
+
     @Shadow
     @Final
     private BlockStatePredictionHandler blockStatePredictionHandler;
-    
+
     @Shadow
     @Final
     @Mutable
     private TickRateManager tickRateManager;
-    
+
     @Override
     public List<Portal> ip_getGlobalPortals() {
         return portal_globalPortals;
     }
-    
+
     @Override
     public void ip_setGlobalPortals(List<Portal> arg) {
         portal_globalPortals = arg;
     }
-    
+
     //use my client chunk manager
     @Inject(
         method = "<init>",
         at = @At("RETURN")
     )
     void onConstructed(
-        ClientPacketListener clientPacketListener, ClientLevel.ClientLevelData clientLevelData,
+        ClientPacketListener clientPacketListener, World.ClientLevelData clientLevelData,
         ResourceKey resourceKey, Holder holder, int loadDistance, int j, Supplier supplier,
         LevelRenderer levelRenderer, boolean bl, long l, CallbackInfo ci
     ) {
-        ClientLevel clientWorld = (ClientLevel) (Object) this;
+        World clientWorld = (World) (Object) this;
         ClientChunkCache myClientChunkManager =
             O_O.createMyClientChunkManager(clientWorld, loadDistance);
         chunkSource = myClientChunkManager;
     }
-    
+
     // avoid entity duplicate when an entity travels
     @Inject(
         method = "addEntity",
@@ -116,21 +116,21 @@ public abstract class MixinClientLevel implements IEClientWorld {
     )
     private void onOnEntityAdded(Entity entityIn, CallbackInfo ci) {
         if (ClientWorldLoader.getIsInitialized()) {
-            for (ClientLevel world : ClientWorldLoader.getClientWorlds()) {
+            for (World world : ClientWorldLoader.getClientWorlds()) {
                 if (world != (Object) this) {
                     world.removeEntity(entityIn.getId(), Entity.RemovalReason.DISCARDED);
                 }
             }
         }
     }
-    
+
     /**
      * If the player goes into a portal when the other side chunk is not yet loaded
      * freeze the player so the player won't drop
      * {@link net.minecraft.client.player.LocalPlayer#tick()}
      */
     @Inject(
-        method = "Lnet/minecraft/client/multiplayer/ClientLevel;hasChunk(II)Z",
+        method = "Lnet/minecraft/client/multiplayer/World;hasChunk(II)Z",
         at = @At("HEAD"),
         cancellable = true
     )
@@ -142,14 +142,14 @@ public abstract class MixinClientLevel implements IEClientWorld {
             }
         }
     }
-    
+
     // for debug
-    @Inject(method = "Lnet/minecraft/client/multiplayer/ClientLevel;toString()Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "Lnet/minecraft/client/multiplayer/World;toString()Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
     private void onToString(CallbackInfoReturnable<String> cir) {
-        ClientLevel this_ = (ClientLevel) (Object) this;
+        World this_ = (World) (Object) this;
         cir.setReturnValue("ClientWorld " + this_.dimension().location());
     }
-    
+
     @Inject(
         method = "tickNonPassenger",
         at = @At("HEAD")
@@ -158,32 +158,32 @@ public abstract class MixinClientLevel implements IEClientWorld {
         // this should be done right before setting last tick pos to this tick pos
         ((IEEntity) entity).ip_tickCollidingPortal();
     }
-    
+
     @Override
     public void ip_resetWorldRendererRef() {
         levelRenderer = null;
     }
-    
+
     @Override
     public EntityTickList ip_getEntityList() {
         return tickingEntities;
     }
-    
+
     @Override
     public Map<String, MapItemSavedData> ip_getAllMapData() {
         return getAllMapData();
     }
-    
+
     @Override
     public void ip_addMapData(Map<String, MapItemSavedData> map) {
         addMapData(map);
     }
-    
+
     @Override
     public BlockStatePredictionHandler ip_getBlockStatePredictionHandler() {
         return blockStatePredictionHandler;
     }
-    
+
     @Override
     public void ip_setTickRateManager(TickRateManager cond) {
         tickRateManager = cond;

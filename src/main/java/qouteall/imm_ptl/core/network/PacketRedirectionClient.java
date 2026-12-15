@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.thread.BlockableEventLoop;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.World;
 import qouteall.imm_ptl.core.ClientWorldLoader;
 import qouteall.imm_ptl.core.mixin.client.sync.MixinMinecraft_RedirectedPacket;
 import qouteall.q_misc_util.dimension.DimensionIntId;
@@ -19,23 +19,23 @@ import qouteall.q_misc_util.my_util.LimitedLogger;
 
 @Environment(EnvType.CLIENT)
 public class PacketRedirectionClient {
-    
+
     public static final Minecraft client = Minecraft.getInstance();
     private static final LimitedLogger limitedLogger = new LimitedLogger(100);
-    
+
     /**
      * This ensures that when it calls client.execute(...)
      * the task will be executed with redirected dimension.
      * {@link MixinMinecraft_RedirectedPacket}
      * This is also used in networking threads.
      */
-    public static final ThreadLocal<ResourceKey<Level>> clientTaskRedirection =
+    public static final ThreadLocal<ResourceKey<World>> clientTaskRedirection =
         ThreadLocal.withInitial(() -> null);
-    
+
     public static boolean getIsProcessingRedirectedMessage() {
         return clientTaskRedirection.get() != null;
     }
-    
+
     /**
      * This is intended to be called in networking thread.
      * The dimension id is passed as integer,
@@ -49,12 +49,12 @@ public class PacketRedirectionClient {
     ) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.isSameThread()) {
-            ResourceKey<Level> dimension = DimensionIntId.getClientMap()
+            ResourceKey<World> dimension = DimensionIntId.getClientMap()
                 .fromIntegerId(dimensionIntId);
-            
-            ResourceKey<Level> oldTaskRedirection = clientTaskRedirection.get();
+
+            ResourceKey<World> oldTaskRedirection = clientTaskRedirection.get();
             clientTaskRedirection.set(dimension);
-            
+
             try {
                 ClientWorldLoader.withSwitchedWorldFailSoft(
                     dimension,
@@ -75,7 +75,7 @@ public class PacketRedirectionClient {
             });
         }
     }
-    
+
     /**
      * For vanilla packets, in {@link PacketUtils#ensureRunningOnSameThread(Packet, PacketListener, BlockableEventLoop)}
      * it will resubmit the task,
@@ -87,13 +87,13 @@ public class PacketRedirectionClient {
      */
     @Deprecated
     public static void old_handleRedirectedPacket(
-        ResourceKey<Level> dimension,
+        ResourceKey<World> dimension,
         Packet<ClientGamePacketListener> packet,
         ClientGamePacketListener handler
     ) {
-        ResourceKey<Level> oldTaskRedirection = clientTaskRedirection.get();
+        ResourceKey<World> oldTaskRedirection = clientTaskRedirection.get();
         clientTaskRedirection.set(dimension);
-        
+
         try {
             if (Minecraft.getInstance().isSameThread()) {
                 // typically for the invocation inside bundle packet handling

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 public class MixinItem_Interaction_Client {
 //    @Inject(method = "getPlayerPOVHitResult", at = @At("HEAD"), cancellable = true)
 //    private static void onGetPlayerPOVHitResult(
-//        Level level, Player player, ClipContext.Fluid fluidMode,
+//        World level, Player player, ClipContext.Fluid fluidMode,
 //        CallbackInfoReturnable<BlockHitResult> cir
 //    ) {
 //        if (level.isClientSide()) {

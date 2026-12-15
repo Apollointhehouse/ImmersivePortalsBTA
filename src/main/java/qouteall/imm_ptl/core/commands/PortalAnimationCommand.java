@@ -10,7 +10,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.World;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import qouteall.imm_ptl.core.portal.Portal;
@@ -35,26 +35,26 @@ public class PortalAnimationCommand {
         builder.then(Commands.literal("clear")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 AnimationView animationView = portal.getAnimationView();
-                
+
                 animationView.getThisSideAnimations().clear();
-                
+
                 PortalCommand.reloadPortal(portal);
                 context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
             }))
         );
-        
+
         builder.then(Commands.literal("clear_both_sides")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 AnimationView animationView = portal.getAnimationView();
-                
+
                 animationView.getThisSideAnimations().clear();
                 animationView.getOtherSideAnimations().clear();
-                
+
                 PortalCommand.reloadPortal(portal);
                 context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
             }))
         );
-        
+
         builder.then(Commands.literal("pause")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 PortalExtension.forClusterPortals(
@@ -64,7 +64,7 @@ public class PortalAnimationCommand {
                 context.getSource().sendSuccess(() -> Component.literal("Paused"), false);
             }))
         );
-        
+
         builder.then(Commands.literal("resume")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 PortalExtension.forClusterPortals(
@@ -74,16 +74,16 @@ public class PortalAnimationCommand {
                 context.getSource().sendSuccess(() -> Component.literal("Resumed"), false);
             }))
         );
-        
+
         builder.then(Commands.literal("all_pause")
             .executes(context -> {
-                ServerLevel level = context.getSource().getLevel();
+                World level = context.getSource().getLevel();
                 for (Entity entity : level.getAllEntities()) {
                     if (entity instanceof Portal portal) {
                         PortalExtension.forClusterPortals(
                             portal, Portal::pauseAnimation
                         );
-                        context.getSource().sendSuccess(() -> 
+                        context.getSource().sendSuccess(() ->
                             Component.literal("Paused " + portal.toString()),
                             false
                         );
@@ -92,13 +92,13 @@ public class PortalAnimationCommand {
                 return 0;
             })
         );
-        
+
         builder.then(Commands.literal("view")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
             }))
         );
-        
+
         builder.then(Commands.literal("remove_at")
             .then(Commands.argument("index", IntegerArgumentType.integer())
                 .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
@@ -118,7 +118,7 @@ public class PortalAnimationCommand {
                 }))
             )
         );
-        
+
         builder.then(Commands.literal("remove_last")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 AnimationView animationView = portal.getAnimationView();
@@ -135,7 +135,7 @@ public class PortalAnimationCommand {
                 }
             }))
         );
-        
+
         builder.then(Commands.literal("rotate_infinitely")
             .then(Commands.argument("rotationCenterEntity", EntityArgument.entity())
                 .then(Commands.argument("rotationAxis", Vec3Argument.vec3(false))
@@ -145,9 +145,9 @@ public class PortalAnimationCommand {
                             Vec3 rotationCenter = rotationCenterEntity.position();
                             Vec3 axis = Vec3Argument.getVec3(context, "rotationAxis").normalize();
                             double angularVelocity = DoubleArgumentType.getDouble(context, "degreesPerTick");
-                            
+
                             giveRotationAnimation(portal, rotationCenter, axis, angularVelocity);
-                            
+
                             PortalCommand.reloadPortal(portal);
                             context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
                         }))
@@ -155,7 +155,7 @@ public class PortalAnimationCommand {
                 )
             )
         );
-        
+
         builder.then(Commands.literal("rotate_infinitely_random")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 Vec3 rotationCenter = context.getSource().getPosition();
@@ -165,14 +165,14 @@ public class PortalAnimationCommand {
                     Math.random() - 0.5
                 ).normalize();
                 double angularVelocity = Math.random() * 3;
-                
+
                 giveRotationAnimation(portal, rotationCenter, axis, angularVelocity);
-                
+
                 PortalCommand.reloadPortal(portal);
                 context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
             }))
         );
-        
+
         builder.then(Commands.literal("rotate_portals_infinitely")
             .then(Commands.argument("portals", EntityArgument.entities())
                 .then(Commands.argument("rotationCenter", Vec3Argument.vec3())
@@ -183,24 +183,24 @@ public class PortalAnimationCommand {
                                 Vec3 rotationCenter = Vec3Argument.getVec3(context, "rotationCenter");
                                 Vec3 axis = Vec3Argument.getVec3(context, "axis").normalize();
                                 double angularVelocity = DoubleArgumentType.getDouble(context, "degreesPerTick");
-                                
+
                                 for (Entity entity : portals) {
                                     if (entity instanceof Portal portal) {
                                         giveRotationAnimation(portal, rotationCenter, axis, angularVelocity);
-                                        
+
                                         PortalCommand.reloadPortal(portal);
                                     }
                                     else {
                                         context.getSource().sendFailure(Component.literal("the entity is not a portal"));
                                     }
                                 }
-                                
+
                                 for (Entity entity : portals) {
                                     if (entity instanceof Portal portal) {
                                         PortalCommand.reloadPortal(portal);
                                     }
                                 }
-                                
+
                                 return 0;
                             })
                         )
@@ -208,7 +208,7 @@ public class PortalAnimationCommand {
                 )
             )
         );
-        
+
         builder.then(Commands.literal("rotate_portals")
             .then(Commands.argument("portals", EntityArgument.entities())
                 .then(Commands.argument("rotationCenter", Vec3Argument.vec3())
@@ -221,11 +221,11 @@ public class PortalAnimationCommand {
                                     Vec3 axis = Vec3Argument.getVec3(context, "axis").normalize();
                                     double degrees = DoubleArgumentType.getDouble(context, "degrees");
                                     int duration = IntegerArgumentType.getInteger(context, "duration");
-                                    
+
                                     for (Entity entity : portals) {
                                         if (entity instanceof Portal portal) {
                                             PortalState endingState = portal.getAnimationEndingState();
-                                            
+
                                             long currTime = portal.level().getGameTime();
                                             portal.addThisSideAnimationDriver(
                                                 new RotationAnimation.Builder()
@@ -237,20 +237,20 @@ public class PortalAnimationCommand {
                                                     .setTimingFunction(TimingFunction.sine)
                                                     .build()
                                             );
-                                            
+
                                             PortalCommand.reloadPortal(portal);
                                         }
                                         else {
                                             context.getSource().sendFailure(Component.literal("the entity is not a portal"));
                                         }
                                     }
-                                    
+
                                     for (Entity entity : portals) {
                                         if (entity instanceof Portal portal) {
                                             PortalCommand.reloadPortal(portal);
                                         }
                                     }
-                                    
+
                                     return 0;
                                 })
                             )
@@ -259,27 +259,27 @@ public class PortalAnimationCommand {
                 )
             )
         );
-        
+
         builder.then(Commands.literal("rotate_along_normal")
             .then(Commands.argument("degreesPerTick", DoubleArgumentType.doubleArg())
                 .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                     double angularVelocity = DoubleArgumentType.getDouble(context, "degreesPerTick");
-                    
+
                     giveRotationAnimation(portal, portal.getOriginPos(), portal.getNormal(), angularVelocity);
-                    
+
                     PortalCommand.reloadPortal(portal);
                     context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
                 }))
             )
         );
-        
+
         builder.then(Commands.literal("expand_from_center")
             .then(Commands.argument("durationTicks", IntegerArgumentType.integer(0, 1000))
                 .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                     int durationTicks = IntegerArgumentType.getInteger(context, "durationTicks");
-                    
+
                     double animationScale = 10;
-                    
+
                     portal.addThisSideAnimationDriver(NormalAnimation.createSizeAnimation(
                         portal,
                         new Vec2d(1.0 / animationScale, 1.0 / animationScale),
@@ -293,10 +293,10 @@ public class PortalAnimationCommand {
                 }))
             )
         );
-        
+
         LiteralArgumentBuilder<CommandSourceStack> buildBuilder =
             Commands.literal("build");
-        
+
         buildBuilder.then(Commands.literal("begin")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 Portal animationHolder = portal.getAnimationHolder();
@@ -304,10 +304,10 @@ public class PortalAnimationCommand {
                     sendAnimationHolderFailure(context, animationHolder);
                     return;
                 }
-                
+
                 PortalAnimation animation = portal.animation;
                 animation.setPaused(portal, true);
-                
+
                 PortalState portalState = portal.getPortalState();
                 assert portalState != null;
                 if (animation.thisSideReferenceState != null && animation.otherSideReferenceState != null) {
@@ -324,7 +324,7 @@ public class PortalAnimationCommand {
                     animation.otherSideReferenceState =
                         UnilateralPortalState.extractOtherSide(portalState);
                 }
-                
+
                 NormalAnimation newNormalAnimation = new NormalAnimation.Builder()
                     .phases(List.of())
                     .loopCount(1)
@@ -333,17 +333,17 @@ public class PortalAnimationCommand {
                     .build();
                 animation.thisSideAnimations.add(newNormalAnimation);
                 animation.otherSideAnimations.add(newNormalAnimation); // reusing immutable object
-                
+
                 PortalCommand.reloadPortal(portal);
                 context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
             }))
         );
-        
+
         buildBuilder.then(Commands.literal("append_phase")
             .then(Commands.argument("durationTicks", IntegerArgumentType.integer(0, 1000))
                 .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                     int durationTicks = IntegerArgumentType.getInteger(context, "durationTicks");
-                    
+
                     executeAppendPhase(context, portal, durationTicks, TimingFunction.sine);
                 }))
                 .then(Commands.argument("timingFunction", TimingFunctionArgumentType.instance)
@@ -352,13 +352,13 @@ public class PortalAnimationCommand {
                         TimingFunction timingFunction = TimingFunctionArgumentType.get(
                             context, "timingFunction"
                         );
-                        
+
                         executeAppendPhase(context, portal, durationTicks, timingFunction);
                     }))
                 )
             )
         );
-        
+
         buildBuilder.then(Commands.literal("finish")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                 finishBuildingNormalAnimation(context, portal, 100000);
@@ -366,44 +366,44 @@ public class PortalAnimationCommand {
             .then(Commands.argument("loopCount", IntegerArgumentType.integer(0, 100000))
                 .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                     int loopCount = IntegerArgumentType.getInteger(context, "loopCount");
-                    
+
                     finishBuildingNormalAnimation(context, portal, loopCount);
                 }))
             )
         );
-        
+
         buildBuilder.then(Commands.literal("jump_to_phase")
             .then(Commands.argument("index", IntegerArgumentType.integer(0, 100000))
                 .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                     int index = IntegerArgumentType.getInteger(context, "index");
-                    
+
                     Portal animationHolder = portal.getAnimationHolder();
                     if (animationHolder != null && animationHolder != portal) {
                         sendAnimationHolderFailure(context, animationHolder);
                         return;
                     }
-                    
+
                     PortalAnimation animation = portal.animation;
-                    
+
                     AnimationBuilderContext animationBuilderContext = getAnimationBuilderContext(portal);
-                    
+
                     if (animationBuilderContext == null) {
                         context.getSource().sendFailure(Component.literal("No animation to build"));
                         return;
                     }
-                    
+
                     NormalAnimation thisSideAnimation = animationBuilderContext.thisSideAnimation().get();
-                    
+
                     List<NormalAnimation.Phase> phases = thisSideAnimation.phases;
-                    
+
                     if (index >= phases.size()) {
                         context.getSource().sendFailure(Component.literal("Index out of range"));
                         return;
                     }
-                    
+
                     long totalTicksBefore = phases.stream().limit(index + 1)
                         .mapToLong(p -> p.durationTicks()).sum();
-                    
+
                     // effectiveTime = animationStartTime + totalTicksBefore
                     long newStartingGameTime = portal.getAnimationEffectiveTime() - totalTicksBefore;
                     animationBuilderContext.thisSideAnimation().set(
@@ -418,16 +418,16 @@ public class PortalAnimationCommand {
                             .isBuilding(false)
                             .build()
                     );
-                    
+
                     PortalCommand.reloadPortal(portal);
                     context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
                 }))
             )
         );
-        
+
         builder.then(buildBuilder);
     }
-    
+
     private static void executeAppendPhase(
         CommandContext<CommandSourceStack> context,
         Portal portal, int durationTicks,
@@ -438,34 +438,34 @@ public class PortalAnimationCommand {
             sendAnimationHolderFailure(context, animationHolder);
             return;
         }
-        
+
         PortalAnimation animation = portal.animation;
-        
+
         AnimationBuilderContext animationBuilderContext = getAnimationBuilderContext(portal);
-        
+
         if (animationBuilderContext == null) {
             context.getSource().sendFailure(Component.literal("No animation to build"));
             return;
         }
-        
+
         PortalState currentPortalState = portal.getPortalState();
         assert currentPortalState != null;
-        
+
         UnilateralPortalState thisSideReferenceState = animation.thisSideReferenceState;
         UnilateralPortalState otherSideReferenceState = animation.otherSideReferenceState;
-        
+
         if (thisSideReferenceState == null || otherSideReferenceState == null) {
             context.getSource().sendFailure(Component.literal("No reference state"));
             return;
         }
-        
+
         DeltaUnilateralPortalState thisSideDelta =
             UnilateralPortalState.extractThisSide(currentPortalState)
                 .subtract(thisSideReferenceState);
         DeltaUnilateralPortalState otherSideDelta =
             UnilateralPortalState.extractOtherSide(currentPortalState)
                 .subtract(otherSideReferenceState);
-        
+
         NormalAnimation thisSideAnimation = animationBuilderContext.thisSideAnimation().get();
         animationBuilderContext.thisSideAnimation().set(new NormalAnimation.Builder()
             .phases(ImmutableList.<NormalAnimation.Phase>builder()
@@ -496,11 +496,11 @@ public class PortalAnimationCommand {
             .isBuilding(true)
             .build()
         );
-        
+
         PortalCommand.reloadPortal(portal);
         context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
     }
-    
+
     private static AnimationBuilderContext getAnimationBuilderContext(
         Portal portal
     ) {
@@ -508,19 +508,19 @@ public class PortalAnimationCommand {
         if (animation.thisSideAnimations.isEmpty() || animation.otherSideAnimations.isEmpty()) {
             return null;
         }
-        
+
         int thisSideIndex = animation.thisSideAnimations.size() - 1;
         PortalAnimationDriver lastThisSideAnimation = animation.thisSideAnimations.get(thisSideIndex);
         if (!(lastThisSideAnimation instanceof NormalAnimation thisSideNormalAnimation)) {
             return null;
         }
-        
+
         int otherSideIndex = animation.otherSideAnimations.size() - 1;
         PortalAnimationDriver lastOtherSideAnimation = animation.otherSideAnimations.get(otherSideIndex);
         if (!(lastOtherSideAnimation instanceof NormalAnimation otherSideNormalAnimation)) {
             return null;
         }
-        
+
         return new AnimationBuilderContext(
             portal,
             new Access<NormalAnimation>() {
@@ -528,7 +528,7 @@ public class PortalAnimationCommand {
                 public NormalAnimation get() {
                     return thisSideNormalAnimation;
                 }
-                
+
                 @Override
                 public void set(NormalAnimation normalAnimation) {
                     animation.thisSideAnimations.set(thisSideIndex, normalAnimation);
@@ -539,7 +539,7 @@ public class PortalAnimationCommand {
                 public NormalAnimation get() {
                     return otherSideNormalAnimation;
                 }
-                
+
                 @Override
                 public void set(NormalAnimation normalAnimation) {
                     animation.otherSideAnimations.set(otherSideIndex, normalAnimation);
@@ -547,42 +547,42 @@ public class PortalAnimationCommand {
             }
         );
     }
-    
+
     private static void sendAnimationHolderFailure(CommandContext<CommandSourceStack> context, Portal animationHolder) {
         context.getSource().sendFailure(Component.literal(
             "This portal entity is not animation holder. Use this command to " + animationHolder
         ));
     }
-    
+
     private static void finishBuildingNormalAnimation(CommandContext<CommandSourceStack> context, Portal portal, int loopCount) {
         Portal animationHolder = portal.getAnimationHolder();
         if (animationHolder != null && animationHolder != portal) {
             sendAnimationHolderFailure(context, animationHolder);
             return;
         }
-        
+
         PortalAnimation animation = portal.animation;
-        
+
         AnimationBuilderContext animationBuilderContext = getAnimationBuilderContext(portal);
-        
+
         if (animationBuilderContext == null) {
             context.getSource().sendFailure(Component.literal("No animation to build"));
             return;
         }
-        
+
         List<NormalAnimation.Phase> thisSidePhases = animationBuilderContext.thisSideAnimation().get().phases;
         List<NormalAnimation.Phase> otherSidePhases = animationBuilderContext.otherSideAnimation().get().phases;
-        
+
         if (thisSidePhases.isEmpty() || otherSidePhases.isEmpty()) {
             context.getSource().sendFailure(Component.literal("No phase"));
             return;
         }
-        
+
         NormalAnimation.Phase lastThisSidePhase = thisSidePhases.get(thisSidePhases.size() - 1);
         DeltaUnilateralPortalState lastThisSidePhaseDelta = lastThisSidePhase.delta().purgeFPError();
         NormalAnimation.Phase lastOtherSidePhase = otherSidePhases.get(otherSidePhases.size() - 1);
         DeltaUnilateralPortalState lastOtherSidePhaseDelta = lastOtherSidePhase.delta().purgeFPError();
-        
+
         if (loopCount > 1 && !lastThisSidePhaseDelta.isIdentity() || !lastOtherSidePhaseDelta.isIdentity()) {
             // the animation does not return to the beginning state
             // insert another stage to make it return to the beginning state
@@ -604,7 +604,7 @@ public class PortalAnimationCommand {
                     .build())
                 .build();
         }
-        
+
         animationBuilderContext.thisSideAnimation().set(
             new NormalAnimation.Builder()
                 .phases(thisSidePhases)
@@ -619,16 +619,16 @@ public class PortalAnimationCommand {
                 .startingGameTime(animationBuilderContext.otherSideAnimation().get().startingGameTime)
                 .build()
         );
-        
+
         animation.setBackToPausingState(portal);
-        
+
         animation.setPaused(portal, false);
-        
+
         PortalExtension.forClusterPortals(portal, Portal::reloadAndSyncToClientNextTick);
-        
+
         context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
     }
-    
+
     private static void giveRotationAnimation(Portal portal, Vec3 rotationCenter, Vec3 axis, double angularVelocity) {
         portal.addThisSideAnimationDriver(
             new RotationAnimation.Builder()
@@ -640,16 +640,16 @@ public class PortalAnimationCommand {
                 .build()
         );
     }
-    
+
     private static Component getAnimationInfo(Portal portal) {
         return portal.getAnimationView().getInfo();
     }
-    
+
     public static record AnimationBuilderContext(
         Portal portal,
         Access<NormalAnimation> thisSideAnimation,
         Access<NormalAnimation> otherSideAnimation
     ) {
-    
+
     }
 }

@@ -61,7 +61,7 @@ public class ImmPtlClientChunkMap extends ClientChunkCache {
         super(clientWorld, 1);
         // the chunk array is unused. make it small by passing 1 as load distance to super constructor
 
-        mainThread = ((IEMinecraftClient) Minecraft.getInstance()).ip_getRunningThread();
+        mainThread = ((IEMinecraftClient) Minecraft.getMinecraft()).ip_getRunningThread();
     }
 
     @Override

@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.joml.Matrix4f;
@@ -319,8 +319,8 @@ public class MyRenderHelper {
             textureProvider,
             doUseAlphaBlend, doEnableModifyAlpha,
             xMin, yMin,
-            Mth.abs(xMax - xMin),
-            Mth.abs(yMax - yMin)
+            Math.abs(xMax - xMin),
+            Math.abs(yMax - yMin)
         );
     }
 

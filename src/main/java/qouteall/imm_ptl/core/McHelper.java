@@ -27,7 +27,7 @@ import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.AbortableIterationConsumer;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
@@ -241,7 +241,7 @@ public class McHelper {
     public static int getPlayerLoadDistance(ServerPlayer player) {
         assert player.getServer() != null;
         int loadDistanceOnServer = getLoadDistanceOnServer(player.getServer());
-        return Mth.clamp(player.requestedViewDistance(), 2, loadDistanceOnServer);
+        return MathHelper.clamp(player.requestedViewDistance(), 2, loadDistanceOnServer);
     }
 
     public static void setPosAndLastTickPos(

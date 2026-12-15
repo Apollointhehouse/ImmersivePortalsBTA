@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.world.World;
 import net.minecraft.core.util.phys.HitResult;
 import org.joml.Vector3d;
@@ -297,7 +297,7 @@ public class MyGameRenderer {
         double y = cameraPos.y();
         double z = cameraPos.z();
 
-        boolean isFoggy = client.level.effects().isFoggyAt(Mth.floor(x), Mth.floor(y)) ||
+        boolean isFoggy = client.level.effects().isFoggyAt(MathHelper.floor(x), MathHelper.floor(y)) ||
             client.gui.getBossOverlay().shouldCreateWorldFog();
 
         FogRenderer.setupFog(

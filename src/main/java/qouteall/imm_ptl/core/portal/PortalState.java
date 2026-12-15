@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.portal;
 
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
@@ -132,9 +132,9 @@ public class PortalState {
             interpolateScale(a, b, progress, inverseScale),
             DQuaternion.interpolate(a.rotation, b.rotation, progress),
             DQuaternion.interpolate(a.orientation, b.orientation, progress),
-            Mth.lerp(progress, a.width, b.width),
-            Mth.lerp(progress, a.height, b.height),
-            Mth.lerp(progress, a.thickness, b.thickness),
+            MathHelper.lerp(progress, a.width, b.width),
+            MathHelper.lerp(progress, a.height, b.height),
+            MathHelper.lerp(progress, a.thickness, b.thickness),
             a.isMirror
         );
     }
@@ -143,10 +143,10 @@ public class PortalState {
         PortalState a, PortalState b, double progress, boolean inverseScale
     ) {
         if (inverseScale) {
-            return 1.0 / (Mth.lerp(progress, 1.0 / a.scaling, 1.0 / b.scaling));
+            return 1.0 / (MathHelper.lerp(progress, 1.0 / a.scaling, 1.0 / b.scaling));
         }
         else {
-            return Mth.lerp(progress, a.scaling, b.scaling);
+            return MathHelper.lerp(progress, a.scaling, b.scaling);
         }
     }
 

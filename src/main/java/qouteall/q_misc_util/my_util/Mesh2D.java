@@ -17,7 +17,7 @@ import com.mojang.nbt.tags.DoubleTag;
 import com.mojang.nbt.tags.IntTag;
 import com.mojang.nbt.tags.ListTag;
 import com.mojang.nbt.tags.Tag;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.util.Unit;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
@@ -39,8 +39,8 @@ public class Mesh2D {
         int gridX = (int) Math.round((x * gridCountForOneSide));
         int gridY = (int) Math.round((y * gridCountForOneSide));
 
-        int gridXClamped = Mth.clamp(gridX, -gridCountForOneSide, gridCountForOneSide);
-        int gridYClamped = Mth.clamp(gridY, -gridCountForOneSide, gridCountForOneSide);
+        int gridXClamped = MathHelper.clamp(gridX, -gridCountForOneSide, gridCountForOneSide);
+        int gridYClamped = MathHelper.clamp(gridY, -gridCountForOneSide, gridCountForOneSide);
 
         // NOTE: don't directly convert int to long as it will fill the high bits with 1 for negative numbers
         return ((gridXClamped & 0xFFFFFFFFL) << 32) | (gridYClamped & 0xFFFFFFFFL);
@@ -128,8 +128,8 @@ public class Mesh2D {
         Validate.isTrue(!Double.isNaN(x));
         Validate.isTrue(!Double.isNaN(y));
 
-        x = Mth.clamp(x, -1.0, 1.0);
-        y = Mth.clamp(y, -1.0, 1.0);
+        x = MathHelper.clamp(x, -1.0, 1.0);
+        y = MathHelper.clamp(y, -1.0, 1.0);
 
         long grid = encodeToGrid(x, y);
         int pointIndex = gridToPointIndex.getOrDefault(grid, -1);

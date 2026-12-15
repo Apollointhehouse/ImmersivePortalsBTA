@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.alternate_dimension;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.core.block.Block;
 import net.minecraft.core.block.Blocks;
@@ -125,7 +125,7 @@ public class ErrorTerrainComposition {
         }
 
         double upPoint = Math.max(middle, Math.max(upMiddle, downMiddle));
-        double splitPoint = Mth.lerp(
+        double splitPoint = MathHelper.lerp(
             Math.abs(worldY - 32) / 32.0,
             middle,
             worldY > 32 ? upMiddle : downMiddle

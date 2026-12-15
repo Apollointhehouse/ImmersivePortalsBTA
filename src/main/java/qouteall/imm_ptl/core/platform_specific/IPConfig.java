@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
@@ -155,9 +155,9 @@ public class IPConfig implements ConfigData {
     }
     
     public void onConfigChanged() {
-        indirectLoadingRadiusCap = Mth.clamp(indirectLoadingRadiusCap, 1, 32);
-        regularPortalLengthLimit = Mth.clamp(regularPortalLengthLimit, 3, 64);
-        scaleLimit = Mth.clamp(scaleLimit, 8, 128);
+        indirectLoadingRadiusCap = MathHelper.clamp(indirectLoadingRadiusCap, 1, 32);
+        regularPortalLengthLimit = MathHelper.clamp(regularPortalLengthLimit, 3, 64);
+        scaleLimit = MathHelper.clamp(scaleLimit, 8, 128);
         if (netherPortalMode == null) {
             netherPortalMode = IPGlobal.NetherPortalMode.adaptive;
         }

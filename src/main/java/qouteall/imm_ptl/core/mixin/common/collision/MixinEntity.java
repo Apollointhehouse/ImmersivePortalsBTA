@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.mixin.common.collision;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.world.pos.ChunkPos;
@@ -321,9 +321,9 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
 
         if (this.position.x != x || this.position.y != y || this.position.z != z) {
             this.position = new Vector3d(x, y, z);
-            int bx = Mth.floor(x);
-            int by = Mth.floor(y);
-            int bz = Mth.floor(z);
+            int bx = MathHelper.floor(x);
+            int by = MathHelper.floor(y);
+            int bz = MathHelper.floor(z);
             if (bx != this.blockPosition.getX()
                 || by != this.blockPosition.getY()
                 || bz != this.blockPosition.getZ()

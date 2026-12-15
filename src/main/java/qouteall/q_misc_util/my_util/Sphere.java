@@ -1,6 +1,6 @@
 package qouteall.q_misc_util.my_util;
 
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,7 +78,7 @@ public record Sphere(Vector3d center, double radius) {
     public static Sphere interpolate(Sphere a, Sphere b, double progress) {
         return new Sphere(
             a.center().lerp(b.center(), progress),
-            Mth.lerp(progress, a.radius(), b.radius())
+            MathHelper.lerp(progress, a.radius(), b.radius())
         );
     }
 }

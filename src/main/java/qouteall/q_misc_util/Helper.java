@@ -1129,9 +1129,9 @@ public class Helper {
     public static Vector3d interpolatePos(Vector3d from, Vector3d to, double progress) {
         return from.lerp(to, progress);
 //        return new Vector3d(
-//            Mth.lerp(progress, from.x, to.x),
-//            Mth.lerp(progress, from.y, to.y),
-//            Mth.lerp(progress, from.z, to.z)
+//            MathHelper.lerp(progress, from.x, to.x),
+//            MathHelper.lerp(progress, from.y, to.y),
+//            MathHelper.lerp(progress, from.z, to.z)
 //        );
     }
 

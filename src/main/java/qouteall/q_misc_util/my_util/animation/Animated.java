@@ -1,6 +1,6 @@
 package qouteall.q_misc_util.my_util.animation;
 
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
@@ -110,7 +110,7 @@ public class Animated<T> {
             return endValue;
         }
 
-        double progress = Mth.clamp(
+        double progress = MathHelper.clamp(
             (timeSupplier.getTime() - startTime) / (double) duration, 0, 1
         );
 

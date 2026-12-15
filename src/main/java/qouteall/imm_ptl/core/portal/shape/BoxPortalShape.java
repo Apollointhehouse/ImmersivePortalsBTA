@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.SectionPos;
 import com.mojang.nbt.tags.CompoundTag;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.util.phys.AABB;
 import org.joml.Vector3d;
@@ -377,9 +377,9 @@ public final class BoxPortalShape implements PortalShape {
         InnerSectionRange r = getInnerSectionRange(portal);
         SectionPos cameraPosSection = SectionPos.of(innerCameraPos);
 
-        int secX = Mth.clamp(cameraPosSection.x(), r.l().x(), r.hInclusive().x());
-        int secY = Mth.clamp(cameraPosSection.y(), r.l().y(), r.hInclusive().y());
-        int secZ = Mth.clamp(cameraPosSection.z(), r.l().z(), r.hInclusive().z());
+        int secX = MathHelper.clamp(cameraPosSection.x(), r.l().x(), r.hInclusive().x());
+        int secY = MathHelper.clamp(cameraPosSection.y(), r.l().y(), r.hInclusive().y());
+        int secZ = MathHelper.clamp(cameraPosSection.z(), r.l().z(), r.hInclusive().z());
 
         return SectionPos.of(secX, secY, secZ);
     }

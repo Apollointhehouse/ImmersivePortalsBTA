@@ -20,7 +20,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.entity.EntityDimensions;
 import net.minecraft.core.entity.EntityType;
@@ -1122,8 +1122,8 @@ public class Portal extends Entity implements
 
     public Vector3d getPointInPlaneLocalClamped(double xInPlane, double yInPlane) {
         return getPointInPlaneLocal(
-            Mth.clamp(xInPlane, -width / 2, width / 2),
-            Mth.clamp(yInPlane, -height / 2, height / 2)
+            MathHelper.clamp(xInPlane, -width / 2, width / 2),
+            MathHelper.clamp(yInPlane, -height / 2, height / 2)
         );
     }
 
@@ -1289,8 +1289,8 @@ public class Portal extends Entity implements
         double yInPlane = offset.dot(axisH);
         double xInPlane = offset.dot(axisW);
 
-        xInPlane = Mth.clamp(xInPlane, -width / 2, width / 2);
-        yInPlane = Mth.clamp(yInPlane, -height / 2, height / 2);
+        xInPlane = MathHelper.clamp(xInPlane, -width / 2, width / 2);
+        yInPlane = MathHelper.clamp(yInPlane, -height / 2, height / 2);
 
         return originPos.add(
             axisW.scale(xInPlane)

@@ -16,7 +16,7 @@ import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.PlayerChunkSender;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.world.World;
 import net.minecraft.core.world.chunk.LevelChunk;
 import org.apache.commons.lang3.Validate;
@@ -233,7 +233,7 @@ public class PlayerChunkLoading {
     public void onChunkBatchReceivedByClient(float clientDesiredChunkPerTick) {
         --this.unacknowledgedBatches;
         this.desiredChunksPerTick = Double.isNaN((double) clientDesiredChunkPerTick) ?
-            0.01F : Mth.clamp(clientDesiredChunkPerTick, 0.01F, 64.0F);
+            0.01F : MathHelper.clamp(clientDesiredChunkPerTick, 0.01F, 64.0F);
         if (this.unacknowledgedBatches == 0) {
             this.batchQuota = 1.0F;
         }

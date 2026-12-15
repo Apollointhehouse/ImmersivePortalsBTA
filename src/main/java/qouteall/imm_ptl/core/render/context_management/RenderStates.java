@@ -8,7 +8,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.GameType;
 import net.minecraft.core.world.World;
@@ -200,7 +200,7 @@ public class RenderStates {
             viewBobFactor = arg;
         }
         else {
-            viewBobFactor = Mth.lerp(0.1, viewBobFactor, arg);
+            viewBobFactor = MathHelper.lerp(0.1, viewBobFactor, arg);
         }
     }
 

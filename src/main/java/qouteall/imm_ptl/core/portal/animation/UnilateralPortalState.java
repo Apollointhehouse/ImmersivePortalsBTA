@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.animation;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
@@ -131,9 +131,9 @@ public record UnilateralPortalState(
             from.dimension,
             Helper.interpolatePos(from.position, to.position, progress),
             DQuaternion.interpolate(from.orientation, to.orientation, progress),
-            Mth.lerp(progress, from.width, to.width),
-            Mth.lerp(progress, from.height, to.height),
-            Mth.lerp(progress, from.thickness, to.thickness)
+            MathHelper.lerp(progress, from.width, to.width),
+            MathHelper.lerp(progress, from.height, to.height),
+            MathHelper.lerp(progress, from.thickness, to.thickness)
         );
     }
 
@@ -438,9 +438,9 @@ public record UnilateralPortalState(
                 start.dimension(),
                 start.position().lerp(end.position(), progress),
                 DQuaternion.interpolate(start.orientation(), end.orientation(), progress),
-                Mth.lerp(progress, start.width(), end.width()),
-                Mth.lerp(progress, start.height(), end.height()),
-                Mth.lerp(progress, start.thickness(), end.thickness())
+                MathHelper.lerp(progress, start.width(), end.width()),
+                MathHelper.lerp(progress, start.height(), end.height()),
+                MathHelper.lerp(progress, start.thickness(), end.thickness())
             );
         }
 

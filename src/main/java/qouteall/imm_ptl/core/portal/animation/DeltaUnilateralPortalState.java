@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal.animation;
 
 import com.mojang.nbt.tags.CompoundTag;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
@@ -81,9 +81,9 @@ public record DeltaUnilateralPortalState(
             offset == null ? null : offset.scale(progress),
             rotation == null ? null : DQuaternion.interpolate(DQuaternion.identity, rotation, progress),
             sizeScaling == null ? null : new Vector3d(
-                Mth.lerp(progress, 1, sizeScaling.x()),
-                Mth.lerp(progress, 1, sizeScaling.y()),
-                Mth.lerp(progress, 1, sizeScaling.z())
+                MathHelper.lerp(progress, 1, sizeScaling.x()),
+                MathHelper.lerp(progress, 1, sizeScaling.y()),
+                MathHelper.lerp(progress, 1, sizeScaling.z())
             )
         );
     }

@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
+import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
 import org.apache.commons.lang3.Validate;
@@ -140,8 +140,8 @@ public class ImmPtlViewArea extends ViewArea {
     public void repositionCamera(double playerX, double playerZ) {
         Minecraft.getMinecraft().getProfiler().push("built_section_storage");
 
-        int cameraBlockX = Mth.floor(playerX);
-        int cameraBlockZ = Mth.floor(playerZ);
+        int cameraBlockX = MathHelper.floor(playerX);
+        int cameraBlockZ = MathHelper.floor(playerZ);
 
         int cameraChunkX = cameraBlockX >> 4;
         int cameraChunkZ = cameraBlockZ >> 4;
@@ -171,7 +171,7 @@ public class ImmPtlViewArea extends ViewArea {
 
     public RenderSection provideBuiltChunkByChunkPos(int cx, int cy, int cz) {
         Column column = provideColumn(ChunkPos.asLong(cx, cz));
-        int offsetChunkY = Mth.clamp(
+        int offsetChunkY = MathHelper.clamp(
             cy - McHelper.getMinSectionY(level), 0, McHelper.getYSectionNumber(level) - 1
         );
         return column.sections[offsetChunkY];
@@ -415,12 +415,12 @@ public class ImmPtlViewArea extends ViewArea {
     public RenderSection getSectionFromRawArray(
         BlockPos sectionOrigin, RenderSection[] sections
     ) {
-        int i = Mth.floorDiv(sectionOrigin.getX(), 16);
-        int j = Mth.floorDiv(sectionOrigin.getY() - McHelper.getMinY(level), 16);
-        int k = Mth.floorDiv(sectionOrigin.getZ(), 16);
+        int i = Math.floorDiv(sectionOrigin.getX(), 16);
+        int j = Math.floorDiv(sectionOrigin.getY() - McHelper.getMinY(level), 16);
+        int k = Math.floorDiv(sectionOrigin.getZ(), 16);
         if (j >= 0 && j < this.sectionGridSizeY) {
-            i = Mth.positiveModulo(i, this.sectionGridSizeX);
-            k = Mth.positiveModulo(k, this.sectionGridSizeZ);
+            i = Math.floorMod(i, this.sectionGridSizeX);
+            k = Math.floorMod(k, this.sectionGridSizeZ);
             return sections[this.getChunkIndex(i, j, k)];
         }
         else {
@@ -432,12 +432,12 @@ public class ImmPtlViewArea extends ViewArea {
     @Nullable
     @Override
     protected RenderSection getRenderSectionAt(BlockPos pos) {
-        int i = Mth.floorDiv(pos.getX(), 16);
-        int j = Mth.floorDiv(pos.getY() - McHelper.getMinY(level), 16);
-        int k = Mth.floorDiv(pos.getZ(), 16);
+        int i = Math.floorDiv(pos.getX(), 16);
+        int j = Math.floorDiv(pos.getY() - McHelper.getMinY(level), 16);
+        int k = Math.floorDiv(pos.getZ(), 16);
         if (j >= 0 && j < this.sectionGridSizeY) {
-            i = Mth.positiveModulo(i, this.sectionGridSizeX);
-            k = Mth.positiveModulo(k, this.sectionGridSizeZ);
+            i = Math.floorMod(i, this.sectionGridSizeX);
+            k = Math.floorMod(k, this.sectionGridSizeZ);
             int sectionIndex = this.getChunkIndex(i, j, k);
             RenderSection result = this.sections[sectionIndex];
 

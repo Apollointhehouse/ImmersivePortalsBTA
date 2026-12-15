@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.core.entity.EntityType;
 import net.minecraft.core.world.World;
-import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.block.Blocks;
 import net.minecraft.core.world.block.NetherPortalBlock;
 import org.joml.Vector3d;
 import qouteall.imm_ptl.core.IPGlobal;

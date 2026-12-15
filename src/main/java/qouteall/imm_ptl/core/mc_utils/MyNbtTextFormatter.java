@@ -5,21 +5,21 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.bytes.ByteCollection;
 import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.ByteArrayTag;
-import net.minecraft.nbt.ByteTag;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.DoubleTag;
-import net.minecraft.nbt.EndTag;
-import net.minecraft.nbt.FloatTag;
-import net.minecraft.nbt.IntArrayTag;
-import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.LongArrayTag;
-import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.ShortTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.TagVisitor;
+import com.mojang.nbt.tags.ByteArrayTag;
+import com.mojang.nbt.tags.ByteTag;
+import com.mojang.nbt.tags.CompoundTag;
+import com.mojang.nbt.tags.DoubleTag;
+import com.mojang.nbt.tags.EndTag;
+import com.mojang.nbt.tags.FloatTag;
+import com.mojang.nbt.tags.IntArrayTag;
+import com.mojang.nbt.tags.IntTag;
+import com.mojang.nbt.tags.ListTag;
+import com.mojang.nbt.tags.LongArrayTag;
+import com.mojang.nbt.tags.LongTag;
+import com.mojang.nbt.tags.ShortTag;
+import com.mojang.nbt.tags.StringTag;
+import com.mojang.nbt.tags.Tag;
+import com.mojang.nbt.tags.TagVisitor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.apache.logging.log4j.LogManager;
@@ -60,17 +60,17 @@ public class MyNbtTextFormatter
     private final String prefix;
     private final int indentationLevel;
     private Component result = Component.literal("");
-    
+
     public MyNbtTextFormatter(String prefix, int indentationLevel) {
         this.prefix = prefix;
         this.indentationLevel = indentationLevel;
     }
-    
+
     public Component apply(Tag element) {
         element.accept(this);
         return this.result;
     }
-    
+
     @Override
     public void visitString(StringTag element) {
         String string = StringTag.quoteAndEscape(element.getAsString());
@@ -78,7 +78,7 @@ public class MyNbtTextFormatter
         MutableComponent text = Component.literal(string.substring(1, string.length() - 1)).withStyle(STRING_COLOR);
         this.result = Component.literal(string2).append(text).append(string2);
     }
-    
+
     @Override
     public void visitByte(ByteTag element) {
         if (element.getAsByte() == 0) {
@@ -89,40 +89,40 @@ public class MyNbtTextFormatter
             result = Component.literal("true").withStyle(NUMBER_COLOR);
             return;
         }
-        
+
         MutableComponent text = Component.literal("b").withStyle(TYPE_SUFFIX_COLOR);
         this.result = Component.literal(String.valueOf(element.getAsNumber())).append(text).withStyle(NUMBER_COLOR);
     }
-    
+
     @Override
     public void visitShort(ShortTag element) {
         MutableComponent text = Component.literal("s").withStyle(TYPE_SUFFIX_COLOR);
         this.result = Component.literal(String.valueOf(element.getAsNumber())).append(text).withStyle(NUMBER_COLOR);
     }
-    
+
     @Override
     public void visitInt(IntTag element) {
         this.result = Component.literal(String.valueOf(element.getAsNumber())).withStyle(NUMBER_COLOR);
     }
-    
+
     @Override
     public void visitLong(LongTag element) {
         MutableComponent text = Component.literal("L").withStyle(TYPE_SUFFIX_COLOR);
         this.result = Component.literal(String.valueOf(element.getAsNumber())).append(text).withStyle(NUMBER_COLOR);
     }
-    
+
     @Override
     public void visitFloat(FloatTag element) {
         MutableComponent text = Component.literal("f").withStyle(TYPE_SUFFIX_COLOR);
         this.result = Component.literal(String.valueOf(element.getAsFloat())).append(text).withStyle(NUMBER_COLOR);
     }
-    
+
     @Override
     public void visitDouble(DoubleTag element) {
         MutableComponent text = Component.literal("d").withStyle(TYPE_SUFFIX_COLOR);
         this.result = Component.literal(String.valueOf(element.getAsDouble())).append(text).withStyle(NUMBER_COLOR);
     }
-    
+
     @Override
     public void visitByteArray(ByteArrayTag element) {
         MutableComponent text = Component.literal("B").withStyle(TYPE_SUFFIX_COLOR);
@@ -137,7 +137,7 @@ public class MyNbtTextFormatter
         mutableText.append(SQUARE_CLOSE_BRACKET);
         this.result = mutableText;
     }
-    
+
     @Override
     public void visitIntArray(IntArrayTag element) {
         MutableComponent text = Component.literal("I").withStyle(TYPE_SUFFIX_COLOR);
@@ -151,7 +151,7 @@ public class MyNbtTextFormatter
         mutableText.append(SQUARE_CLOSE_BRACKET);
         this.result = mutableText;
     }
-    
+
     @Override
     public void visitLongArray(LongArrayTag element) {
         MutableComponent text = Component.literal("L").withStyle(TYPE_SUFFIX_COLOR);
@@ -166,7 +166,7 @@ public class MyNbtTextFormatter
         mutableText.append(SQUARE_CLOSE_BRACKET);
         this.result = mutableText;
     }
-    
+
     @Override
     public void visitList(ListTag element) {
         if (element.isEmpty()) {
@@ -204,7 +204,7 @@ public class MyNbtTextFormatter
         string.append(SQUARE_CLOSE_BRACKET);
         this.result = string;
     }
-    
+
     @Override
     public void visitCompound(CompoundTag compound) {
         List<String> list;
@@ -238,7 +238,7 @@ public class MyNbtTextFormatter
         mutableText.append(CURLY_CLOSE_BRACKET);
         this.result = mutableText;
     }
-    
+
     protected static Component escapeName(String name) {
         if (SIMPLE_NAME.matcher(name).matches()) {
             return Component.literal(name).withStyle(NAME_COLOR);
@@ -248,7 +248,7 @@ public class MyNbtTextFormatter
         MutableComponent text = Component.literal(string.substring(1, string.length() - 1)).withStyle(NAME_COLOR);
         return Component.literal(string2).append(text).append(string2);
     }
-    
+
     @Override
     public void visitEnd(EndTag element) {
 //        this.result = MutableComponent.EMPTY;

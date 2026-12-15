@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import org.joml.Matrix4f;

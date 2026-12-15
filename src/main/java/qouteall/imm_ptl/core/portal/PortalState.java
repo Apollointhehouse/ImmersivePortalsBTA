@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal;
 
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.core.world.World;

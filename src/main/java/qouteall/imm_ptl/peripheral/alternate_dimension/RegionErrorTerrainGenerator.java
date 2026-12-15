@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.alternate_dimension;
 
 import net.minecraft.util.LinearCongruentialGenerator;
-import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.current.util.BlockState;
 
 import java.util.Arrays;
 import java.util.Random;

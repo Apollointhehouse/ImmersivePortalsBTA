@@ -3,9 +3,9 @@ package qouteall.imm_ptl.peripheral.alternate_dimension;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.core.world.block.Block;
-import net.minecraft.core.world.block.Blocks;
-import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.block.Block;
+import net.minecraft.core.block.Blocks;
+import net.minecraft.core.current.util.BlockState;
 
 public class ErrorTerrainComposition {
 

@@ -10,7 +10,7 @@ import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.World;
-import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.current.util.BlockState;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.portal.custom_portal_gen.CustomPortalGeneration;
 import qouteall.imm_ptl.core.portal.custom_portal_gen.PortalGenInfo;

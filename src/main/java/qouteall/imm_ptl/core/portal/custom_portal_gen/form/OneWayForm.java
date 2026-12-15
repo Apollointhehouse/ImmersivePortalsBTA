@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.Entity;
-import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.block.Blocks;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.McHelper;

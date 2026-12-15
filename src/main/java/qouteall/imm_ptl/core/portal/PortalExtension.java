@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.core.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;

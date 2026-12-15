@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.core.entity.player.Player;
-import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;

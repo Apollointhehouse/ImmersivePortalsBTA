@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal.animation;
 
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
@@ -15,14 +15,14 @@ import java.util.function.Function;
 public interface PortalAnimationDriver {
     static final Map<ResourceLocation, Function<CompoundTag, PortalAnimationDriver>> deserializerRegistry =
         new HashMap<>();
-    
+
     public static void registerDeserializer(ResourceLocation key, Function<CompoundTag, PortalAnimationDriver> deserializer) {
         PortalAnimationDriver.deserializerRegistry.put(
             key,
             deserializer
         );
     }
-    
+
     @Nullable
     public static PortalAnimationDriver fromTag(CompoundTag tag) {
         String type = tag.getString("type");
@@ -33,7 +33,7 @@ public interface PortalAnimationDriver {
             Helper.err("Unknown animation type " + type);
             return null;
         }
-    
+
         try {
             return deserializer.apply(tag);
         } catch (Exception e) {
@@ -41,9 +41,9 @@ public interface PortalAnimationDriver {
             return null;
         }
     }
-    
+
     CompoundTag toTag();
-    
+
     /**
      * Invoked on both client side and server side.
      * On server side it's invoked during ticking.
@@ -60,7 +60,7 @@ public interface PortalAnimationDriver {
         float partialTicks,
         AnimationContext context
     );
-    
+
     /**
      * Get the ending state of the animation.
      * This is used when creating a new animation when existing animation is running.
@@ -71,14 +71,14 @@ public interface PortalAnimationDriver {
      */
     @Nullable
     DeltaUnilateralPortalState getEndingResult(long tickTime, AnimationContext context);
-    
+
     /**
      * @return A flipped version of this animation for the flipped portal.
      */
     default PortalAnimationDriver getFlippedVersion() {
         return this;
     }
-    
+
     default Component getInfo() {
         return Component.literal("Unknown Animation");
     }

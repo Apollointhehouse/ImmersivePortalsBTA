@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.chunk_loading;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
 
 import java.util.Objects;

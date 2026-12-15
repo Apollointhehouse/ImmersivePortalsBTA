@@ -12,7 +12,7 @@ import net.minecraft.core.item.CreativeModeTab;
 import net.minecraft.core.item.Item;
 import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.world.biome.BiomeSource;
-import net.minecraft.core.world.block.Block;
+import net.minecraft.core.block.Block;
 import net.minecraft.core.world.chunk.ChunkGenerator;
 import qouteall.dimlib.api.DimensionAPI;
 import qouteall.imm_ptl.core.McHelper;

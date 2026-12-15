@@ -5,8 +5,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.World;
-import net.minecraft.core.world.block.Block;
-import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.block.Block;
+import net.minecraft.core.current.util.BlockState;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
 import qouteall.imm_ptl.core.portal.nether_portal.NetherPortalGeneration;
 

@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal.animation;
 
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.joml.Vector3d;

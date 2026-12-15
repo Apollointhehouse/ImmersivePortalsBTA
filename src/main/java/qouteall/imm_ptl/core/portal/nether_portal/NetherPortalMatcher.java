@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.world.LevelAccessor;
-import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.current.util.BlockState;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.q_misc_util.Helper;

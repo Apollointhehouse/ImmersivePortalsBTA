@@ -2,8 +2,8 @@ package qouteall.imm_ptl.core.portal.nether_portal;
 
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.world.ChunkPos;
-import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.world.pos.ChunkPos;
+import net.minecraft.core.current.util.BlockState;
 import net.minecraft.core.world.chunk.LevelChunkSection;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.McHelper;

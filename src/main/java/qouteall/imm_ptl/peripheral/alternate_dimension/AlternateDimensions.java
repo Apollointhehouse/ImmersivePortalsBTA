@@ -12,7 +12,7 @@ import net.minecraft.server.level.World;
 import net.minecraft.core.world.World;
 import net.minecraft.core.world.biome.Biome;
 import net.minecraft.core.world.biome.Biomes;
-import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.block.Blocks;
 import net.minecraft.core.world.chunk.ChunkGenerator;
 import net.minecraft.core.world.dimension.DimensionType;
 import net.minecraft.core.world.dimension.LevelStem;

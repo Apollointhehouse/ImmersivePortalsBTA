@@ -1,8 +1,8 @@
 package qouteall.q_misc_util.my_util;
 
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import com.mojang.nbt.tags.CompoundTag;
+import com.mojang.nbt.tags.Tag;
 import net.minecraft.util.Tuple;
 import org.joml.Vector3d;
 import org.apache.logging.log4j.LogManager;

@@ -2,8 +2,8 @@ package qouteall.q_misc_util.dimension;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.IntTag;
+import com.mojang.nbt.tags.CompoundTag;
+import com.mojang.nbt.tags.IntTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.world.World;
 import org.jetbrains.annotations.Nullable;

@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.shape;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.SectionPos;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.util.phys.AABB;

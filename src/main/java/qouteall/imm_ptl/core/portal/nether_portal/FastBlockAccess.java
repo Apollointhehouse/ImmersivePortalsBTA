@@ -2,10 +2,10 @@ package qouteall.imm_ptl.core.portal.nether_portal;
 
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
-import net.minecraft.core.world.block.Blocks;
-import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.block.Blocks;
+import net.minecraft.core.current.util.BlockState;
 import net.minecraft.core.world.chunk.ChunkSource;
 import net.minecraft.core.world.chunk.EmptyLevelChunk;
 import net.minecraft.core.world.chunk.LevelChunk;

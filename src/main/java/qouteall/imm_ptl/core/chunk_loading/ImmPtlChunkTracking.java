@@ -13,7 +13,7 @@ import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
 import net.minecraft.core.world.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;

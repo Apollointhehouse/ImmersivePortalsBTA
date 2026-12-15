@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal.animation;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.nbt.tags.CompoundTag;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.NotNull;

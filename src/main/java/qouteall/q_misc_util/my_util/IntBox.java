@@ -3,7 +3,7 @@ package qouteall.q_misc_util.my_util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.core.util.phys.AABB;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;

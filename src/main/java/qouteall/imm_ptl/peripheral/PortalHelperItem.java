@@ -8,7 +8,7 @@ import net.minecraft.core.item.Item;
 import net.minecraft.core.item.ItemStack;
 import net.minecraft.core.item.TooltipFlag;
 import net.minecraft.core.item.context.UseOnContext;
-import net.minecraft.core.world.block.Block;
+import net.minecraft.core.block.Block;
 
 import java.util.List;
 

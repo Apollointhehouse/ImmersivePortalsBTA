@@ -4,7 +4,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
 import net.minecraft.core.world.LevelHeightAccessor;
 import org.spongepowered.asm.mixin.Final;

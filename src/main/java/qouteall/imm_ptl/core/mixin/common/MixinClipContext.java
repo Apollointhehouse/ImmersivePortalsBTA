@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.world.BlockGetter;
 import net.minecraft.core.world.ClipContext;
 import net.minecraft.core.world.World;
-import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.current.util.BlockState;
 import net.minecraft.core.util.phys.AABB;
 import org.joml.Vector3d;
 import net.minecraft.core.util.phys.shapes.CollisionContext;

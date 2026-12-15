@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
-import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.block.Blocks;
 import net.minecraft.core.world.chunk.ChunkAccess;
 import org.joml.Vector3d;
 import qouteall.imm_ptl.core.McHelper;

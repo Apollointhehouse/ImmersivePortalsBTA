@@ -2,13 +2,13 @@ package qouteall.imm_ptl.core.portal;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.server.level.World;
 import net.minecraft.util.Tuple;
 import net.minecraft.core.entity.EntityType;
 import net.minecraft.core.world.World;
-import net.minecraft.core.world.block.Block;
-import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.block.Block;
+import net.minecraft.core.block.Blocks;
 import net.minecraft.core.world.block.StainedGlassBlock;
 import net.minecraft.core.world.block.StainedGlassPaneBlock;
 import net.minecraft.core.util.phys.AABB;

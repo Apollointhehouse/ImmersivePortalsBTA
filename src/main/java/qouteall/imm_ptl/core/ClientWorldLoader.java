@@ -1,21 +1,27 @@
 package qouteall.imm_ptl.core;
 
+import net.minecraft.client.render.WorldRenderer;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
+
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
+
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-//import net.fabricmc.fabric.api.event.Event;
+//import turniplabs.halplibe.event.Event;
 //import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 //import net.minecraft.client.multiplayer.World;
 //import net.minecraft.client.multiplayer.ClientPacketListener;
-//import net.minecraft.client.player.LocalPlayer;
-//import net.minecraft.client.renderer.LevelRenderer;
+//import net.minecraft.client.entity.player.PlayerLocal;
+//import net.minecraft.client.renderer.WorldRenderer;
 //import net.minecraft.core.Holder;
 //import net.minecraft.core.Registry;
 //import net.minecraft.core.RegistryAccess;
-//import net.minecraft.core.registries.Registries;
-//import net.minecraft.resources.ResourceKey;
-//import net.minecraft.resources.ResourceLocation;
+//import net.minecraft.core.registries.BtaRegistries;
+//import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+//import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 //import net.minecraft.core.world.World;
 //import net.minecraft.core.world.biome.Biome;
 //import net.minecraft.core.world.dimension.DimensionType;
@@ -42,6 +48,7 @@ import qouteall.imm_ptl.core.render.context_management.DimensionRenderHelper;
 import qouteall.imm_ptl.core.render.context_management.PortalRendering;
 import qouteall.q_misc_util.Helper;
 import qouteall.q_misc_util.my_util.CountDownInt;
+import turniplabs.halplibe.event.Event;
 
 import java.util.Collection;
 import java.util.List;
@@ -58,19 +65,19 @@ public class ClientWorldLoader {
 
     private static final CountDownInt LOG_LIMIT = new CountDownInt(20);
 
-    public static final Event<Consumer<ResourceKey<World>>> CLIENT_DIMENSION_DYNAMIC_REMOVE_EVENT =
+    public static final Event<Consumer<BtaResourceKey<World>>> CLIENT_DIMENSION_DYNAMIC_REMOVE_EVENT =
         Helper.createConsumerEvent();
     public static final Event<Consumer<World>> CLIENT_WORLD_LOAD_EVENT =
         Helper.createConsumerEvent();
 
-    private static final Map<ResourceKey<World>, World> CLIENT_WORLD_MAP =
+    private static final Map<BtaResourceKey<World>, World> CLIENT_WORLD_MAP =
         new Object2ObjectOpenHashMap<>();
-    public static final Map<ResourceKey<World>, LevelRenderer> WORLD_RENDERER_MAP =
+    public static final Map<BtaResourceKey<World>, WorldRenderer> WORLD_RENDERER_MAP =
         new Object2ObjectOpenHashMap<>();
-    public static final Map<ResourceKey<World>, DimensionRenderHelper> RENDER_HELPER_MAP =
+    public static final Map<BtaResourceKey<World>, DimensionRenderHelper> RENDER_HELPER_MAP =
         new Object2ObjectOpenHashMap<>();
 
-    public static @Nullable Map<ResourceKey<World>, ResourceKey<DimensionType>> dimIdToDimTypeId;
+    public static @Nullable Map<BtaResourceKey<World>, BtaResourceKey<DimensionType>> dimIdToDimTypeId;
 
     private static final Minecraft CLIENT = Minecraft.getMinecraft();
 
@@ -85,11 +92,11 @@ public class ClientWorldLoader {
     public static void init() {
         DimensionAPI.CLIENT_DIMENSION_UPDATE_EVENT.register((serverDimensions) -> {
             if (getIsInitialized()) {
-                List<ResourceKey<World>> dimensionsToRemove =
+                List<BtaResourceKey<World>> dimensionsToRemove =
                     CLIENT_WORLD_MAP.keySet().stream()
                         .filter(dim -> !serverDimensions.contains(dim)).toList();
 
-                for (ResourceKey<World> dim : dimensionsToRemove) {
+                for (BtaResourceKey<World> dim : dimensionsToRemove) {
                     disposeDimensionDynamically(dim);
                 }
 
@@ -223,7 +230,7 @@ public class ClientWorldLoader {
         isInitialized = false;
     }
 
-    private static void disposeWorldRenderer(LevelRenderer worldRenderer) {
+    private static void disposeWorldRenderer(WorldRenderer worldRenderer) {
         worldRenderer.setLevel(null);
         if (worldRenderer != CLIENT.currentWorldRenderer) {
             worldRenderer.close();
@@ -231,7 +238,7 @@ public class ClientWorldLoader {
         }
     }
 
-    private static void disposeDimensionDynamically(ResourceKey<World> dimension) {
+    private static void disposeDimensionDynamically(BtaResourceKey<World> dimension) {
         Validate.notNull(CLIENT.player, "player is null");
         Validate.notNull(CLIENT.currentWorld, "level is null");
         Validate.isTrue(
@@ -244,7 +251,7 @@ public class ClientWorldLoader {
         );
         Validate.isTrue(CLIENT.isSameThread(), "not on client thread");
 
-        LevelRenderer worldRenderer = WORLD_RENDERER_MAP.get(dimension);
+        WorldRenderer worldRenderer = WORLD_RENDERER_MAP.get(dimension);
         disposeWorldRenderer(worldRenderer);
         WORLD_RENDERER_MAP.remove(dimension);
 
@@ -275,14 +282,14 @@ public class ClientWorldLoader {
     }
 
     @NotNull
-    public static LevelRenderer getWorldRenderer(ResourceKey<World> dimension) {
+    public static WorldRenderer getWorldRenderer(BtaResourceKey<World> dimension) {
         initializeIfNeeded();
 
-        LevelRenderer result = WORLD_RENDERER_MAP.get(dimension);
+        WorldRenderer result = WORLD_RENDERER_MAP.get(dimension);
 
         if (result == null) {
             LOGGER.warn(
-                "Acquiring LevelRenderer before acquiring World. Something is probably wrong. {}",
+                "Acquiring WorldRenderer before acquiring World. Something is probably wrong. {}",
                 dimension.location(), new Throwable()
             );
 
@@ -293,7 +300,7 @@ public class ClientWorldLoader {
             result = WORLD_RENDERER_MAP.get(dimension);
 
             if (result == null) {
-                throw new RuntimeException("Unable to get LevelRenderer of " + dimension.location());
+                throw new RuntimeException("Unable to get WorldRenderer of " + dimension.location());
             }
         }
 
@@ -306,7 +313,7 @@ public class ClientWorldLoader {
      * If the dimension id is invalid, it will throw an error
      */
     @NotNull
-    public static World getWorld(ResourceKey<World> dimension) {
+    public static World getWorld(BtaResourceKey<World> dimension) {
         Validate.notNull(dimension, "dimension is null");
         Validate.isTrue(CLIENT.isSameThread());
 
@@ -326,7 +333,7 @@ public class ClientWorldLoader {
      * If the dimension id is invalid, it will return null
      */
     @Nullable
-    public static World getOptionalWorld(ResourceKey<World> dimension) {
+    public static World getOptionalWorld(BtaResourceKey<World> dimension) {
         Validate.notNull(dimension, "dimension is null");
         Validate.isTrue(CLIENT.isSameThread(), "not on client thread");
 
@@ -337,7 +344,7 @@ public class ClientWorldLoader {
         return null;
     }
 
-    public static DimensionRenderHelper getDimensionRenderHelper(ResourceKey<World> dimension) {
+    public static DimensionRenderHelper getDimensionRenderHelper(BtaResourceKey<World> dimension) {
         initializeIfNeeded();
 
         DimensionRenderHelper result = RENDER_HELPER_MAP.computeIfAbsent(
@@ -362,7 +369,7 @@ public class ClientWorldLoader {
             );
             // note: CLIENT.currentWorldRenderer is not necessarily not null due to mixin
             Validate.isTrue(
-                CLIENT.currentWorldRenderer != null, "levelRenderer is null"
+                CLIENT.currentWorldRenderer != null, "WorldRenderer is null"
             );
 
             Validate.notNull(
@@ -374,7 +381,7 @@ public class ClientWorldLoader {
                 "The player level is not the same as client level"
             );
 
-            ResourceKey<World> playerDimension = CLIENT.currentWorld.dimension();
+            BtaResourceKey<World> playerDimension = CLIENT.currentWorld.dimension();
             CLIENT_WORLD_MAP.put(playerDimension, CLIENT.currentWorld);
             WORLD_RENDERER_MAP.put(playerDimension, CLIENT.worldRenderer);
             RENDER_HELPER_MAP.put(
@@ -387,11 +394,11 @@ public class ClientWorldLoader {
     }
 
     @SuppressWarnings("DataFlowIssue")
-    private static World createSecondaryClientWorld(ResourceKey<World> dimension) {
+    private static World createSecondaryClientWorld(BtaResourceKey<World> dimension) {
         Validate.notNull(CLIENT.player, "player is null");
         Validate.isTrue(CLIENT.isSameThread(), "not on client thread");
 
-        Set<ResourceKey<World>> dimIds = getServerDimensions();
+        Set<BtaResourceKey<World>> dimIds = getServerDimensions();
         if (!dimIds.contains(dimension)) {
             throw new RuntimeException("Cannot create invalid client dimension " + dimension.location());
         }
@@ -402,7 +409,7 @@ public class ClientWorldLoader {
 
         int chunkLoadDistance = 3; // my own chunk manager doesn't need it
 
-        LevelRenderer worldRenderer = new LevelRenderer(
+        WorldRenderer worldRenderer = new WorldRenderer(
             CLIENT,
             CLIENT.getEntityRenderDispatcher(),
             CLIENT.getBlockEntityRenderDispatcher(),
@@ -418,7 +425,7 @@ public class ClientWorldLoader {
             Validate.notNull(
                 dimIdToDimTypeId, "dimension type mapping is missing"
             );
-            ResourceKey<DimensionType> dimensionTypeKey = dimIdToDimTypeId.get(dimension);
+            BtaResourceKey<DimensionType> dimensionTypeKey = dimIdToDimTypeId.get(dimension);
 
             if (dimensionTypeKey == null) {
                 throw new IllegalStateException(
@@ -433,7 +440,7 @@ public class ClientWorldLoader {
             int simulationDistance = CLIENT.currentWorld.getServerSimulationDistance();
 
             Holder<DimensionType> dimensionType = registryManager
-                .registryOrThrow(Registries.DIMENSION_TYPE)
+                .registryOrThrow(BtaRegistries.DIMENSION_TYPE)
                 .getHolderOrThrow(dimensionTypeKey);
 
             // currently use a separated level data object
@@ -487,7 +494,7 @@ public class ClientWorldLoader {
         return newWorld;
     }
 
-    public static Set<ResourceKey<World>> getServerDimensions() {
+    public static Set<BtaResourceKey<World>> getServerDimensions() {
         assert CLIENT.player != null;
         return CLIENT.player.connection.levels();
     }
@@ -519,17 +526,17 @@ public class ClientWorldLoader {
 
         isReloadingOtherWorldRenderers = true;
 
-        List<ResourceKey<World>> toReload = WORLD_RENDERER_MAP.keySet().stream()
+        List<BtaResourceKey<World>> toReload = WORLD_RENDERER_MAP.keySet().stream()
             .filter(d -> d != CLIENT.currentWorld.dimension()).toList();
 
-        for (ResourceKey<World> dim : toReload) {
+        for (BtaResourceKey<World> dim : toReload) {
             World world = CLIENT_WORLD_MAP.get(dim);
             Validate.notNull(world, "missing client world %s", dim.location());
             withSwitchedWorld(
                 world,
                 () -> {
                     // cannot be replaced into method reference
-                    // because levelRenderer field is actually mutable
+                    // because WorldRenderer field is actually mutable
                     CLIENT.currentWorldRenderer.allChanged();
                 }
             );
@@ -550,11 +557,11 @@ public class ClientWorldLoader {
         assert networkHandler != null;
 
         World originalWorld = CLIENT.currentWorld;
-        LevelRenderer originalWorldRenderer = CLIENT.currentWorldRenderer;
+        WorldRenderer originalWorldRenderer = CLIENT.currentWorldRenderer;
         World originalNetHandlerWorld = networkHandler.getLevel();
         boolean originalIsWorldSwitched = isWorldSwitched;
 
-        LevelRenderer newWorldRenderer = getWorldRenderer(newWorld.dimension());
+        WorldRenderer newWorldRenderer = getWorldRenderer(newWorld.dimension());
 
         Validate.notNull(newWorldRenderer, "new world renderer is null");
 
@@ -590,7 +597,7 @@ public class ClientWorldLoader {
         });
     }
 
-    public static void withSwitchedWorldFailSoft(ResourceKey<World> dim, Runnable runnable) {
+    public static void withSwitchedWorldFailSoft(BtaResourceKey<World> dim, Runnable runnable) {
         World world = getOptionalWorld(dim);
 
         if (world == null) {
@@ -611,13 +618,13 @@ public class ClientWorldLoader {
         public static void checkBiomeRegistry(
             Map<String, Integer> idMap
         ) {
-            LocalPlayer player = Minecraft.getMinecraft().player;
+            PlayerLocal player = Minecraft.getMinecraft().player;
             assert player != null;
             RegistryAccess registryAccess = player.connection.registryAccess();
-            Registry<Biome> biomes = registryAccess.registryOrThrow(Registries.BIOME);
+            Registry<Biome> biomes = registryAccess.registryOrThrow(BtaRegistries.BIOME);
 
             for (Map.Entry<String, Integer> entry : idMap.entrySet()) {
-                ResourceLocation id = McHelper.newResourceLocation(entry.getKey());
+                BtaResourceLocation id = McHelper.newResourceLocation(entry.getKey());
                 int expectedId = entry.getValue();
 
                 if (biomes.getId(biomes.get(id)) != expectedId) {

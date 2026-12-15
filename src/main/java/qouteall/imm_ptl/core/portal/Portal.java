@@ -3,11 +3,11 @@ package qouteall.imm_ptl.core.portal;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.event.Event;
+import turniplabs.halplibe.event.Event;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.ListTag;
@@ -15,7 +15,7 @@ import com.mojang.nbt.tags.StringTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.World;
@@ -117,7 +117,7 @@ public class Portal extends Entity implements
     protected Vector3d axisW;
     protected Vector3d axisH;
 
-    protected ResourceKey<World> dimensionTo;
+    protected BtaResourceKey<World> dimensionTo;
 
     protected Vector3d destination;
 
@@ -606,7 +606,7 @@ public class Portal extends Entity implements
      * Set the destination dimension
      * If the dimension does not exist, the portal is invalid and will be automatically removed
      */
-    public void setDestinationDimension(ResourceKey<World> dim) {
+    public void setDestinationDimension(BtaResourceKey<World> dim) {
         dimensionTo = dim;
     }
 
@@ -664,7 +664,7 @@ public class Portal extends Entity implements
     }
 
     @Override
-    public ResourceKey<World> getDestDim() {
+    public BtaResourceKey<World> getDestDim() {
         return dimensionTo;
     }
 
@@ -1004,7 +1004,7 @@ public class Portal extends Entity implements
                     LOGGER.error("Portal Dest Dimension Missing {}", dimensionTo.location());
                     return false;
                 }
-                boolean inWorldBorder = destWorld.getWorldBorder().isWithinBounds(BlockPos.containing(getDestPos()));
+                boolean inWorldBorder = destWorld.getWorldBorder().isWithinBounds(TilePos.containing(getDestPos()));
                 if (!inWorldBorder) {
                     LOGGER.error("Destination out of World Border {}", this);
                     return false;
@@ -1448,7 +1448,7 @@ public class Portal extends Entity implements
         updateCache();
     }
 
-    public void setDestDim(ResourceKey<World> dimensionTo) {
+    public void setDestDim(BtaResourceKey<World> dimensionTo) {
         this.dimensionTo = dimensionTo;
     }
 
@@ -1513,7 +1513,7 @@ public class Portal extends Entity implements
     }
 
     public record TransformationDesc(
-        ResourceKey<World> dimensionTo,
+        BtaResourceKey<World> dimensionTo,
         Matrix4d fullSpaceTransformation,
         DQuaternion rotation,
         double scaling
@@ -1865,7 +1865,7 @@ public class Portal extends Entity implements
 
         return McHelper.isServerChunkFullyLoaded(
             (World) getDestWorld(),
-            new ChunkPos(BlockPos.containing(getDestPos()))
+            new ChunkPos(TilePos.containing(getDestPos()))
         );
     }
 

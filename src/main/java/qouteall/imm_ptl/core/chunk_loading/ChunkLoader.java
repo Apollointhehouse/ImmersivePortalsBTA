@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.chunk_loading;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.core.world.pos.ChunkPos;
@@ -11,7 +11,7 @@ import qouteall.imm_ptl.core.portal.nether_portal.FastBlockAccess;
 import qouteall.q_misc_util.my_util.MyTaskList;
 
 public final record ChunkLoader(
-    ResourceKey<World> dimension,
+    BtaResourceKey<World> dimension,
     int x,
     int z,
     int radius
@@ -133,6 +133,6 @@ public final record ChunkLoader(
     }
 
     public static interface ChunkPosConsumer {
-        void consume(ResourceKey<World> dimension, int x, int z, int distanceToSource);
+        void consume(BtaResourceKey<World> dimension, int x, int z, int distanceToSource);
     }
 }

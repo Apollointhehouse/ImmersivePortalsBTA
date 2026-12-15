@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.mixin.common.alternate_dimension;
 
 import net.minecraft.core.HolderGetter;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.levelgen.DensityFunction;
 import net.minecraft.core.world.levelgen.NoiseRouter;
 import net.minecraft.core.world.levelgen.NoiseRouterData;
@@ -28,12 +28,12 @@ public interface IENoiseRouterData {
     }
 
     @Invoker("getFunction")
-    public static DensityFunction ip_getFunction(HolderGetter<DensityFunction> holderGetter, ResourceKey<DensityFunction> resourceKey) {
+    public static DensityFunction ip_getFunction(HolderGetter<DensityFunction> holderGetter, BtaResourceKey<DensityFunction> resourceKey) {
         throw new RuntimeException();
     }
 
     @Accessor("BASE_3D_NOISE_END")
-    public static ResourceKey<DensityFunction> get_BASE_3D_NOISE_END(){throw new RuntimeException();}
+    public static BtaResourceKey<DensityFunction> get_BASE_3D_NOISE_END(){throw new RuntimeException();}
 
 
 

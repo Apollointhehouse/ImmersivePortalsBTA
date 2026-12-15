@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.portal;
 
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.util.Tuple;
 import net.minecraft.core.entity.Entity;
@@ -39,7 +39,7 @@ public class PortalManipulation {
 
     public static void setPortalTransformation(
         Portal portal,
-        ResourceKey<World> destDim,
+        BtaResourceKey<World> destDim,
         Vector3d destPos,
         @Nullable DQuaternion rotation,
         double scale
@@ -379,7 +379,7 @@ public class PortalManipulation {
 
         Vector3d axisH = Vector3d.atLowerCornerOf(hitResult.getDirection().getNormal());
         Vector3d axisW = axisH.cross(Vector3d.atLowerCornerOf(lookingDirection.getOpposite().getNormal()));
-        Vector3d pos = Vector3d.atCenterOf(hitResult.getBlockPos())
+        Vector3d pos = Vector3d.atCenterOf(hitResult.getTilePos())
             .add(axisH.scale(0.5 + height / 2));
 
         World world = hitPortals.isEmpty()

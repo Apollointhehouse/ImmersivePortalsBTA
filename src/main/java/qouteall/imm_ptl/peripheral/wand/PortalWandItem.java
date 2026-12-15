@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -157,7 +157,7 @@ public class PortalWandItem extends Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void onClientLeftClick(LocalPlayer player, ItemStack itemStack) {
+    public static void onClientLeftClick(PlayerLocal player, ItemStack itemStack) {
         if (player.isShiftKeyDown()) {
             showSettings(player);
         }
@@ -292,7 +292,7 @@ public class PortalWandItem extends Item {
 
     @Environment(EnvType.CLIENT)
     public static void clientRender(
-        LocalPlayer player, ItemStack itemStack, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
+        PlayerLocal player, ItemStack itemStack, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
         double camX, double camY, double camZ
     ) {
         if (!instructionInformed) {

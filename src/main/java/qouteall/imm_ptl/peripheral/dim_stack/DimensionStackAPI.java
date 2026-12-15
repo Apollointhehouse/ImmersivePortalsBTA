@@ -1,10 +1,10 @@
 package qouteall.imm_ptl.peripheral.dim_stack;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import turniplabs.halplibe.event.Event;
+import turniplabs.halplibe.event.EventFactory;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.core.world.World;
 import net.minecraft.core.world.dimension.LevelStem;
@@ -18,7 +18,7 @@ import java.util.Set;
 
 public class DimensionStackAPI {
     public static interface DimensionCollectionCallback {
-        Collection<ResourceKey<World>> getExtraDimensionKeys(
+        Collection<BtaResourceKey<World>> getExtraDimensionKeys(
             RegistryAccess.Frozen registryAccess,
             WorldOptions options
         );
@@ -35,7 +35,7 @@ public class DimensionStackAPI {
         EventFactory.createArrayBacked(
             DimensionCollectionCallback.class,
             (listeners) -> ((registryAccess, options) -> {
-                Set<ResourceKey<World>> totalResult = new LinkedHashSet<>();
+                Set<BtaResourceKey<World>> totalResult = new LinkedHashSet<>();
                 for (DimensionCollectionCallback listener : listeners) {
                     totalResult.addAll(
                         listener.getExtraDimensionKeys(registryAccess, options)
@@ -51,7 +51,7 @@ public class DimensionStackAPI {
      * 1.
      * When initializing a server and is initializing dimension stack, this event will fire.
      * In this case, the `dimStackInfo` parameter will not be null.
-     * It will fire inside {@link DimensionAPI#SERVER_DIMENSIONS_LOAD_EVENT} so you can add dimensions via {@link DimensionAPI#addDimension(MinecraftServer, ResourceLocation, LevelStem)} at this time.
+     * It will fire inside {@link DimensionAPI#SERVER_DIMENSIONS_LOAD_EVENT} so you can add dimensions via {@link DimensionAPI#addDimension(MinecraftServer, BtaResourceLocation, LevelStem)} at this time.
      *
      * 2.
      * After using `/portal dimension_stack` command, this event will also fire,

@@ -8,14 +8,14 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.ListTag;
 import com.mojang.nbt.tags.NbtUtils;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -213,7 +213,7 @@ public class GlobalPortalStorage extends SavedData {
 
         if (tag.contains("bedrockReplacement")) {
             bedrockReplacement = NbtUtils.readBlockState(
-                currWorld.holderLookup(Registries.BLOCK),
+                currWorld.holderLookup(BtaRegistries.BLOCK),
                 tag.getCompound("bedrockReplacement")
             );
         }
@@ -247,7 +247,7 @@ public class GlobalPortalStorage extends SavedData {
     }
 
     private static Portal readPortalFromTag(World currWorld, CompoundTag compoundTag) {
-        ResourceLocation entityId = McHelper.newResourceLocation(compoundTag.getString("entity_type"));
+        BtaResourceLocation entityId = McHelper.newResourceLocation(compoundTag.getString("entity_type"));
         EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(entityId);
 
         Entity e = entityType.create(currWorld);
@@ -309,7 +309,7 @@ public class GlobalPortalStorage extends SavedData {
 
     public void clearAbnormalPortals(MinecraftServer server) {
         data.removeIf(e -> {
-            ResourceKey<World> dimensionTo = ((Portal) e).getDestDim();
+            BtaResourceKey<World> dimensionTo = ((Portal) e).getDestDim();
             if (server.getLevel(dimensionTo) == null) {
                 LOGGER.error("Missing Dimension for global portal {}", dimensionTo.location());
                 return true;
@@ -323,7 +323,7 @@ public class GlobalPortalStorage extends SavedData {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void receiveGlobalPortalSync(ResourceKey<World> dimension, CompoundTag compoundTag) {
+    public static void receiveGlobalPortalSync(BtaResourceKey<World> dimension, CompoundTag compoundTag) {
         World world = ClientWorldLoader.getWorld(dimension);
 
         List<Portal> oldGlobalPortals = ((IEClientWorld) world).ip_getGlobalPortals();

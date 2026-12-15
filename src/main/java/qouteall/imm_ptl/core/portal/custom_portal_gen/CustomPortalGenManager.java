@@ -5,10 +5,10 @@ import com.google.common.collect.Multimap;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -77,7 +77,7 @@ public class CustomPortalGenManager {
 
         for (var entry : legacyRegistry.entrySet()) {
             manager.addEntry(server, entry.getKey(), entry.getValue());
-//            ResourceLocation location = entry.getKey().location();
+//            BtaResourceLocation location = entry.getKey().location();
 //            String text = """
 //                [Immersive Portals]
 //                Custom portal generation config %s comes from legacy location
@@ -101,7 +101,7 @@ public class CustomPortalGenManager {
 
     private void addEntry(
         MinecraftServer server,
-        ResourceKey<CustomPortalGeneration> key,
+        BtaResourceKey<CustomPortalGeneration> key,
         CustomPortalGeneration gen
     ) {
         gen.identifier = key.location();
@@ -208,7 +208,7 @@ public class CustomPortalGenManager {
             for (CustomPortalGeneration gen : gens) {
                 boolean result = gen.perform(
                     ((World) entity.level()),
-                    entity.blockPosition(),
+                    entity.TilePosition(),
                     entity
                 );
                 if (result) {
@@ -241,7 +241,7 @@ public class CustomPortalGenManager {
                 return;
             }
 
-            BlockPos startPos = BlockPos.containing(startCoord.value());
+            TilePos startPos = TilePos.containing(startCoord.value());
 
             for (CustomPortalGeneration gen : convGen) {
                 boolean succeeded = gen.perform(startWorld, startPos, player);

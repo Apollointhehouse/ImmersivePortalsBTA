@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.render.context_management;
 
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +20,7 @@ public class CloudContext {
     public int lastCloudsBlockX = 0;
     public int lastCloudsBlockY = 0;
     public int lastCloudsBlockZ = 0;
-    public ResourceKey<World> dimension = null;
+    public BtaResourceKey<World> dimension = null;
     public Vector3d cloudColor;
 
     public VertexBuffer cloudsBuffer = null;
@@ -53,7 +53,7 @@ public class CloudContext {
     @Nullable
     public static CloudContext findAndTakeContext(
         int lastCloudsBlockX, int lastCloudsBlockY, int lastCloudsBlockZ,
-        ResourceKey<World> dimension, Vector3d cloudColor
+        BtaResourceKey<World> dimension, Vector3d cloudColor
     ) {
         int i = Helper.indexOf(contexts, c ->
             c.lastCloudsBlockX == lastCloudsBlockX &&

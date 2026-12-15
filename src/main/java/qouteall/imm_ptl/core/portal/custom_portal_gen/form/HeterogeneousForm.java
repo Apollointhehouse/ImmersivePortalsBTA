@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.server.level.World;
 import net.minecraft.core.current.util.BlockState;
 import qouteall.imm_ptl.core.portal.custom_portal_gen.SimpleBlockPredicate;
@@ -35,11 +35,11 @@ public class HeterogeneousForm extends NetherPortalLikeForm {
     @Override
     public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
         //clone
-        BlockPos offset = toShape.innerAreaBox.l.subtract(fromShape.innerAreaBox.l);
-        fromShape.frameAreaWithoutCorner.forEach(blockPos -> {
+        TilePos offset = toShape.innerAreaBox.l.subtract(fromShape.innerAreaBox.l);
+        fromShape.frameAreaWithoutCorner.forEach(TilePos -> {
             toWorld.setBlockAndUpdate(
-                blockPos.offset(offset),
-                fromWorld.getBlockState(blockPos)
+                TilePos.offset(offset),
+                fromWorld.getBlockState(TilePos)
             );
         });
     }

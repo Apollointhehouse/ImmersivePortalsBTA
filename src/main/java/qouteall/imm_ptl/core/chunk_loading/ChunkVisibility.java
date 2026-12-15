@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.chunk_loading;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.world.pos.ChunkPos;
@@ -113,7 +113,7 @@ public class ChunkVisibility {
             return new ChunkLoader(
                 new DimensionalChunkPos(
                     portal.getDestDim(),
-                    new ChunkPos(BlockPos.containing(
+                    new ChunkPos(TilePos.containing(
                         portal.transformPoint(player.position())
                     ))
                 ),
@@ -132,7 +132,7 @@ public class ChunkVisibility {
             return new ChunkLoader(
                 new DimensionalChunkPos(
                     portal.getDestDim(),
-                    new ChunkPos(BlockPos.containing(portal.getDestPos()))
+                    new ChunkPos(TilePos.containing(portal.getDestPos()))
                 ),
                 getCappedLoadingDistance(
                     portal, player,
@@ -157,7 +157,7 @@ public class ChunkVisibility {
             return new ChunkLoader(
                 new DimensionalChunkPos(
                     portal.getDestDim(),
-                    new ChunkPos(BlockPos.containing(transformedPos))
+                    new ChunkPos(TilePos.containing(transformedPos))
                 ),
                 renderDistance
             );
@@ -166,7 +166,7 @@ public class ChunkVisibility {
             return new ChunkLoader(
                 new DimensionalChunkPos(
                     portal.getDestDim(),
-                    new ChunkPos(BlockPos.containing(portal.getDestPos()))
+                    new ChunkPos(TilePos.containing(portal.getDestPos()))
                 ),
                 getCappedLoadingDistance(
                     portal, player, loadDistance / 4

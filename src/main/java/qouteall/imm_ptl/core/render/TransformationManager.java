@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Tuple;
 import org.joml.Vector3d;
@@ -44,7 +44,7 @@ public class TransformationManager {
     public static float isometricViewLength = 50;
 
     public static DQuaternion getPlayerCameraRotation() {
-        LocalPlayer player = client.player;
+        PlayerLocal player = client.player;
         if (player == null) {
             return DQuaternion.identity;
         }
@@ -136,7 +136,7 @@ public class TransformationManager {
         Portal portal
     ) {
         if (portal.getRotation() != null) {
-            LocalPlayer player = client.player;
+            PlayerLocal player = client.player;
 
             // finalRot = rawCameraRotation * gravity * animationDelta * portalRot
 

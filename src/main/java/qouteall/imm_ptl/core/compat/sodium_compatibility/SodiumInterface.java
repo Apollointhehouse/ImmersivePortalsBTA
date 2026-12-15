@@ -5,7 +5,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionManager;
 import net.caffeinemc.mods.sodium.client.render.chunk.map.ChunkStatus;
 import net.caffeinemc.mods.sodium.client.render.chunk.map.ChunkTrackerHolder;
 import net.caffeinemc.mods.sodium.client.render.texture.SpriteUtil;
-import net.caffeinemc.mods.sodium.client.world.LevelRendererExtension;
+import net.caffeinemc.mods.sodium.client.world.WorldRendererExtension;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -63,7 +63,7 @@ public class SodiumInterface {
         @Override
         public void switchContextWithCurrentWorldRenderer(Object context) {
             SodiumWorldRenderer swr =
-                ((LevelRendererExtension) Minecraft.getMinecraft().levelRenderer).sodium$getWorldRenderer();
+                ((WorldRendererExtension) Minecraft.getMinecraft().WorldRenderer).sodium$getWorldRenderer();
             swr.scheduleTerrainUpdate();
 
             RenderSectionManager renderSectionManager =

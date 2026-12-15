@@ -1,9 +1,9 @@
 package qouteall.imm_ptl.peripheral.portal_generation;
 
 import com.google.common.collect.Lists;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.entity.Entity;
@@ -70,13 +70,13 @@ public class IntrinsicPortalGeneration {
      */
     public static boolean onFireLitOnObsidian(
         World fromWorld,
-        BlockPos firePos,
+        TilePos firePos,
         @Nullable Entity triggeringEntity
     ) {
         IPGlobal.NetherPortalMode mode = IPGlobal.netherPortalMode;
 
         if (mode == IPGlobal.NetherPortalMode.normal || mode == IPGlobal.NetherPortalMode.adaptive) {
-            ResourceKey<World> fromDimension = fromWorld.dimension();
+            BtaResourceKey<World> fromDimension = fromWorld.dimension();
 
             if (fromDimension == World.OVERWORLD) {
                 CustomPortalGeneration gen =
@@ -99,7 +99,7 @@ public class IntrinsicPortalGeneration {
 
     public static boolean activatePortalHelper(
         World fromWorld,
-        BlockPos firePos
+        TilePos firePos
     ) {
         return portalHelper.perform(fromWorld, firePos, null);
     }
@@ -107,7 +107,7 @@ public class IntrinsicPortalGeneration {
     public static boolean onCrouchingPlayerIgnite(
         World world,
         ServerPlayer player,
-        BlockPos firePos
+        TilePos firePos
     ) {
         if (IPGlobal.netherPortalMode == IPGlobal.NetherPortalMode.disabled) {
             return false;

@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.core.current.util.BlockState;
@@ -137,10 +137,10 @@ public class OverlayRendering {
 
         random.setSeed(0);
 
-        for (BlockPos blockPos : blockPortalShape.area) {
+        for (TilePos TilePos : blockPortalShape.area) {
             matrixStack.pushPose();
             matrixStack.translate(
-                blockPos.getX() - pos.x, blockPos.getY() - pos.y, blockPos.getZ() - pos.z
+                TilePos.getX() - pos.x, TilePos.getY() - pos.y, TilePos.getZ() - pos.z
             );
 
             if (overlay.rotation() != null) {

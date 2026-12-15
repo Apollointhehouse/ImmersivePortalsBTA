@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.collision;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.entity.player.Player;
@@ -173,7 +173,7 @@ public class PortalCollisionHandler {
 
         World destinationWorld = collidingPortal.getDestWorld();
 
-        if (!destinationWorld.hasChunkAt(BlockPos.containing(boxOtherSide.getCenter()))) {
+        if (!destinationWorld.hasChunkAt(TilePos.containing(boxOtherSide.getCenter()))) {
             if (portalLayer <= 1) {
                 return handleOtherSideChunkNotLoaded(
                     entity, attemptedMove, collidingPortal, originalBoundingBox

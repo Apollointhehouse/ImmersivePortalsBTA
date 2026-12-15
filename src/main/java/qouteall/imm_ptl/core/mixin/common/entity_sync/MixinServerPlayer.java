@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.common.entity_sync;
 
 import com.mojang.authlib.GameProfile;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -23,8 +23,8 @@ public abstract class MixinServerPlayer extends Player implements IEServerPlayer
     @Shadow
     private boolean isChangingDimension;
 
-    public MixinServerPlayer(World level, BlockPos blockPos, float f, GameProfile gameProfile) {
-        super(level, blockPos, f, gameProfile);
+    public MixinServerPlayer(World level, TilePos TilePos, float f, GameProfile gameProfile) {
+        super(level, TilePos, f, gameProfile);
     }
 
     @Shadow protected abstract void triggerDimensionChangeTriggers(World origin);

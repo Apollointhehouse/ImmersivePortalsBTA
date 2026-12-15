@@ -1,6 +1,6 @@
 package qouteall.q_misc_util.dimension;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import qouteall.q_misc_util.MiscHelper;
 
@@ -12,7 +12,7 @@ import qouteall.q_misc_util.MiscHelper;
 public class DimensionIdRecord {
     public static DimensionIdRecord serverRecord = new DimensionIdRecord();
 
-    public ResourceKey<World> getDim(int dimIntId) {
+    public BtaResourceKey<World> getDim(int dimIntId) {
         return DimensionIntId.getServerMap(MiscHelper.getServer()).fromIntegerId(dimIntId);
     }
 }

@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.peripheral.mixin.common.nether_portal;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,9 +32,9 @@ public class MixinFlintAndSteelItem_CVB {
     ) {
         LevelAccessor world = context.getLevel();
         if (!world.isClientSide()) {
-            BlockPos targetPos = context.getClickedPos();
+            TilePos targetPos = context.getClickedPos();
             Direction side = context.getClickedFace();
-            BlockPos firePos = targetPos.relative(side);
+            TilePos firePos = targetPos.relative(side);
             BlockState targetBlockState = world.getBlockState(targetPos);
             Block targetBlock = targetBlockState.getBlock();
             if (BreakableMirror.isGlass(((World) world), targetPos) && IPGlobal.enableMirrorCreation) {

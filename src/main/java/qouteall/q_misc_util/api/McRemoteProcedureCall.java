@@ -68,7 +68,7 @@ import qouteall.q_misc_util.ImplRemoteProcedureCall;
  *     <ul>
  *         <li>The types that Gson can directly serialize/deserialize,
  *          for example {@code int,double,boolean,long,String,int[],Map<String,String>,Enums} </li>
- *         <li>{@code Identifier,RegistryKey<World>,RegistryKey<Biome>,BlockPos,Vec3d,UUID,Block,Item,
+ *         <li>{@code Identifier,RegistryKey<World>,RegistryKey<Biome>,TilePos,Vec3d,UUID,Block,Item,
  *          BlockState,ItemStack,CompoundTag,Text}</li>
  *     </ul>
  *     Using unsupported argument types will cause serialization/deserialization issues.

@@ -72,12 +72,12 @@ public class NetherPortalEntity extends BreakablePortalEntity {
     protected boolean isPortalIntactOnThisSide() {
 
         return blockPortalShape.area.stream()
-            .allMatch(blockPos ->
-                level().getBlockState(blockPos).getBlock() == PortalPlaceholderBlock.instance
+            .allMatch(TilePos ->
+                level().getBlockState(TilePos).getBlock() == PortalPlaceholderBlock.instance
             ) &&
             blockPortalShape.frameAreaWithoutCorner.stream()
-                .allMatch(blockPos ->
-                    O_O.isObsidian(level().getBlockState(blockPos))
+                .allMatch(TilePos ->
+                    O_O.isObsidian(level().getBlockState(TilePos))
                 );
     }
 

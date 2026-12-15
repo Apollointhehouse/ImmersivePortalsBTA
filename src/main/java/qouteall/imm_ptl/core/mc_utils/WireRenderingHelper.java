@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.entity.player.PlayerLocal;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.core.util.helper.MathHelper;
 import org.joml.Vector3d;
 import org.jetbrains.annotations.NotNull;
@@ -61,7 +61,7 @@ public class WireRenderingHelper {
         float green = ((color >> 8) & 0xff) / 255f;
         float blue = (color & 0xff) / 255f;
 
-        LevelRenderer.renderLineBox(
+        WorldRenderer.renderLineBox(
             matrixStack,
             vertexConsumer,
             -boxSize / 2,
@@ -116,7 +116,7 @@ public class WireRenderingHelper {
         int color, PoseStack matrixStack,
         boolean isLineStrip
     ) {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         if (player == null) {
             return;
         }
@@ -196,7 +196,7 @@ public class WireRenderingHelper {
         Circle circle,
         int color, PoseStack matrixStack
     ) {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         if (player == null) {
             return;
         }

@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.portal.global_portals;
 
 import com.google.common.base.Supplier;
 import com.google.common.collect.Streams;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,7 +76,7 @@ public class BorderBarrierFiller {
         if (!warned) {
             warnedPlayers.put(player, null);
 
-            BlockPos size = borderBox.getSize();
+            TilePos size = borderBox.getSize();
             int totalColumns = size.getX() * 2 + size.getZ() * 2;
 
             // according to my test 80000 columns increase world saving by 465 MB
@@ -114,16 +114,16 @@ public class BorderBarrierFiller {
         Supplier<IntStream> zStream = () -> IntStream.range(
             borderBox.l.getZ(), borderBox.h.getZ() + 1
         );
-        BlockPos.MutableBlockPos temp = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos temp1 = new BlockPos.MutableBlockPos();
-        Stream<BlockPos.MutableBlockPos> stream = Streams.concat(
+        TilePos.MutableTilePos temp = new TilePos.MutableTilePos();
+        TilePos.MutableTilePos temp1 = new TilePos.MutableTilePos();
+        Stream<TilePos.MutableTilePos> stream = Streams.concat(
             xStream.get().mapToObj(x -> temp.set(x, 0, borderBox.l.getZ())),
             xStream.get().mapToObj(x -> temp.set(x, 0, borderBox.h.getZ())),
             zStream.get().mapToObj(z -> temp.set(borderBox.l.getX(), 0, z)),
             zStream.get().mapToObj(z -> temp.set(borderBox.h.getX(), 0, z))
         );
 
-        BlockPos size = borderBox.getSize();
+        TilePos size = borderBox.getSize();
         int totalColumns = size.getX() * 2 + size.getZ() * 2;
 
         int minY = McHelper.getMinY(world);

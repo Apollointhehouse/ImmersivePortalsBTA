@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.mixin.client.sound;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -78,7 +78,7 @@ public class MixinClientLevel_Sound {
     private boolean portal_isPosNearPlayer(Vector3d pos) {
         World this_ = (World) (Object) this;
 
-        LocalPlayer player = minecraft.player;
+        PlayerLocal player = minecraft.player;
 
         if (player == null) {
             return false;

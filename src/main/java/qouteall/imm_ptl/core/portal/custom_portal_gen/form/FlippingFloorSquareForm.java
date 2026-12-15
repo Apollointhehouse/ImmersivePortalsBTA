@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.World;
@@ -78,7 +78,7 @@ public class FlippingFloorSquareForm extends PortalGenForm {
     @Override
     public boolean perform(
         CustomPortalGeneration cpg,
-        World fromWorld, BlockPos startingPos,
+        World fromWorld, TilePos startingPos,
         World toWorld,
         @Nullable Entity triggeringEntity
     ) {
@@ -97,8 +97,8 @@ public class FlippingFloorSquareForm extends PortalGenForm {
         BlockPortalShape fromShape = BlockPortalShape.findArea(
             startingPos,
             Direction.Axis.Y,
-            blockPos -> areaPredicate.test(fromWorld.getBlockState(blockPos)),
-            blockPos -> framePredicate.test(fromWorld.getBlockState(blockPos))
+            TilePos -> areaPredicate.test(fromWorld.getBlockState(TilePos)),
+            TilePos -> framePredicate.test(fromWorld.getBlockState(TilePos))
         );
 
         if (fromShape == null) {
@@ -109,20 +109,20 @@ public class FlippingFloorSquareForm extends PortalGenForm {
             return false;
         }
 
-        BlockPos areaSize = fromShape.innerAreaBox.getSize();
+        TilePos areaSize = fromShape.innerAreaBox.getSize();
 
-        BlockPos toPos = cpg.mapPosition(fromShape.innerAreaBox.l, fromWorld, toWorld);
+        TilePos toPos = cpg.mapPosition(fromShape.innerAreaBox.l, fromWorld, toWorld);
 
         IntBox placingBox = findPortalPlacement(toWorld, areaSize, toPos);
 
-        BlockPos offset = placingBox.l.subtract(fromShape.innerAreaBox.l);
+        TilePos offset = placingBox.l.subtract(fromShape.innerAreaBox.l);
         BlockPortalShape toShape = fromShape.getShapeWithMovedAnchor(
             fromShape.anchor.offset(offset)
         );
 
         // clone the frame into the destination
         fromShape.frameAreaWithoutCorner.forEach(fromWorldPos -> {
-            BlockPos toWorldPos = fromWorldPos.offset(offset);
+            TilePos toWorldPos = fromWorldPos.offset(offset);
             toWorld.setBlockAndUpdate(toWorldPos, fromWorld.getBlockState(fromWorldPos));
             toWorld.setBlockAndUpdate(toWorldPos.above(), fromWorld.getBlockState(fromWorldPos.above()));
         });
@@ -143,13 +143,13 @@ public class FlippingFloorSquareForm extends PortalGenForm {
         }
 
         return fromShape.frameAreaWithoutCorner.stream().allMatch(
-            blockPos -> (upFrameBlock).test(fromWorld.getBlockState(blockPos.above()))
+            TilePos -> (upFrameBlock).test(fromWorld.getBlockState(TilePos.above()))
         ) && fromShape.area.stream().allMatch(
-            blockPos -> (bottomBlock).test(fromWorld.getBlockState(blockPos.below()))
+            TilePos -> (bottomBlock).test(fromWorld.getBlockState(TilePos.below()))
         );
     }
 
-    public static IntBox findPortalPlacement(World toWorld, BlockPos areaSize, BlockPos toPos) {
+    public static IntBox findPortalPlacement(World toWorld, TilePos areaSize, TilePos toPos) {
         return IntStream.range(toPos.getX() - 8, toPos.getX() + 8).boxed()
             .flatMap(x -> IntStream.range(toPos.getZ() - 8, toPos.getZ() + 8).boxed()
                 .flatMap(z -> IntStream.range(
@@ -157,9 +157,9 @@ public class FlippingFloorSquareForm extends PortalGenForm {
                     McHelper.getMaxContentYExclusive(toWorld) - 5
                 ).map(
                     y -> McHelper.getMaxContentYExclusive(toWorld) - y
-                ).mapToObj(y -> new BlockPos(x, y, z)))
+                ).mapToObj(y -> new TilePos(x, y, z)))
             )
-            .map(blockPos -> IntBox.fromBasePointAndSize(blockPos, areaSize))
+            .map(TilePos -> IntBox.fromBasePointAndSize(TilePos, areaSize))
             .filter(intBox -> intBox.stream().allMatch(
                 pos -> {
                     BlockState blockState = toWorld.getBlockState(pos);
@@ -171,8 +171,8 @@ public class FlippingFloorSquareForm extends PortalGenForm {
             .filter(intBox -> intBox.getSurfaceLayer(Direction.DOWN)
                 .getMoved(Direction.DOWN.getNormal())
                 .stream().allMatch(
-                    blockPos -> {
-                        BlockState blockState = toWorld.getBlockState(blockPos);
+                    TilePos -> {
+                        BlockState blockState = toWorld.getBlockState(TilePos);
                         return !blockState.isAir() &&
                             blockState.getBlock() != PortalPlaceholderBlock.instance;
                     }

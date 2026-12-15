@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 
 /**
  * Puts all sections into an array to reduce memory access indirection.
- * Also, it doesn't use BlockPos to avoid object allocation
+ * Also, it doesn't use TilePos to avoid object allocation
  * (JVM does not always optimize object allocation out. Waiting for Valhalla).
  * Comparing to {@link WorldGenRegion}, getting block state won't throw exception when out of bound.
  */

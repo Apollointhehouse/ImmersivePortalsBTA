@@ -1,9 +1,9 @@
 package qouteall.imm_ptl.core.mixin.common.position_sync;
 
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,7 +17,7 @@ public class MixinServerboundMovePlayerPacketStatusOnly {
     private static void onRead(
         FriendlyByteBuf buf, CallbackInfoReturnable<ServerboundMovePlayerPacket.StatusOnly> cir
     ) {
-        ResourceKey<World> playerDim = buf.readResourceKey(Registries.DIMENSION);
+        BtaResourceKey<World> playerDim = buf.readResourceKey(BtaRegistries.DIMENSION);
         ((IEPlayerMoveC2SPacket) cir.getReturnValue()).ip_setPlayerDimension(playerDim);
     }
 }

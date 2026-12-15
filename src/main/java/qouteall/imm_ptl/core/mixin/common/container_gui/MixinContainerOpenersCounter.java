@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common.container_gui;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.entity.player.Player;
@@ -23,7 +23,7 @@ public abstract class MixinContainerOpenersCounter {
     // the container could be opened via portal. the player could be anywhere in any dimension
     // check all players
     @Inject(method = "getPlayersWithContainerOpen", at = @At("HEAD"), cancellable = true)
-    private void getOpenCount(World level, BlockPos pos, CallbackInfoReturnable<List<Player>> cir) {
+    private void getOpenCount(World level, TilePos pos, CallbackInfoReturnable<List<Player>> cir) {
         List<Player> list = new ArrayList<>();
 
         MinecraftServer server = level.getServer();

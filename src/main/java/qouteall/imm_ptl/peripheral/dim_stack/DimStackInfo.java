@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.core.world.World;
@@ -158,13 +158,13 @@ public class DimStackInfo {
             createConnectionBetween(entries.get(entries.size() - 1), entries.get(0), gravityTransform);
         }
 
-        Map<ResourceKey<World>, BlockState> bedrockReplacementMap = new HashMap<>();
+        Map<BtaResourceKey<World>, BlockState> bedrockReplacementMap = new HashMap<>();
         for (DimStackEntry entry : entries) {
             String bedrockReplacementStr = entry.bedrockReplacementStr;
 
             BlockState bedrockReplacement = parseBlockString(bedrockReplacementStr);
 
-            ResourceKey<World> dimId = entry.getDimension();
+            BtaResourceKey<World> dimId = entry.getDimension();
             if (bedrockReplacement != null) {
                 bedrockReplacementMap.put(dimId, bedrockReplacement);
             }
@@ -229,7 +229,7 @@ public class DimStackInfo {
     }
 
     public static record PortalInfo(
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         VerticalConnectingPortal.ConnectorType connectorType
     ) {}
 
@@ -278,7 +278,7 @@ public class DimStackInfo {
         }
     }
 
-    public boolean hasDimension(ResourceKey<World> dimension) {
+    public boolean hasDimension(BtaResourceKey<World> dimension) {
         return entries.stream().anyMatch(e -> e.getDimension() == dimension);
     }
 }

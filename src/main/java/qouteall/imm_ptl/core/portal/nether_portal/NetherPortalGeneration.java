@@ -1,10 +1,10 @@
 package qouteall.imm_ptl.core.portal.nether_portal;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.Entity;
@@ -41,12 +41,12 @@ public class NetherPortalGeneration {
     @Nullable
     public static IntBox findAirCubePlacement(
         World toWorld,
-        BlockPos mappedPosInOtherDimension,
+        TilePos mappedPosInOtherDimension,
         Direction.Axis axis,
-        BlockPos neededAreaSize,
+        TilePos neededAreaSize,
         boolean allowForcePlacement
     ) {
-        BlockPos randomShift = new BlockPos(
+        TilePos randomShift = new TilePos(
             toWorld.getRandom().nextBoolean() ? 1 : -1,
             0,
             toWorld.getRandom().nextBoolean() ? 1 : -1
@@ -90,13 +90,13 @@ public class NetherPortalGeneration {
 
     private static boolean isFloating(World toWorld, IntBox foundAirCube) {
         return foundAirCube.getSurfaceLayer(Direction.DOWN).stream().noneMatch(
-            blockPos -> toWorld.getBlockState(blockPos.below()).isSolid()
+            TilePos -> toWorld.getBlockState(TilePos.below()).isSolid()
         );
     }
 
     public static void setPortalContentBlock(
         World world,
-        BlockPos pos,
+        TilePos pos,
         Direction.Axis normalAxis
     ) {
         world.setBlockAndUpdate(
@@ -110,7 +110,7 @@ public class NetherPortalGeneration {
     public static void startGeneratingPortal(
         World fromWorld, World toWorld,
         BlockPortalShape fromShape,
-        BlockPos toPos,
+        TilePos toPos,
         int existingFrameSearchingRadius,
         Predicate<BlockState> otherSideFramePredicate,
         Consumer<BlockPortalShape> newFrameGenerateFunc,
@@ -121,8 +121,8 @@ public class NetherPortalGeneration {
 
         FrameSearching.FrameSearchingFunc<PortalGenInfo> matchShapeByFramePos
     ) {
-        ResourceKey<World> fromDimension = fromWorld.dimension();
-        ResourceKey<World> toDimension = toWorld.dimension();
+        BtaResourceKey<World> fromDimension = fromWorld.dimension();
+        BtaResourceKey<World> toDimension = toWorld.dimension();
 
         MinecraftServer server = fromWorld.getServer();
 
@@ -249,7 +249,7 @@ public class NetherPortalGeneration {
 
     private static final LimitedLogger limitedLogger = new LimitedLogger(50);
 
-    public static boolean checkPortalGeneration(World fromWorld, BlockPos startingPos) {
+    public static boolean checkPortalGeneration(World fromWorld, TilePos startingPos) {
         if (!fromWorld.hasChunkAt(startingPos)) {
             Helper.log("Cancel Portal Generation Because Chunk Not Loaded");
             return false;
@@ -262,7 +262,7 @@ public class NetherPortalGeneration {
     }
 
     public static BlockPortalShape findFrameShape(
-        World fromWorld, BlockPos startingPos,
+        World fromWorld, TilePos startingPos,
         Predicate<BlockState> thisSideAreaPredicate,
         Predicate<BlockState> thisSideFramePredicate
     ) {
@@ -286,8 +286,8 @@ public class NetherPortalGeneration {
         BlockPortalShape toShape,
         BlockState frameBlockState
     ) {
-        toShape.frameAreaWithCorner.forEach(blockPos ->
-            toWorld.setBlockAndUpdate(blockPos, frameBlockState)
+        toShape.frameAreaWithCorner.forEach(TilePos ->
+            toWorld.setBlockAndUpdate(TilePos, frameBlockState)
         );
     }
 
@@ -296,8 +296,8 @@ public class NetherPortalGeneration {
         BlockPortalShape blockPortalShape
     ) {
         blockPortalShape.area.forEach(
-            blockPos -> setPortalContentBlock(
-                world, blockPos, blockPortalShape.axis
+            TilePos -> setPortalContentBlock(
+                world, TilePos, blockPortalShape.axis
             )
         );
     }

@@ -15,9 +15,9 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,8 +28,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
 import net.minecraft.network.protocol.common.ServerCommonPacketListener;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.item.Item;
 import net.minecraft.core.item.ItemStack;
@@ -73,9 +73,9 @@ public class ImplRemoteProcedureCall {
 
     static {
         serializerMap = ImmutableMap.<Class, BiConsumer<RegistryFriendlyByteBuf, Object>>builder()
-            .put(ResourceLocation.class, (buf, o) -> buf.writeResourceLocation(((ResourceLocation) o)))
-            .put(ResourceKey.class, (buf, o) -> buf.writeResourceLocation(((ResourceKey) o).location()))
-            .put(BlockPos.class, (buf, o) -> buf.writeBlockPos(((BlockPos) o)))
+            .put(BtaResourceLocation.class, (buf, o) -> buf.writeResourceLocation(((BtaResourceLocation) o)))
+            .put(BtaResourceKey.class, (buf, o) -> buf.writeResourceLocation(((BtaResourceKey) o).location()))
+            .put(TilePos.class, (buf, o) -> buf.writeTilePos(((TilePos) o)))
             .put(Vector3d.class, (buf, o) -> {
                 Vector3d vec = (Vector3d) o;
                 buf.writeDouble(vec.x);
@@ -102,20 +102,20 @@ public class ImplRemoteProcedureCall {
             .build();
 
         deserializerMap = ImmutableMap.<Type, Function<RegistryFriendlyByteBuf, Object>>builder()
-            .put(ResourceLocation.class, FriendlyByteBuf::readResourceLocation)
+            .put(BtaResourceLocation.class, FriendlyByteBuf::readResourceLocation)
             .put(
-                new TypeToken<ResourceKey<World>>() {}.getType(),
-                buf -> ResourceKey.create(
-                    Registries.DIMENSION, buf.readResourceLocation()
+                new TypeToken<BtaResourceKey<World>>() {}.getType(),
+                buf -> BtaResourceKey.create(
+                    BtaRegistries.DIMENSION, buf.readResourceLocation()
                 )
             )
             .put(
-                new TypeToken<ResourceKey<Biome>>() {}.getType(),
-                buf -> ResourceKey.create(
-                    Registries.BIOME, buf.readResourceLocation()
+                new TypeToken<BtaResourceKey<Biome>>() {}.getType(),
+                buf -> BtaResourceKey.create(
+                    BtaRegistries.BIOME, buf.readResourceLocation()
                 )
             )
-            .put(BlockPos.class, buf -> buf.readBlockPos())
+            .put(TilePos.class, buf -> buf.readTilePos())
             .put(Vector3d.class, buf ->
                 new Vector3d(buf.readDouble(), buf.readDouble(), buf.readDouble())
             )

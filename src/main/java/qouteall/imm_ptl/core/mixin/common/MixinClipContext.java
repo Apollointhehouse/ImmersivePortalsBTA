@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.world.BlockGetter;
 import net.minecraft.core.world.ClipContext;
 import net.minecraft.core.world.World;
@@ -59,13 +59,13 @@ public abstract class MixinClipContext implements IERayTraceContext {
     // placeholder blocks entity view
     @Inject(
         at = @At("HEAD"),
-        method = "Lnet/minecraft/world/level/ClipContext;getBlockShape(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+        method = "Lnet/minecraft/world/level/ClipContext;getBlockShape(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/TilePos;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
         cancellable = true
     )
     private void onGetBlockShape(
         BlockState blockState,
         BlockGetter blockView,
-        BlockPos blockPos,
+        TilePos TilePos,
         CallbackInfoReturnable<VoxelShape> cir
     ) {
         if (blockState.getBlock() == PortalPlaceholderBlock.instance) {
@@ -74,7 +74,7 @@ public abstract class MixinClipContext implements IERayTraceContext {
                     boolean intersectingWithPortal = McHelper.traverseEntitiesByBox(
                         Portal.class,
                         world,
-                        new AABB(blockPos),
+                        new AABB(TilePos),
                         IPGlobal.maxNormalPortalRadius,
                         p -> McHelper.placeholder
                     ) != null;

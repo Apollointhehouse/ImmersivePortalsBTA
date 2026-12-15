@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.mixin.common.container_gui;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Container;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.world.World;
@@ -21,17 +21,17 @@ public interface MixinContainer {
         method = "stillValidBlockEntity(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/player/Player;F)Z",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Player;canInteractWithBlock(Lnet/minecraft/core/BlockPos;D)Z"
+            target = "Lnet/minecraft/world/entity/player/Player;canInteractWithBlock(Lnet/minecraft/core/TilePos;D)Z"
         )
     )
     private static boolean wrapCanInteractWithBlock(
-        Player player, BlockPos blockPos, double distance, Operation<Boolean> operation,
+        Player player, TilePos TilePos, double distance, Operation<Boolean> operation,
         @Local BlockEntity blockEntity
     ) {
-        Boolean originalResult = operation.call(player, blockPos, distance);
+        Boolean originalResult = operation.call(player, TilePos, distance);
 
         if (!originalResult) {
-            BlockPos targetPos = blockEntity.getBlockPos();
+            TilePos targetPos = blockEntity.getTilePos();
             World targetWorld = blockEntity.getLevel();
 
             return BlockManipulationServer.validateReach(player, targetWorld, targetPos);

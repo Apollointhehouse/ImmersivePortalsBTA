@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,7 +62,7 @@ public class PortalAPI {
 
     public static void setPortalTransformation(
         Portal portal,
-        ResourceKey<World> destinationDimension,
+        BtaResourceKey<World> destinationDimension,
         Vector3d destinationPosition,
         @Nullable DQuaternion rotation,
         double scale
@@ -159,21 +159,21 @@ public class PortalAPI {
 
     // NOTE this should not be used in networking thread
     @Environment(EnvType.CLIENT)
-    public static int clientDimKeyToInt(ResourceKey<World> dimension) {
+    public static int clientDimKeyToInt(BtaResourceKey<World> dimension) {
         return DimensionIntId.getClientMap().toIntegerId(dimension);
     }
 
     // NOTE this should not be used in networking thread
     @Environment(EnvType.CLIENT)
-    public static ResourceKey<World> clientIntToDimKey(int integerId) {
+    public static BtaResourceKey<World> clientIntToDimKey(int integerId) {
         return DimensionIntId.getClientMap().fromIntegerId(integerId);
     }
 
-    public static int serverDimKeyToInt(MinecraftServer server, ResourceKey<World> dimension) {
+    public static int serverDimKeyToInt(MinecraftServer server, BtaResourceKey<World> dimension) {
         return DimensionIntId.getServerMap(server).toIntegerId(dimension);
     }
 
-    public static ResourceKey<World> serverIntToDimKey(MinecraftServer server, int integerId) {
+    public static BtaResourceKey<World> serverIntToDimKey(MinecraftServer server, int integerId) {
         return DimensionIntId.getServerMap(server).fromIntegerId(integerId);
     }
 

@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.render.context_management;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
@@ -23,25 +23,25 @@ public class StaticFieldsSwappingManager<Context> {
     private final Supplier<Context> contextConstructor;
 
     public static class ContextRecord<Ctx> {
-        public ResourceKey<World> dimension;
+        public BtaResourceKey<World> dimension;
         public Ctx context;
 
         //sometimes the static fields contain the latest context
         //and our context object contains out-dated info
         public boolean isHoldingLatestContext = false;
 
-        public ContextRecord(ResourceKey<World> dimension, Ctx context, boolean isHoldingLatestContext) {
+        public ContextRecord(BtaResourceKey<World> dimension, Ctx context, boolean isHoldingLatestContext) {
             this.dimension = dimension;
             this.context = context;
             this.isHoldingLatestContext = isHoldingLatestContext;
         }
     }
 
-    private ResourceKey<World> outerDimension;
+    private BtaResourceKey<World> outerDimension;
     private Stack<ContextRecord<Context>> swappedContext = new Stack<>();
 
     //this will be managed by other classes
-    public final Map<ResourceKey<World>, ContextRecord<Context>> contextMap = new HashMap<>();
+    public final Map<BtaResourceKey<World>, ContextRecord<Context>> contextMap = new HashMap<>();
 
     public StaticFieldsSwappingManager(
         Consumer<Context> copyFromObject,
@@ -60,7 +60,7 @@ public class StaticFieldsSwappingManager<Context> {
         return !swappedContext.empty();
     }
 
-    public void setOuterDimension(ResourceKey<World> dim) {
+    public void setOuterDimension(BtaResourceKey<World> dim) {
         Validate.isTrue(!isSwapped());
 
         outerDimension = dim;
@@ -74,7 +74,7 @@ public class StaticFieldsSwappingManager<Context> {
         });
     }
 
-    public ResourceKey<World> getCurrentDimension() {
+    public BtaResourceKey<World> getCurrentDimension() {
         if (swappedContext.empty()) {
             Validate.notNull(outerDimension);
             return outerDimension;
@@ -84,8 +84,8 @@ public class StaticFieldsSwappingManager<Context> {
         }
     }
 
-    public void pushSwapping(ResourceKey<World> newDimension) {
-        ResourceKey<World> currentDimension = getCurrentDimension();
+    public void pushSwapping(BtaResourceKey<World> newDimension) {
+        BtaResourceKey<World> currentDimension = getCurrentDimension();
 
         ContextRecord<Context> oldContext = contextMap.get(currentDimension);
         ContextRecord<Context> newContext = contextMap.computeIfAbsent(newDimension, k -> {
@@ -110,7 +110,7 @@ public class StaticFieldsSwappingManager<Context> {
         transferDataFromObjectToStaticFields(innerContext);
     }
 
-    public void swapAndInvoke(ResourceKey<World> newDimension, Runnable func) {
+    public void swapAndInvoke(BtaResourceKey<World> newDimension, Runnable func) {
         pushSwapping(newDimension);
         func.run();
         popSwapping();
@@ -145,11 +145,11 @@ public class StaticFieldsSwappingManager<Context> {
     }
 
     //called when player teleports
-    public void updateOuterDimensionAndChangeContext(ResourceKey<World> newDimension) {
+    public void updateOuterDimensionAndChangeContext(BtaResourceKey<World> newDimension) {
         Validate.isTrue(!isSwapped());
         Validate.notNull(outerDimension);
 
-        ResourceKey<World> oldDimension = this.outerDimension;
+        BtaResourceKey<World> oldDimension = this.outerDimension;
 
         transferDataFromStaticFieldsToObject(contextMap.get(oldDimension));
 

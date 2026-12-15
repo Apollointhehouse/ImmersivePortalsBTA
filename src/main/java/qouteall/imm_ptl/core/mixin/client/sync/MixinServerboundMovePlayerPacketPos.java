@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.apache.commons.lang3.Validate;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,7 +23,7 @@ public class MixinServerboundMovePlayerPacketPos {
             return;
         }
 
-        ResourceKey<World> playerDimension =
+        BtaResourceKey<World> playerDimension =
             ((IEPlayerMoveC2SPacket) this).ip_getPlayerDimension();
         Validate.notNull(playerDimension, "player dimension is null");
         buf.writeResourceKey(playerDimension);

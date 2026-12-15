@@ -5,10 +5,10 @@ import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +38,7 @@ public class DimStackManagement {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static DimStackInfo dimStackToApply = null;
-    public static Map<ResourceKey<World>, BlockState> bedrockReplacementMap = new HashMap<>();
+    public static Map<BtaResourceKey<World>, BlockState> bedrockReplacementMap = new HashMap<>();
 
     public static void init() {
         if (!isDimStackEnabled()) {
@@ -67,7 +67,7 @@ public class DimStackManagement {
 
         updateDimStackFromPresetInDedicatedServer(server);
 
-        Map<ResourceKey<World>, BlockState> bedrockReplacementMap = new HashMap<>();
+        Map<BtaResourceKey<World>, BlockState> bedrockReplacementMap = new HashMap<>();
 
         if (dimStackToApply != null) {
             for (DimStackEntry entry : dimStackToApply.entries) {
@@ -113,7 +113,7 @@ public class DimStackManagement {
 
     private static void updateBedrockReplacementFromStorage(MinecraftServer server) {
         // do not mutate the old map to avoid data race
-        Map<ResourceKey<World>, BlockState> newMap = new HashMap<>();
+        Map<BtaResourceKey<World>, BlockState> newMap = new HashMap<>();
         for (World world : server.getAllLevels()) {
             BlockState replacement = GlobalPortalStorage.get(world).bedrockReplacement;
             newMap.put(world.dimension(), replacement);
@@ -140,7 +140,7 @@ public class DimStackManagement {
         BlockState replacement = bedrockReplacementMap.get(world.dimension());
 
         if (replacement != null) {
-            BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+            TilePos.MutableTilePos mutable = new TilePos.MutableTilePos();
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     for (int y = chunk.getMinBuildHeight(); y < chunk.getMaxBuildHeight(); y++) {
@@ -159,12 +159,12 @@ public class DimStackManagement {
         }
     }
 
-    private static Collection<ResourceKey<World>> collectDimStackCandidateWhenServerRunning(
+    private static Collection<BtaResourceKey<World>> collectDimStackCandidateWhenServerRunning(
         MinecraftServer server
     ) {
-        LinkedHashSet<ResourceKey<World>> result = new LinkedHashSet<>(server.levelKeys());
+        LinkedHashSet<BtaResourceKey<World>> result = new LinkedHashSet<>(server.levelKeys());
 
-        Collection<ResourceKey<World>> extra =
+        Collection<BtaResourceKey<World>> extra =
             DimensionStackAPI.DIMENSION_STACK_CANDIDATE_COLLECTION_EVENT
                 .invoker().getExtraDimensionKeys(
                     server.registryAccess(), server.getWorldData().worldGenOptions()
@@ -191,7 +191,7 @@ public class DimStackManagement {
     public static class RemoteCallables {
         @Environment(EnvType.CLIENT)
         public static void clientOpenScreen(List<String> dimensions) {
-            List<ResourceKey<World>> dimensionList =
+            List<BtaResourceKey<World>> dimensionList =
                 dimensions.stream().map(Helper::dimIdToKey).collect(Collectors.toList());
 
             DimStackGuiController controller = new DimStackGuiController(

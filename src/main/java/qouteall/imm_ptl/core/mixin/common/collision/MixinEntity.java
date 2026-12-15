@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common.collision;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.util.helper.MathHelper;
@@ -70,7 +70,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
     private Vector3d position;
 
     @Shadow
-    private BlockPos blockPosition;
+    private TilePos TilePosition;
 
     @Shadow
     private ChunkPos chunkPosition;
@@ -220,7 +220,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
         Entity this_ = (Entity) (Object) this;
         if (collidingPortal != null) {
             if (collidingPortal.getNormal().y > 0) {
-                BlockPos remoteLandingPos = BlockPos.containing(
+                TilePos remoteLandingPos = TilePos.containing(
                     collidingPortal.transformPoint(this_.position())
                 );
 
@@ -324,16 +324,16 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
             int bx = MathHelper.floor(x);
             int by = MathHelper.floor(y);
             int bz = MathHelper.floor(z);
-            if (bx != this.blockPosition.getX()
-                || by != this.blockPosition.getY()
-                || bz != this.blockPosition.getZ()
+            if (bx != this.TilePosition.getX()
+                || by != this.TilePosition.getY()
+                || bz != this.TilePosition.getZ()
             ) {
-                this.blockPosition = new BlockPos(bx, by, bz);
+                this.TilePosition = new TilePos(bx, by, bz);
                 this.inBlockState = null;
                 if (SectionPos.blockToSectionCoord(bx) != this.chunkPosition.x
                     || SectionPos.blockToSectionCoord(bz) != this.chunkPosition.z
                 ) {
-                    this.chunkPosition = new ChunkPos(this.blockPosition);
+                    this.chunkPosition = new ChunkPos(this.TilePosition);
                 }
             }
         }

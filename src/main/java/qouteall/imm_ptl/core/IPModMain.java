@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.core.InteractionResult;
 import net.minecraft.core.entity.EntityType;
 import org.slf4j.Logger;
@@ -152,14 +152,14 @@ public class IPModMain {
         ipConfig.onConfigChanged();
     }
 
-    public static void registerBlocks(BiConsumer<ResourceLocation, PortalPlaceholderBlock> regFunc) {
+    public static void registerBlocks(BiConsumer<BtaResourceLocation, PortalPlaceholderBlock> regFunc) {
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "nether_portal_block"),
             PortalPlaceholderBlock.instance
         );
     }
 
-    public static void registerEntityTypes(BiConsumer<ResourceLocation, EntityType<?>> regFunc) {
+    public static void registerEntityTypes(BiConsumer<BtaResourceLocation, EntityType<?>> regFunc) {
 
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "portal"),

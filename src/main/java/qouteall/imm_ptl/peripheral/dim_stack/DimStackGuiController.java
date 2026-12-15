@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.apache.commons.lang3.Validate;
 import qouteall.imm_ptl.core.portal.global_portals.VerticalConnectingPortal;
@@ -27,12 +27,12 @@ public class DimStackGuiController {
     public final DimStackScreen view;
     private boolean hasConflict = false;
 
-    private final Supplier<List<ResourceKey<World>>> dimensionListSupplier;
+    private final Supplier<List<BtaResourceKey<World>>> dimensionListSupplier;
     private final Consumer<DimStackInfo> finishCallback;
 
     public DimStackGuiController(
         Screen parentScreen,
-        Supplier<List<ResourceKey<World>>> dimensionListSupplier,
+        Supplier<List<BtaResourceKey<World>>> dimensionListSupplier,
         Consumer<DimStackInfo> finishCallback
     ) {
         this.parentScreen = parentScreen;
@@ -191,7 +191,7 @@ public class DimStackGuiController {
         }
     }
 
-    public List<ResourceKey<World>> getDimensionList() {
+    public List<BtaResourceKey<World>> getDimensionList() {
         return dimensionListSupplier.get();
     }
 

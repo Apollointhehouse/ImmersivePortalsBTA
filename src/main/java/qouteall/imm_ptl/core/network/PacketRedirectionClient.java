@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.core.world.World;
 import qouteall.imm_ptl.core.ClientWorldLoader;
@@ -29,7 +29,7 @@ public class PacketRedirectionClient {
      * {@link MixinMinecraft_RedirectedPacket}
      * This is also used in networking threads.
      */
-    public static final ThreadLocal<ResourceKey<World>> clientTaskRedirection =
+    public static final ThreadLocal<BtaResourceKey<World>> clientTaskRedirection =
         ThreadLocal.withInitial(() -> null);
 
     public static boolean getIsProcessingRedirectedMessage() {
@@ -49,10 +49,10 @@ public class PacketRedirectionClient {
     ) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft.isSameThread()) {
-            ResourceKey<World> dimension = DimensionIntId.getClientMap()
+            BtaResourceKey<World> dimension = DimensionIntId.getClientMap()
                 .fromIntegerId(dimensionIntId);
 
-            ResourceKey<World> oldTaskRedirection = clientTaskRedirection.get();
+            BtaResourceKey<World> oldTaskRedirection = clientTaskRedirection.get();
             clientTaskRedirection.set(dimension);
 
             try {
@@ -87,11 +87,11 @@ public class PacketRedirectionClient {
      */
     @Deprecated
     public static void old_handleRedirectedPacket(
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         Packet<ClientGamePacketListener> packet,
         ClientGamePacketListener handler
     ) {
-        ResourceKey<World> oldTaskRedirection = clientTaskRedirection.get();
+        BtaResourceKey<World> oldTaskRedirection = clientTaskRedirection.get();
         clientTaskRedirection.set(dimension);
 
         try {

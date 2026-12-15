@@ -2,9 +2,9 @@ package qouteall.imm_ptl.core.block_manipulation;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.util.Tuple;
 import net.minecraft.core.world.BlockGetter;
 import net.minecraft.core.world.ClipContext;
@@ -28,7 +28,7 @@ import java.util.function.Supplier;
 public class BlockManipulationClient {
     private static final Minecraft client = Minecraft.getMinecraft();
 
-    public static ResourceKey<World> remotePointedDim;
+    public static BtaResourceKey<World> remotePointedDim;
     public static HitResult remoteHitResult;
 
     public static boolean isPointingToPortal() {
@@ -46,7 +46,7 @@ public class BlockManipulationClient {
     private static BlockHitResult createMissedHitResult(Vector3d from, Vector3d to) {
         Vector3d dir = to.subtract(from).normalize();
 
-        return BlockHitResult.miss(to, Direction.getNearest(dir.x, dir.y, dir.z), BlockPos.containing(to));
+        return BlockHitResult.miss(to, Direction.getNearest(dir.x, dir.y, dir.z), TilePos.containing(to));
     }
 
     private static boolean hitResultIsMissedOrNull(HitResult bhr) {
@@ -96,7 +96,7 @@ public class BlockManipulationClient {
         }
 
         if (client.hitResult instanceof BlockHitResult) {
-            BlockPos hitPos = ((BlockHitResult) client.hitResult).getBlockPos();
+            TilePos hitPos = ((BlockHitResult) client.hitResult).getTilePos();
             if (client.level.getBlockState(hitPos).getBlock() == PortalPlaceholderBlock.instance) {
                 return 23333;
             }
@@ -108,7 +108,7 @@ public class BlockManipulationClient {
     private static void updateTargetedBlockThroughPortal(
         Vector3d cameraPos,
         Vector3d viewVector,
-        ResourceKey<World> playerDimension,
+        BtaResourceKey<World> playerDimension,
         double beginDistance,
         double endDistance,
         Portal portal
@@ -134,8 +134,8 @@ public class BlockManipulationClient {
         remoteHitResult = BlockGetter.traverseBlocks(
             from, to,
             context,
-            (rayTraceContext, blockPos) -> {
-                BlockState blockState = world.getBlockState(blockPos);
+            (rayTraceContext, TilePos) -> {
+                BlockState blockState = world.getBlockState(TilePos);
 
                 if (blockState.getBlock() == PortalPlaceholderBlock.instance) {
                     return null;
@@ -144,19 +144,19 @@ public class BlockManipulationClient {
                     return null;
                 }
 
-                FluidState fluidState = world.getFluidState(blockPos);
+                FluidState fluidState = world.getFluidState(TilePos);
                 Vector3d start = rayTraceContext.getFrom();
                 Vector3d end = rayTraceContext.getTo();
 
                 //correct the start pos to avoid being considered inside block
                 Vector3d correctedStart = start.subtract(end.subtract(start).scale(0.0015));
 //                Vec3d correctedStart = start;
-                VoxelShape solidShape = rayTraceContext.getBlockShape(blockState, world, blockPos);
+                VoxelShape solidShape = rayTraceContext.getBlockShape(blockState, world, TilePos);
                 BlockHitResult blockHitResult = world.clipWithInteractionOverride(
-                    correctedStart, end, blockPos, solidShape, blockState
+                    correctedStart, end, TilePos, solidShape, blockState
                 );
-                VoxelShape fluidShape = rayTraceContext.getFluidShape(fluidState, world, blockPos);
-                BlockHitResult fluidHitResult = fluidShape.clip(start, end, blockPos);
+                VoxelShape fluidShape = rayTraceContext.getFluidShape(fluidState, world, TilePos);
+                BlockHitResult fluidHitResult = fluidShape.clip(start, end, TilePos);
                 double d = blockHitResult == null ? Double.MAX_VALUE :
                     rayTraceContext.getFrom().distanceToSqr(blockHitResult.getLocation());
                 double e = fluidHitResult == null ? Double.MAX_VALUE :
@@ -168,7 +168,7 @@ public class BlockManipulationClient {
                 return BlockHitResult.miss(
                     rayTraceContext.getTo(),
                     Direction.getNearest(vec3d.x, vec3d.y, vec3d.z),
-                    BlockPos.containing(rayTraceContext.getTo())
+                    TilePos.containing(rayTraceContext.getTo())
                 );
             }
         );
@@ -177,13 +177,13 @@ public class BlockManipulationClient {
             remoteHitResult = new BlockHitResult(
                 remoteHitResult.getLocation(),
                 Direction.DOWN,
-                ((BlockHitResult) remoteHitResult).getBlockPos(),
+                ((BlockHitResult) remoteHitResult).getTilePos(),
                 ((BlockHitResult) remoteHitResult).isInside()
             );
         }
 
         if (remoteHitResult != null) {
-            if (!world.getBlockState(((BlockHitResult) remoteHitResult).getBlockPos()).isAir()) {
+            if (!world.getBlockState(((BlockHitResult) remoteHitResult).getTilePos()).isAir()) {
                 client.hitResult = createMissedHitResult(from, to);
                 remotePointedDim = portal.getDestDim();
             }
@@ -205,7 +205,7 @@ public class BlockManipulationClient {
         HitResult effectiveHitResult;
 
         if (transformHitResult && (remoteHitResult instanceof BlockHitResult blockHitResult)) {
-            Tuple<BlockHitResult, ResourceKey<World>> r =
+            Tuple<BlockHitResult, BtaResourceKey<World>> r =
                 BlockManipulationServer.getHitResultForPlacing(remoteWorld, blockHitResult);
             effectiveHitResult = r.getA();
             remoteWorld = ClientWorldLoader.getWorld(r.getB());
@@ -238,9 +238,9 @@ public class BlockManipulationClient {
         if (remoteHitResult instanceof BlockHitResult blockHitResult) {
             return "Point:%s %d %d %d".formatted(
                 remotePointedDim.location(),
-                blockHitResult.getBlockPos().getX(),
-                blockHitResult.getBlockPos().getY(),
-                blockHitResult.getBlockPos().getZ()
+                blockHitResult.getTilePos().getX(),
+                blockHitResult.getTilePos().getY(),
+                blockHitResult.getTilePos().getZ()
             );
         }
         else {

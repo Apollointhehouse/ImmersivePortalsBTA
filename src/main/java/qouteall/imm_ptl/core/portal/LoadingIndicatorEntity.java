@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.entity.player.PlayerLocal;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.particles.ParticleTypes;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -34,10 +34,10 @@ public class LoadingIndicatorEntity extends Entity {
     private static final EntityDataAccessor<Component> TEXT = SynchedEntityData.defineId(
         LoadingIndicatorEntity.class, EntityDataSerializers.COMPONENT
     );
-    private static final EntityDataAccessor<BlockPos> BOX_LOW_POS = SynchedEntityData.defineId(
+    private static final EntityDataAccessor<TilePos> BOX_LOW_POS = SynchedEntityData.defineId(
         LoadingIndicatorEntity.class, EntityDataSerializers.BLOCK_POS
     );
-    private static final EntityDataAccessor<BlockPos> BOX_HIGH_POS = SynchedEntityData.defineId(
+    private static final EntityDataAccessor<TilePos> BOX_HIGH_POS = SynchedEntityData.defineId(
         LoadingIndicatorEntity.class, EntityDataSerializers.BLOCK_POS
     );
 
@@ -67,7 +67,7 @@ public class LoadingIndicatorEntity extends Entity {
         addParticles();
 
         if (tickCount > 40) {
-            LocalPlayer player = Minecraft.getMinecraft().player;
+            PlayerLocal player = Minecraft.getMinecraft().player;
 
             if (player != null &&
                 player.level() == level() &&
@@ -83,7 +83,7 @@ public class LoadingIndicatorEntity extends Entity {
         int num = tickCount < 100 ? 50 : 20;
 
         IntBox box = getBox();
-        BlockPos size = box.getSize();
+        TilePos size = box.getSize();
         RandomSource random = level().getRandom();
 
         for (int i = 0; i < num; i++) {
@@ -108,8 +108,8 @@ public class LoadingIndicatorEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(TEXT, Component.literal("Loading..."));
-        builder.define(BOX_LOW_POS, BlockPos.ZERO);
-        builder.define(BOX_HIGH_POS, BlockPos.ZERO);
+        builder.define(BOX_LOW_POS, TilePos.ZERO);
+        builder.define(BOX_HIGH_POS, TilePos.ZERO);
     }
 
     @Override

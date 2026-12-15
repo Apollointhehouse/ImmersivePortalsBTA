@@ -5,9 +5,9 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerProfile;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.GameType;
@@ -44,7 +44,7 @@ public class RenderStates {
 
     public static int frameIndex = 0;
 
-    public static ResourceKey<World> originalPlayerDimension;
+    public static BtaResourceKey<World> originalPlayerDimension;
     public static Vector3d originalPlayerPos = Vector3d.ZERO;
     public static Vector3d originalPlayerLastTickPos = Vector3d.ZERO;
     public static GameType originalGameMode;
@@ -56,7 +56,7 @@ public class RenderStates {
      */
     private static float partialTick = 0;
 
-    public static Set<ResourceKey<World>> renderedDimensions = new HashSet<>();
+    public static Set<BtaResourceKey<World>> renderedDimensions = new HashSet<>();
     public static List<List<WeakReference<Portal>>> lastPortalRenderInfos = new ArrayList<>();
     public static List<List<WeakReference<Portal>>> portalRenderInfos = new ArrayList<>();
     public static int portalsRenderedThisFrame = 0;// mixins to sodium use that
@@ -224,7 +224,7 @@ public class RenderStates {
         return portalRenderInfos.size();
     }
 
-    public static boolean isDimensionRendered(ResourceKey<World> dimensionType) {
+    public static boolean isDimensionRendered(BtaResourceKey<World> dimensionType) {
         if (dimensionType == originalPlayerDimension) {
             return true;
         }
@@ -259,7 +259,7 @@ public class RenderStates {
         List<String> result = new ArrayList<>();
         result.add("Rendered Portals: " + lastPortalRenderInfos.size());
 
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         if (player != null) {
             Portal collidingPortal = ((IEEntity) player).ip_getCollidingPortal();
             if (collidingPortal != null) {

@@ -24,7 +24,7 @@ public class MixinBlockEntityRenderDispatcher {
 //            PortalLike renderingPortal = PortalRendering.getRenderingPortal();
 //            if (renderingPortal instanceof Portal portal) {
 //                boolean canRender = portal.getPortalShape()
-//                    .shouldRenderInside(portal, new AABB(blockEntity.getBlockPos()));
+//                    .shouldRenderInside(portal, new AABB(blockEntity.getTilePos()));
 //                if (!canRender) {
 //                    ci.cancel();
 //                }

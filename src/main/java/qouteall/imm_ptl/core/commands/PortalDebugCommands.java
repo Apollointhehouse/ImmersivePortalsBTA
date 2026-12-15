@@ -11,14 +11,14 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.arguments.coordinates.TilePosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.DistanceManager;
@@ -251,7 +251,7 @@ public class PortalDebugCommands {
                 .executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
 
-                    ChunkPos center = new ChunkPos(BlockPos.containing(player.position()));
+                    ChunkPos center = new ChunkPos(TilePos.containing(player.position()));
 
                     invokeEraseChunk(
                         player.level(), center,
@@ -267,7 +267,7 @@ public class PortalDebugCommands {
 
                             ServerPlayer player = context.getSource().getPlayerOrException();
 
-                            ChunkPos center = new ChunkPos(BlockPos.containing(player.position()));
+                            ChunkPos center = new ChunkPos(TilePos.containing(player.position()));
 
                             invokeEraseChunk(
                                 player.level(), center,
@@ -360,11 +360,11 @@ public class PortalDebugCommands {
         builder.then(Commands.literal("report_chunk_at")
             .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
             .then(Commands.argument("dim", DimensionArgument.dimension())
-                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .then(Commands.argument("pos", TilePosArgument.TilePos())
                     .executes(context -> {
                         World world = DimensionArgument.getDimension(context, "dim");
                         ServerPlayer player = context.getSource().getPlayerOrException();
-                        BlockPos pos = BlockPosArgument.getBlockPos(context, "pos");
+                        TilePos pos = TilePosArgument.getTilePos(context, "pos");
                         ChunkPos chunkPos = new ChunkPos(pos);
 
                         doReportChunkStatus(chunkPos.x, chunkPos.z, world, player);
@@ -383,7 +383,7 @@ public class PortalDebugCommands {
                     String.format(
                         "On Server %s %s removal:%s added:%s age:%s",
                         player.level().dimension().location(),
-                        player.blockPosition(),
+                        player.TilePosition(),
                         player.getRemovalReason(),
                         player.level().getEntity(player.getId()) != null,
                         player.tickCount
@@ -578,9 +578,9 @@ public class PortalDebugCommands {
             .requires(serverCommandSource -> serverCommandSource.hasPermission(3))
             .executes(context -> {
                 RegistryAccess.Frozen registryAccess = MiscHelper.getServer().registryAccess();
-                Registry<Biome> biomes = registryAccess.registryOrThrow(Registries.BIOME);
+                Registry<Biome> biomes = registryAccess.registryOrThrow(BtaRegistries.BIOME);
                 Map<String, Integer> map = new HashMap<>();
-                for (Map.Entry<ResourceKey<Biome>, Biome> entry : biomes.entrySet()) {
+                for (Map.Entry<BtaResourceKey<Biome>, Biome> entry : biomes.entrySet()) {
                     String strId = entry.getKey().location().toString();
                     int intId = biomes.getId(entry.getValue());
                     map.put(strId, intId);
@@ -600,10 +600,10 @@ public class PortalDebugCommands {
 //            .literal("print_biome_list")
 //            .requires(serverCommandSource -> serverCommandSource.hasPermission(3))
 //            .executes(context -> {
-//                Registry<Biome> biomes = MiscHelper.getServer().registryAccess().registryOrThrow(Registries.BIOME);
+//                Registry<Biome> biomes = MiscHelper.getServer().registryAccess().registryOrThrow(BtaRegistries.BIOME);
 //
 //                StringBuilder builder1 = new StringBuilder();
-//                for (ResourceLocation resourceLocation : biomes.keySet()) {
+//                for (BtaResourceLocation resourceLocation : biomes.keySet()) {
 //                    builder1.append("\"");
 //                    builder1.append(resourceLocation);
 //                    builder1.append("\",\n");
@@ -665,7 +665,7 @@ public class PortalDebugCommands {
             .literal("report_air")
             .executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
-                BlockState blockState = player.level().getBlockState(player.blockPosition());
+                BlockState blockState = player.level().getBlockState(player.TilePosition());
 
                 context.getSource().sendSuccess(
                     () -> blockState.getBlock().getName(),
@@ -804,7 +804,7 @@ public class PortalDebugCommands {
             for (int z = 0; z < 16; z++) {
                 for (int y = yStart; y < yEnd; y++) {
                     world.setBlockAndUpdate(
-                        new BlockPos(
+                        new TilePos(
                             chunkPos.getMinBlockX() + x,
                             y,
                             chunkPos.getMinBlockZ() + z

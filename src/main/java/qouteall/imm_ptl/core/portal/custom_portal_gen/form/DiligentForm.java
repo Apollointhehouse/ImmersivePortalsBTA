@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.World;
 import net.minecraft.core.block.Block;
@@ -50,8 +50,8 @@ public class DiligentForm extends AbstractDiligentForm {
 
     @Override
     public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
-        for (BlockPos blockPos : toShape.frameAreaWithCorner) {
-            toWorld.setBlockAndUpdate(blockPos, toFrameBlock.defaultBlockState());
+        for (TilePos TilePos : toShape.frameAreaWithCorner) {
+            toWorld.setBlockAndUpdate(TilePos, toFrameBlock.defaultBlockState());
         }
     }
 

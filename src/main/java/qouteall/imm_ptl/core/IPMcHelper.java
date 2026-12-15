@@ -194,7 +194,7 @@ public class IPMcHelper {
                 BlockHitResult.miss(
                     end,
                     Direction.getNearest(diff.x, diff.y, diff.z),
-                    BlockPos.containing(end)
+                    TilePos.containing(end)
                 ),
                 portals
             );

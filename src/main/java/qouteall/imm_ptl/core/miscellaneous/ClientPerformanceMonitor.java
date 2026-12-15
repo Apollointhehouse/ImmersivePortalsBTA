@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.miscellaneous;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.chunk_loading.PerformanceLevel;
 import qouteall.imm_ptl.core.commands.PortalDebugCommands;
@@ -77,7 +77,7 @@ public class ClientPerformanceMonitor {
     }
 
     private static void updateAndSend() {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         if (player == null) {
             return;
         }

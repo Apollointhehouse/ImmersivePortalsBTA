@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.IntTag;
@@ -76,8 +76,8 @@ public record FastBlockPortalShape(
         };
     }
 
-    public static BlockPos toWorldBlockPos(Direction.Axis axis, int coordOnAxis, int a, int b) {
-        return new BlockPos(
+    public static TilePos toWorldTilePos(Direction.Axis axis, int coordOnAxis, int a, int b) {
+        return new TilePos(
             toWorldX(axis, coordOnAxis, a, b),
             toWorldY(axis, coordOnAxis, a, b),
             toWorldZ(axis, coordOnAxis, a, b)
@@ -183,19 +183,19 @@ public record FastBlockPortalShape(
         }
 
         IntBox innerAreaBox = new IntBox(
-            toWorldBlockPos(axis, coordOnAxis, minA, minB),
-            toWorldBlockPos(axis, coordOnAxis, maxA, maxB)
+            toWorldTilePos(axis, coordOnAxis, minA, minB),
+            toWorldTilePos(axis, coordOnAxis, maxA, maxB)
         );
 
         IntBox totalAreaBox = new IntBox(
-            toWorldBlockPos(axis, coordOnAxis, minA - 1, minB - 1),
-            toWorldBlockPos(axis, coordOnAxis, maxA + 1, maxB + 1)
+            toWorldTilePos(axis, coordOnAxis, minA - 1, minB - 1),
+            toWorldTilePos(axis, coordOnAxis, maxA + 1, maxB + 1)
         );
 
         long firstFramePosAssemble = frame.iterator().nextLong();
         int baseA = getAFromAssemble(firstFramePosAssemble);
         int baseB = getBFromAssemble(firstFramePosAssemble);
-        BlockPos firstFramePos = toWorldBlockPos(axis, coordOnAxis, baseA, baseB);
+        TilePos firstFramePos = toWorldTilePos(axis, coordOnAxis, baseA, baseB);
 
         // subtract them by the base pos
         int[] localAreaBlockCoords = new int[areaBlockNum * 2];

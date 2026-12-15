@@ -8,12 +8,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.InteractionHand;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.world.World;
@@ -156,7 +156,7 @@ public class ClientPortalWandPortalDrag {
     private static boolean isUndoing = false;
 
     private static record DraggingContext(
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         @NotNull
         UUID portalId,
         @Nullable
@@ -190,7 +190,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     public static void onLeftClick() {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -248,7 +248,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     public static void onRightClick() {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -267,7 +267,7 @@ public class ClientPortalWandPortalDrag {
 
     public static void tick() {
         Minecraft minecraft = Minecraft.getMinecraft();
-        LocalPlayer player = minecraft.player;
+        PlayerLocal player = minecraft.player;
 
         if (player == null) {
             return;
@@ -289,7 +289,7 @@ public class ClientPortalWandPortalDrag {
 
     public static void updateDisplay() {
         Minecraft minecraft = Minecraft.getMinecraft();
-        LocalPlayer player = minecraft.player;
+        PlayerLocal player = minecraft.player;
 
         if (player == null) {
             return;
@@ -487,11 +487,11 @@ public class ClientPortalWandPortalDrag {
         renderedHeightLock.clearTarget();
     }
 
-    private static void handleDragging(LocalPlayer player, DraggingContext draggingContext) {
+    private static void handleDragging(PlayerLocal player, DraggingContext draggingContext) {
         Vector3d eyePos = player.getEyePosition(RenderStates.getPartialTick());
         Vector3d viewVec = player.getLookAngle();
 
-        ResourceKey<World> currDim = player.level().dimension();
+        BtaResourceKey<World> currDim = player.level().dimension();
 
         if (draggingContext.dimension != currDim) {
             stopDragging();
@@ -613,7 +613,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     private static void startDragging() {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -670,7 +670,7 @@ public class ClientPortalWandPortalDrag {
             lockWidth, lockHeight
         );
 
-        ResourceKey<World> currDim = player.level().dimension();
+        BtaResourceKey<World> currDim = player.level().dimension();
 
         Pair<Plane, MutableComponent> info = getPlayerFacingPlaneAligned(player, cursorPos, portal);
         Plane plane = info.getFirst();
@@ -715,7 +715,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     private static void onDrag(Vector3d cursorPos, DraggingContext draggingContext) {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -838,7 +838,7 @@ public class ClientPortalWandPortalDrag {
         MultiBufferSource.BufferSource bufferSource,
         double camX, double camY, double camZ
     ) {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -870,7 +870,7 @@ public class ClientPortalWandPortalDrag {
             Helper.secondToNano(0.5)
         );
 
-        ResourceKey<World> currDim = player.level().dimension();
+        BtaResourceKey<World> currDim = player.level().dimension();
 
         Vector3d cameraPos = new Vector3d(camX, camY, camZ);
 
@@ -1192,7 +1192,7 @@ public class ClientPortalWandPortalDrag {
             return;
         }
 
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;

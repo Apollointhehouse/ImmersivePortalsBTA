@@ -5,9 +5,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.world.World;
@@ -149,7 +149,7 @@ public class CrossPortalEntityRenderer {
             return;
         }
 
-        ResourceKey<World> clientDim = client.level.dimension();
+        BtaResourceKey<World> clientDim = client.level.dimension();
 
         for (Entity entity : collidedEntities.keySet()) {
             PortalCollisionHandler collisionHandler = ((IEEntity) entity).ip_getPortalCollisionHandler();
@@ -158,7 +158,7 @@ public class CrossPortalEntityRenderer {
                 for (PortalCollisionEntry e : collisionHandler.portalCollisions) {
                     Portal collidingPortal = e.portal;
                     if (!(collidingPortal instanceof Mirror)) {
-                        ResourceKey<World> projectionDimension = collidingPortal.getDestDim();
+                        BtaResourceKey<World> projectionDimension = collidingPortal.getDestDim();
                         if (clientDim == projectionDimension) {
                             renderProjectedEntity(entity, collidingPortal, matrixStack);
                         }
@@ -245,7 +245,7 @@ public class CrossPortalEntityRenderer {
             }
         }
 
-        if (entity instanceof LocalPlayer) {
+        if (entity instanceof PlayerLocal) {
             if (!IPGlobal.renderYourselfInPortal) {
                 return;
             }
@@ -298,7 +298,7 @@ public class CrossPortalEntityRenderer {
             );
 
             MultiBufferSource.BufferSource consumers = client.renderBuffers().bufferSource();
-            ((IEWorldRenderer) client.levelRenderer).ip_myRenderEntity(
+            ((IEWorldRenderer) client.WorldRenderer).ip_myRenderEntity(
                 entity,
                 newCameraPos.x, newCameraPos.y, newCameraPos.z,
                 RenderStates.getPartialTick(), matrixStack,
@@ -343,7 +343,7 @@ public class CrossPortalEntityRenderer {
         if (!WorldRenderInfo.isRendering()) {
             return false;
         }
-        LocalPlayer player = client.player;
+        PlayerLocal player = client.player;
         assert player != null;
 
         if (PortalRendering.isRendering()) {
@@ -380,7 +380,7 @@ public class CrossPortalEntityRenderer {
             }
 
             // client colliding portal update is not immediate
-            if (collidingPortal != null && !(entity instanceof LocalPlayer)) {
+            if (collidingPortal != null && !(entity instanceof PlayerLocal)) {
                 if (renderingPortal instanceof Portal) {
                     if (!Portal.isReversePortal(collidingPortal, ((Portal) renderingPortal))) {
                         Vector3d cameraPos = PortalRenderer.client.gameRenderer.getMainCamera().getPosition();
@@ -418,7 +418,7 @@ public class CrossPortalEntityRenderer {
     }
 
     public static Vector3d getRenderingCameraPos(Entity entity) {
-        if (entity instanceof LocalPlayer) {
+        if (entity instanceof PlayerLocal) {
             return RenderStates.originalPlayerPos.add(
                 McHelper.getEyeOffset(entity)
             );

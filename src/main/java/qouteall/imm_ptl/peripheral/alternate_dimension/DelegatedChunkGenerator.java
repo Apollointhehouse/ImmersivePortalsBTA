@@ -2,12 +2,12 @@ package qouteall.imm_ptl.peripheral.alternate_dimension;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.random.WeightedRandomList;
@@ -100,8 +100,8 @@ public abstract class DelegatedChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void addDebugScreenInfo(List<String> list, RandomState randomState, BlockPos blockPos) {
-        delegate.addDebugScreenInfo(list, randomState, blockPos);
+    public void addDebugScreenInfo(List<String> list, RandomState randomState, TilePos TilePos) {
+        delegate.addDebugScreenInfo(list, randomState, TilePos);
     }
 
     @Override
@@ -125,14 +125,14 @@ public abstract class DelegatedChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> getTypeNameForDataFixer() {
+    public Optional<BtaResourceKey<MapCodec<? extends ChunkGenerator>>> getTypeNameForDataFixer() {
         return delegate.getTypeNameForDataFixer();
     }
 
     @Nullable
     @Override
-    public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(World serverLevel, HolderSet<Structure> holderSet, BlockPos blockPos, int i, boolean bl) {
-        return delegate.findNearestMapStructure(serverLevel, holderSet, blockPos, i, bl);
+    public Pair<TilePos, Holder<Structure>> findNearestMapStructure(World serverLevel, HolderSet<Structure> holderSet, TilePos TilePos, int i, boolean bl) {
+        return delegate.findNearestMapStructure(serverLevel, holderSet, TilePos, i, bl);
     }
 
     @Override
@@ -146,8 +146,8 @@ public abstract class DelegatedChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public WeightedRandomList<MobSpawnSettings.SpawnerData> getMobsAt(Holder<Biome> holder, StructureManager structureManager, MobCategory mobCategory, BlockPos blockPos) {
-        return delegate.getMobsAt(holder, structureManager, mobCategory, blockPos);
+    public WeightedRandomList<MobSpawnSettings.SpawnerData> getMobsAt(Holder<Biome> holder, StructureManager structureManager, MobCategory mobCategory, TilePos TilePos) {
+        return delegate.getMobsAt(holder, structureManager, mobCategory, TilePos);
     }
 
     @Override

@@ -7,11 +7,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.world.World;
 import net.minecraft.core.util.phys.BlockHitResult;
@@ -100,12 +100,12 @@ public class ClientPortalWandPortalCreation {
     }
 
     public static void updateDisplay() {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         if (player == null) {
             return;
         }
 
-        ResourceKey<World> cursorLimitingDim = protoPortal.getCursorConstraintDim();
+        BtaResourceKey<World> cursorLimitingDim = protoPortal.getCursorConstraintDim();
 
         if (cursorLimitingDim != null && player.level().dimension() != cursorLimitingDim) {
             cursor.clearTarget();
@@ -188,7 +188,7 @@ public class ClientPortalWandPortalCreation {
      * {@link PortalWandInteraction.RemoteCallables#finishPortalCreation(ServerPlayer, ProtoPortal)}
      */
     public static void finish() {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         if (player == null) {
             return;
         }
@@ -222,13 +222,13 @@ public class ClientPortalWandPortalCreation {
         MultiBufferSource.BufferSource bufferSource,
         double camX, double camY, double camZ
     ) {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
         }
 
-        ResourceKey<World> currDim = player.level().dimension();
+        BtaResourceKey<World> currDim = player.level().dimension();
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         Vector3d cameraPos = new Vector3d(camX, camY, camZ);

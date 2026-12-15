@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.portal_generation;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,14 +29,14 @@ public class IntrinsicNetherPortalForm extends NetherPortalLikeForm {
 
     @Override
     public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
-        for (BlockPos blockPos : toShape.frameAreaWithCorner) {
-            toWorld.setBlockAndUpdate(blockPos, Blocks.OBSIDIAN.defaultBlockState());
+        for (TilePos TilePos : toShape.frameAreaWithCorner) {
+            toWorld.setBlockAndUpdate(TilePos, Blocks.OBSIDIAN.defaultBlockState());
         }
     }
 
     @Override
     public PortalGenInfo getNewPortalPlacement(
-        World toWorld, BlockPos toPos,
+        World toWorld, TilePos toPos,
         World fromWorld, BlockPortalShape fromShape,
         @Nullable Entity triggeringEntity
     ) {

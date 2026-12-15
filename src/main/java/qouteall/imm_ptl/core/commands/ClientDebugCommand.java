@@ -14,16 +14,16 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.entity.player.PlayerLocal;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.IntTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
@@ -265,7 +265,7 @@ public class ClientDebugCommand {
                 Minecraft client = Minecraft.getMinecraft();
                 client.execute(() -> {
                     client.level.getChunkSource().getLightEngine().updateSectionStatus(
-                        SectionPos.of(BlockPos.containing(client.player.position())),
+                        SectionPos.of(TilePos.containing(client.player.position())),
                         false
                     );
                 });
@@ -301,11 +301,11 @@ public class ClientDebugCommand {
                 server.execute(() -> {
                     ServerPlayer player = server.getPlayerList().getPlayers().get(0);
 
-                    BlockPos.betweenClosedStream(
-                        player.blockPosition().offset(-2, -2, -2),
-                        player.blockPosition().offset(2, 2, 2)
-                    ).forEach(blockPos -> {
-                        player.level().getLightEngine().checkBlock(blockPos);
+                    TilePos.betweenClosedStream(
+                        player.TilePosition().offset(-2, -2, -2),
+                        player.TilePosition().offset(2, 2, 2)
+                    ).forEach(TilePos -> {
+                        player.level().getLightEngine().checkBlock(TilePos);
                     });
                 });
                 return 0;
@@ -320,7 +320,7 @@ public class ClientDebugCommand {
 
                         ThreadedLevelLightEngine lightingProvider = (ThreadedLevelLightEngine) player.level().getLightEngine();
                         lightingProvider.lightChunk(
-                            player.level().getChunk(player.blockPosition()),
+                            player.level().getChunk(player.TilePosition()),
                             false
                         );
 //                    lightingProvider.light(
@@ -354,9 +354,9 @@ public class ClientDebugCommand {
             .literal("report_client_light_status")
             .executes(context -> {
                 Minecraft.getMinecraft().execute(() -> {
-                    LocalPlayer player = Minecraft.getMinecraft().player;
+                    PlayerLocal player = Minecraft.getMinecraft().player;
                     DataLayer lightSection = player.level().getLightEngine().getLayerListener(LightLayer.BLOCK).getDataLayerData(
-                        SectionPos.of(player.blockPosition())
+                        SectionPos.of(player.TilePosition())
                     );
                     if (lightSection != null) {
                         boolean uninitialized = lightSection.isEmpty();
@@ -393,7 +393,7 @@ public class ClientDebugCommand {
             .executes(context -> {
                 Minecraft.getMinecraft().execute(() -> {
                     ClientWorldLoader.disposeRenderHelpers();
-                    Minecraft.getMinecraft().levelRenderer.allChanged();
+                    Minecraft.getMinecraft().WorldRenderer.allChanged();
                 });
                 return 0;
             })
@@ -483,8 +483,8 @@ public class ClientDebugCommand {
                                     double y = DoubleArgumentType.getDouble(context, "y");
                                     double z = DoubleArgumentType.getDouble(context, "z");
 
-                                    ResourceKey<World> dimKey = ResourceKey.create(
-                                        Registries.DIMENSION,
+                                    BtaResourceKey<World> dimKey = BtaResourceKey.create(
+                                        BtaRegistries.DIMENSION,
                                         McHelper.newResourceLocation(dimId)
                                     );
                                     Vector3d pos = new Vector3d(x, y, z);
@@ -765,7 +765,7 @@ public class ClientDebugCommand {
     }
 
     public static class RemoteCallables {
-        public static void reportClientChunkLoadStatus(ResourceKey<World> dimension, int chunkX, int chunkZ) {
+        public static void reportClientChunkLoadStatus(BtaResourceKey<World> dimension, int chunkX, int chunkZ) {
             World world = ClientWorldLoader.getWorld(dimension);
             ChunkAccess chunk = world.getChunk(chunkX, chunkZ);
             CHelper.printChat(
@@ -775,13 +775,13 @@ public class ClientDebugCommand {
         }
 
         public static void reportClientPlayerStatus() {
-            LocalPlayer playerSP = Minecraft.getMinecraft().player;
+            PlayerLocal playerSP = Minecraft.getMinecraft().player;
 
             CHelper.printChat(
                 String.format(
                     "On Client %s %s removal:%s added:%s age:%s",
                     playerSP.level().dimension().location(),
-                    playerSP.blockPosition(),
+                    playerSP.TilePosition(),
                     playerSP.getRemovalReason(),
                     playerSP.level().getEntity(playerSP.getId()) != null,
                     playerSP.tickCount
@@ -850,11 +850,11 @@ public class ClientDebugCommand {
 
     public static class TestRemoteCallable {
         public static void serverToClient(
-            String str, int integer, double doubleNum, ResourceLocation identifier,
-            ResourceKey<World> dimension, ResourceKey<Biome> biomeKey,
-            BlockPos blockPos, Vector3d vec3d
+            String str, int integer, double doubleNum, BtaResourceLocation identifier,
+            BtaResourceKey<World> dimension, BtaResourceKey<Biome> biomeKey,
+            TilePos TilePos, Vector3d vec3d
         ) {
-            Helper.log(str + integer + doubleNum + identifier + dimension + biomeKey + blockPos + vec3d);
+            Helper.log(str + integer + doubleNum + identifier + dimension + biomeKey + TilePos + vec3d);
         }
 
         public static void clientToServer(
@@ -894,7 +894,7 @@ public class ClientDebugCommand {
                 "qouteall.imm_ptl.core.commands.ClientDebugCommand.TestRemoteCallable.serverToClient",
                 "string", 2, 3.5, McHelper.newResourceLocation("imm_ptl:oops"),
                 World.NETHER, Biomes.JUNGLE,
-                new BlockPos(3, 5, 4),
+                new TilePos(3, 5, 4),
                 new Vector3d(7, 4, 1)
             );
         });

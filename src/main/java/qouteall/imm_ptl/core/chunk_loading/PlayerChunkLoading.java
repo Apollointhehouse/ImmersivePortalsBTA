@@ -8,7 +8,7 @@ import net.fabricmc.fabric.impl.attachment.sync.AttachmentChange;
 import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ClientboundChunkBatchStartPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
@@ -43,7 +43,7 @@ public class PlayerChunkLoading {
     /**
      * Gets cleared in {@link ImmPtlChunkTracking#updateForPlayer(ServerPlayer)} and re-calculated
      */
-    public final Set<ResourceKey<World>> visibleDimensions = new ObjectOpenHashSet<>();
+    public final Set<BtaResourceKey<World>> visibleDimensions = new ObjectOpenHashSet<>();
 
     /**
      * Per-player chunk loaders. Added and removed via the API.

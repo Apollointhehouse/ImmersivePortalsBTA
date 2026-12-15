@@ -5,8 +5,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.core.world.World;
@@ -32,38 +32,38 @@ import java.util.Optional;
 
 public class AlternateDimensions {
 
-    public static final ResourceKey<DimensionType> SURFACE_TYPE = ResourceKey.create(
-        Registries.DIMENSION_TYPE,
+    public static final BtaResourceKey<DimensionType> SURFACE_TYPE = BtaResourceKey.create(
+        BtaRegistries.DIMENSION_TYPE,
         McHelper.newResourceLocation("immersive_portals:surface_type")
     );
 
-    public static final ResourceKey<DimensionType> SURFACE_TYPE_BRIGHT = ResourceKey.create(
-        Registries.DIMENSION_TYPE,
+    public static final BtaResourceKey<DimensionType> SURFACE_TYPE_BRIGHT = BtaResourceKey.create(
+        BtaRegistries.DIMENSION_TYPE,
         McHelper.newResourceLocation("immersive_portals:surface_type_bright")
     );
 
-    public static final ResourceKey<World> SKYLAND = ResourceKey.create(
-        Registries.DIMENSION,
+    public static final BtaResourceKey<World> SKYLAND = BtaResourceKey.create(
+        BtaRegistries.DIMENSION,
         McHelper.newResourceLocation("immersive_portals:skyland")
     );
 
-    public static final ResourceKey<World> BRIGHT_SKYLAND = ResourceKey.create(
-        Registries.DIMENSION,
+    public static final BtaResourceKey<World> BRIGHT_SKYLAND = BtaResourceKey.create(
+        BtaRegistries.DIMENSION,
         McHelper.newResourceLocation("immersive_portals:bright_skyland")
     );
 
-    public static final ResourceKey<World> CHAOS = ResourceKey.create(
-        Registries.DIMENSION,
+    public static final BtaResourceKey<World> CHAOS = BtaResourceKey.create(
+        BtaRegistries.DIMENSION,
         McHelper.newResourceLocation("immersive_portals:chaos")
     );
 
-    public static final ResourceKey<World> VOID = ResourceKey.create(
-        Registries.DIMENSION,
+    public static final BtaResourceKey<World> VOID = BtaResourceKey.create(
+        BtaRegistries.DIMENSION,
         McHelper.newResourceLocation("immersive_portals:void")
     );
 
-    public static final ResourceKey<World> BRIGHT_VOID = ResourceKey.create(
-        Registries.DIMENSION,
+    public static final BtaResourceKey<World> BRIGHT_VOID = BtaResourceKey.create(
+        BtaRegistries.DIMENSION,
         McHelper.newResourceLocation("immersive_portals:bright_void")
     );
 
@@ -184,31 +184,31 @@ public class AlternateDimensions {
     }
 
     public static boolean isAlternateDimension(World world) {
-        ResourceKey<DimensionType> dimensionTypeId = world.dimensionTypeRegistration().unwrapKey().orElseThrow();
+        BtaResourceKey<DimensionType> dimensionTypeId = world.dimensionTypeRegistration().unwrapKey().orElseThrow();
         return dimensionTypeId == SURFACE_TYPE
             || dimensionTypeId == SURFACE_TYPE_BRIGHT;
     }
 
     public static ChunkGenerator createSkylandGenerator(RegistryAccess rm, long seed) {
         return NormalSkylandGenerator.create(
-            rm.registryOrThrow(Registries.BIOME).asLookup(),
-            rm.registryOrThrow(Registries.DENSITY_FUNCTION).asLookup(),
-            rm.registryOrThrow(Registries.NOISE).asLookup(),
-            rm.registryOrThrow(Registries.NOISE_SETTINGS).asLookup(),
-            rm.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).asLookup(),
+            rm.registryOrThrow(BtaRegistries.BIOME).asLookup(),
+            rm.registryOrThrow(BtaRegistries.DENSITY_FUNCTION).asLookup(),
+            rm.registryOrThrow(BtaRegistries.NOISE).asLookup(),
+            rm.registryOrThrow(BtaRegistries.NOISE_SETTINGS).asLookup(),
+            rm.registryOrThrow(BtaRegistries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).asLookup(),
             seed
         );
     }
 
     public static ChunkGenerator createErrorTerrainGenerator(long seed, RegistryAccess rm) {
         return ErrorTerrainGenerator.create(
-            rm.registryOrThrow(Registries.BIOME).asLookup(),
-            rm.registryOrThrow(Registries.NOISE_SETTINGS).asLookup()
+            rm.registryOrThrow(BtaRegistries.BIOME).asLookup(),
+            rm.registryOrThrow(BtaRegistries.NOISE_SETTINGS).asLookup()
         );
     }
 
     public static ChunkGenerator createVoidGenerator(RegistryAccess rm) {
-        Registry<Biome> biomeRegistry = rm.registryOrThrow(Registries.BIOME);
+        Registry<Biome> biomeRegistry = rm.registryOrThrow(BtaRegistries.BIOME);
 
         Holder.Reference<Biome> plainsHolder = biomeRegistry.getHolderOrThrow(Biomes.PLAINS);
 

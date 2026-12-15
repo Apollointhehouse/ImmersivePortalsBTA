@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal;
 
 import com.mojang.nbt.tags.CompoundTag;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
@@ -16,9 +16,9 @@ import qouteall.q_misc_util.my_util.DQuaternion;
  * Note: does not contain mirroring information.
  */
 public class PortalState {
-    public final ResourceKey<World> fromWorld;
+    public final BtaResourceKey<World> fromWorld;
     public final Vector3d fromPos;
-    public final ResourceKey<World> toWorld;
+    public final BtaResourceKey<World> toWorld;
     public final Vector3d toPos;
     public final double scaling;
     public final DQuaternion rotation;
@@ -29,8 +29,8 @@ public class PortalState {
     public final boolean isMirror;
 
     public PortalState(
-        ResourceKey<World> fromWorld, Vector3d fromPos,
-        ResourceKey<World> toWorld, Vector3d toPos,
+        BtaResourceKey<World> fromWorld, Vector3d fromPos,
+        BtaResourceKey<World> toWorld, Vector3d toPos,
         double scaling, DQuaternion rotation, DQuaternion orientation,
         double width, double height
     ) {
@@ -48,7 +48,7 @@ public class PortalState {
     }
 
     public PortalState(
-        ResourceKey<World> fromWorld, Vector3d fromPos, ResourceKey<World> toWorld, Vector3d toPos,
+        BtaResourceKey<World> fromWorld, Vector3d fromPos, BtaResourceKey<World> toWorld, Vector3d toPos,
         double scaling, DQuaternion rotation, DQuaternion orientation,
         double width, double height, double thickness,
         boolean isMirror
@@ -101,8 +101,8 @@ public class PortalState {
     }
 
     public static PortalState fromTag(CompoundTag tag) {
-        ResourceKey<World> fromWorld = Helper.dimIdToKey(tag.getString("fromWorld"));
-        ResourceKey<World> toWorld = Helper.dimIdToKey(tag.getString("toWorld"));
+        BtaResourceKey<World> fromWorld = Helper.dimIdToKey(tag.getString("fromWorld"));
+        BtaResourceKey<World> toWorld = Helper.dimIdToKey(tag.getString("toWorld"));
         Vector3d fromPos = Helper.getVec3d(tag, "fromPos");
         Vector3d toPos = Helper.getVec3d(tag, "toPos");
         double scaling = tag.getDouble("scaling");
@@ -121,8 +121,8 @@ public class PortalState {
     public static PortalState interpolate(
         PortalState a, PortalState b, double progress, boolean inverseScale
     ) {
-        Validate.isTrue(a.fromWorld == b.fromWorld);
-        Validate.isTrue(a.toWorld == b.toWorld);
+        Validate.isTrue(a.fromWorld.equals(b.fromWorld));
+        Validate.isTrue(a.toWorld.equals(b.toWorld));
 
         return new PortalState(
             a.fromWorld,

@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.peripheral.dim_stack;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
@@ -21,13 +21,13 @@ public class DimStackEntry {
     public boolean connectsPrevious = true;
     public boolean connectsNext = true;
 
-    public DimStackEntry(ResourceKey<World> dimension) {
+    public DimStackEntry(BtaResourceKey<World> dimension) {
         this.dimensionIdStr = dimension.location().toString();
     }
 
     public DimStackEntry() {}
 
-    public ResourceKey<World> getDimension() {
+    public BtaResourceKey<World> getDimension() {
         Validate.notNull(dimensionIdStr);
         return Helper.dimIdToKey(dimensionIdStr);
     }

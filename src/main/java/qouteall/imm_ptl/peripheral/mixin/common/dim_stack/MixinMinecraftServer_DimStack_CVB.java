@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.peripheral.mixin.common.dim_stack;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -18,11 +18,11 @@ import java.util.Map;
 @Mixin(MinecraftServer.class)
 public abstract class MixinMinecraftServer_DimStack_CVB {
     @Shadow
-    public abstract World getLevel(ResourceKey<World> dimensionType);
+    public abstract World getLevel(BtaResourceKey<World> dimensionType);
 
     @Shadow
     @Final
-    private Map<ResourceKey<World>, World> levels;
+    private Map<BtaResourceKey<World>, World> levels;
 
     @Inject(
         method = "Lnet/minecraft/server/MinecraftServer;createLevels(Lnet/minecraft/server/level/progress/ChunkProgressListener;)V",

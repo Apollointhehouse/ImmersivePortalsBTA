@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.chunk_loading;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.world.GameRules;
@@ -20,7 +20,7 @@ public class WorldInfoSender {
             server.getProfiler().push("portal_send_world_info");
             if (McHelper.getServerGameTime() % 100 == 42) {
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    Set<ResourceKey<World>> visibleDimensions = ImmPtlChunkTracking.getVisibleDimensions(player);
+                    Set<BtaResourceKey<World>> visibleDimensions = ImmPtlChunkTracking.getVisibleDimensions(player);
 
                     // sync overworld status when the player is not in overworld
                     if (player.level().dimension() != World.OVERWORLD) {
@@ -45,7 +45,7 @@ public class WorldInfoSender {
 
     //send the daytime and weather info to player when player is in nether
     public static void sendWorldInfo(ServerPlayer player, World world) {
-        ResourceKey<World> remoteDimension = world.dimension();
+        BtaResourceKey<World> remoteDimension = world.dimension();
 
         PacketRedirection.sendRedirectedMessage(
             player,

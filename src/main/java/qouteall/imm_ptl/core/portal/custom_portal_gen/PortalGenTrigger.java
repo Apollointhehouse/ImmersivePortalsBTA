@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.item.Item;
 import net.minecraft.core.item.context.UseOnContext;
@@ -94,7 +94,7 @@ public abstract class PortalGenTrigger {
 
     static {
         codecRegistry = new MappedRegistry<>(
-            ResourceKey.createRegistryKey(McHelper.newResourceLocation("imm_ptl:custom_portal_gen_trigger")),
+            BtaResourceKey.createRegistryKey(McHelper.newResourceLocation("imm_ptl:custom_portal_gen_trigger")),
             Lifecycle.stable()
         );
 

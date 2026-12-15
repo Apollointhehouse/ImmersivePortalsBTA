@@ -3,7 +3,7 @@ package qouteall.q_misc_util.my_util;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.math.OctahedralGroup;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.world.block.Rotation;
@@ -71,12 +71,12 @@ public enum AARotation {
         quaternion = matrix.toQuaternion();
     }
 
-    public BlockPos transform(Vec3i vec) {
+    public TilePos transform(Vec3i vec) {
         return matrix.transform(vec);
     }
 
     public Direction transformDirection(Direction direction) {
-        BlockPos transformedVec = transform(direction.getNormal());
+        TilePos transformedVec = transform(direction.getNormal());
         return Direction.fromDelta(
             transformedVec.getX(),
             transformedVec.getY(),

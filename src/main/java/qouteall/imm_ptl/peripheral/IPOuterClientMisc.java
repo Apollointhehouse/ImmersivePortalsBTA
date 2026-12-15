@@ -5,7 +5,7 @@ import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.Nullable;
@@ -97,7 +97,7 @@ public class IPOuterClientMisc {
         }
 
         Portal.CLIENT_PORTAL_SPAWN_EVENT.register(p -> {
-            LocalPlayer player = Minecraft.getMinecraft().player;
+            PlayerLocal player = Minecraft.getMinecraft().player;
 
             if (!outerConfig.wikiInformed) {
                 if (player != null && player.isCreative()) {

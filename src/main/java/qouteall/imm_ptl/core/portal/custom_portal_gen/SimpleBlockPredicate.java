@@ -7,10 +7,10 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.block.Block;
 import net.minecraft.core.block.Blocks;
@@ -92,7 +92,7 @@ public class SimpleBlockPredicate implements Predicate<BlockState> {
             }
             String str = stringValue.result().get();
 
-            Optional<HolderGetter<Block>> optionalGetter = registryOps.getter(Registries.BLOCK);
+            Optional<HolderGetter<Block>> optionalGetter = registryOps.getter(BtaRegistries.BLOCK);
             if (optionalGetter.isEmpty()) {
                 return DataResult.error(() -> "Missing block registry");
             }
@@ -102,24 +102,26 @@ public class SimpleBlockPredicate implements Predicate<BlockState> {
                 // also handle block tag ids that start with #
                 String blockTagIdStr = str.substring(1);
 
-                DataResult<ResourceLocation> bockTagRl = ResourceLocation.read(blockTagIdStr);
-                if (bockTagRl.result().isEmpty()) {
+                Optional<BtaResourceLocation> blockTagLocation =
+                    BtaResourceLocation.tryParse(blockTagIdStr);
+                if (blockTagLocation.isEmpty()) {
                     return DataResult.error(() -> "Invalid block tag id:" + blockTagIdStr);
                 }
-                ResourceLocation resourceLocation = bockTagRl.result().get();
+                BtaResourceLocation resourceLocation = blockTagLocation.get();
 
-                TagKey<Block> tagKey = TagKey.create(Registries.BLOCK, resourceLocation);
+                TagKey<Block> tagKey = TagKey.create(BtaRegistries.BLOCK, resourceLocation);
                 return DataResult.success(Pair.of(
                     new SimpleBlockPredicate(str, tagKey),
                     ops.empty()
                 ), Lifecycle.stable());
             }
 
-            DataResult<ResourceLocation> rl = ResourceLocation.read(str);
-            if (rl.result().isEmpty()) {
+            Optional<BtaResourceLocation> resourceLocationResult =
+                BtaResourceLocation.tryParse(str);
+            if (resourceLocationResult.isEmpty()) {
                 return DataResult.error(() -> "Invalid resource location:" + str);
             }
-            ResourceLocation resourceLocation = rl.result().get();
+            BtaResourceLocation resourceLocation = resourceLocationResult.get();
 
             if (resourceLocation.toString().equals("minecraft:air")) {
                 // make it able to match cave air and void air
@@ -130,10 +132,10 @@ public class SimpleBlockPredicate implements Predicate<BlockState> {
             }
 
             Optional<Holder.Reference<Block>> blockRef =
-                getter.get(ResourceKey.create(Registries.BLOCK, resourceLocation));
+                getter.get(BtaResourceKey.create(BtaRegistries.BLOCK, resourceLocation));
 
             if (blockRef.isEmpty()) {
-                TagKey<Block> tagKey = TagKey.create(Registries.BLOCK, resourceLocation);
+                TagKey<Block> tagKey = TagKey.create(BtaRegistries.BLOCK, resourceLocation);
                 return DataResult.success(Pair.of(
                     new SimpleBlockPredicate(str, tagKey), ops.empty()
                 ), Lifecycle.stable());

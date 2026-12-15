@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.client.multiworld_awareness;
 
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.resources.sounds.BiomeAmbientSoundsHandler;
 import net.minecraft.core.world.biome.BiomeManager;
 import org.spongepowered.asm.mixin.Final;
@@ -20,7 +20,7 @@ public class MixinBiomeAmbientSoundPlayer {
 
     @Shadow
     @Final
-    private LocalPlayer player;
+    private PlayerLocal player;
 
     // change the biomeAccess field when player dimension changes
     @Inject(method = "Lnet/minecraft/client/resources/sounds/BiomeAmbientSoundsHandler;tick()V", at = @At("HEAD"))

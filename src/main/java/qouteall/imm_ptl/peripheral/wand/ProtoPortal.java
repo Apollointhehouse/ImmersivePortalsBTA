@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
@@ -75,7 +75,7 @@ public class ProtoPortal {
     }
 
     @Nullable
-    public ResourceKey<World> getCursorConstraintDim() {
+    public BtaResourceKey<World> getCursorConstraintDim() {
         if (firstSide != null && !firstSide.isComplete()) {
             return firstSide.dimension;
         }
@@ -115,7 +115,7 @@ public class ProtoPortal {
         return null;
     }
 
-    public boolean tryPlaceCursor(ResourceKey<World> dimension, Vector3d pos) {
+    public boolean tryPlaceCursor(BtaResourceKey<World> dimension, Vector3d pos) {
         if (firstSide == null) {
             firstSide = new ProtoPortalSide(dimension, pos);
             return true;

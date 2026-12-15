@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.client.sync;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.core.world.World;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,7 +28,7 @@ public abstract class MixinMinecraft_RedirectedPacket extends ReentrantBlockable
     private void onCreateTask(Runnable runnable, CallbackInfoReturnable<Runnable> cir) {
         Minecraft this_ = (Minecraft) (Object) this;
 
-        ResourceKey<World> redirectedDimension = PacketRedirectionClient.clientTaskRedirection.get();
+        BtaResourceKey<World> redirectedDimension = PacketRedirectionClient.clientTaskRedirection.get();
         if (redirectedDimension != null) {
             Runnable newRunnable = () -> {
                 ClientWorldLoader.withSwitchedWorldFailSoft(redirectedDimension, runnable);

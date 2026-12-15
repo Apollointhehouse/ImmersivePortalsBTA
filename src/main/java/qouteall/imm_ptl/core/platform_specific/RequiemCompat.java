@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.entity.Mob;
 import net.minecraft.core.entity.player.Player;
@@ -65,7 +65,7 @@ public class RequiemCompat {
             return;
         }
 
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         Mob possessedEntity = getPossessedEntity(player);
         if (possessedEntity != null) {
             if (possessedEntity.level() != player.level()) {

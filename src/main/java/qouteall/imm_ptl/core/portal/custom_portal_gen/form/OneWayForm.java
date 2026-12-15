@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.Entity;
@@ -56,7 +56,7 @@ public class OneWayForm extends PortalGenForm {
     @Override
     public boolean perform(
         CustomPortalGeneration cpg, World fromWorld,
-        BlockPos startingPos, World toWorld, @Nullable Entity triggeringEntity
+        TilePos startingPos, World toWorld, @Nullable Entity triggeringEntity
     ) {
 
         if (!NetherPortalGeneration.checkPortalGeneration(fromWorld, startingPos)) {
@@ -73,7 +73,7 @@ public class OneWayForm extends PortalGenForm {
         }
 
         // clear the area
-        for (BlockPos areaPos : fromShape.area) {
+        for (TilePos areaPos : fromShape.area) {
             fromWorld.setBlockAndUpdate(areaPos, Blocks.AIR.defaultBlockState());
         }
 

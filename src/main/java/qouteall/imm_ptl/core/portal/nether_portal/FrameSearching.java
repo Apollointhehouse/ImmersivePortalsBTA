@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal.nether_portal;
 
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.current.util.BlockState;
 import net.minecraft.core.world.chunk.LevelChunkSection;
@@ -29,7 +29,7 @@ public class FrameSearching {
     public static <T> void startSearchingPortalFrameAsync(
         FastBlockAccess region,
         int regionRadius,
-        BlockPos centerPoint,
+        TilePos centerPoint,
         Predicate<BlockState> framePredicate,
         FrameSearchingFunc<T> matchShape,
         Consumer<T> onFound,
@@ -67,7 +67,7 @@ public class FrameSearching {
     public static <T> T searchPortalFrame(
         FastBlockAccess region,
         int regionRadius,
-        BlockPos centerPoint,
+        TilePos centerPoint,
         Predicate<BlockState> framePredicate,
         FrameSearchingFunc<T> matchShape
     ) {
@@ -140,7 +140,7 @@ public class FrameSearching {
 
     private static List<ChunkPos> getChunksFromNearToFar(
         FastBlockAccess region,
-        BlockPos centerPoint,
+        TilePos centerPoint,
         int regionRadius
     ) {
 

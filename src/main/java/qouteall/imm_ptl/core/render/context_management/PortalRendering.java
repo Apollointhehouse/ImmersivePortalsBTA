@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.render.context_management;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.util.phys.BlockHitResult;
 import net.minecraft.core.util.phys.HitResult;
 import org.joml.Vector3d;
@@ -163,11 +163,11 @@ public class PortalRendering {
             }
 
             if ((hitResult instanceof BlockHitResult blockHitResult) && hitResult.getType() == HitResult.Type.BLOCK) {
-                BlockPos blockPos = blockHitResult.getBlockPos();
+                TilePos TilePos = blockHitResult.getTilePos();
                 Plane innerClipping = renderingPortal.getInnerClipping();
                 if (innerClipping != null) {
                     boolean roughlyInside = innerClipping.move(-0.1)
-                        .isPointOnPositiveSide(Vector3d.atCenterOf(blockPos));
+                        .isPointOnPositiveSide(Vector3d.atCenterOf(TilePos));
                     return roughlyInside;
                 }
             }

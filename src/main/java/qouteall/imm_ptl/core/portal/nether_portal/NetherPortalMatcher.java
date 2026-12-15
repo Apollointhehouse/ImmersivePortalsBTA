@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal.nether_portal;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.world.LevelAccessor;
@@ -18,14 +18,14 @@ import java.util.stream.IntStream;
 public class NetherPortalMatcher {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private static boolean isAir(LevelAccessor world, BlockPos pos) {
+    private static boolean isAir(LevelAccessor world, TilePos pos) {
         return world.isEmptyBlock(pos);
     }
 
     static IntBox findVerticalPortalPlacement(
-        BlockPos areaSize,
+        TilePos areaSize,
         LevelAccessor world,
-        BlockPos searchingCenter
+        TilePos searchingCenter
     ) {
 
         int maxY = McHelper.getMaxContentYExclusive(world);
@@ -33,7 +33,7 @@ public class NetherPortalMatcher {
 
         // search for place on ground, with 6 spacing, range 8
         IntBox airCube = getAirCubeOnGround(
-            areaSize, new BlockPos(6, 0, 6), world, searchingCenter,
+            areaSize, new TilePos(6, 0, 6), world, searchingCenter,
             8, true,
             64, maxY
         );
@@ -41,7 +41,7 @@ public class NetherPortalMatcher {
         if (airCube == null) {
             // search for place on ground, with 2 spacing, range 10
             airCube = getAirCubeOnGround(
-                areaSize, new BlockPos(2, 0, 2), world, searchingCenter,
+                areaSize, new TilePos(2, 0, 2), world, searchingCenter,
                 10, true,
                 64, maxY
             );
@@ -50,7 +50,7 @@ public class NetherPortalMatcher {
         if (airCube == null) {
             // search for anywhere, which 2 spacing, range 10
             airCube = getAirCubeOnGround(
-                areaSize, new BlockPos(2, 0, 2), world, searchingCenter,
+                areaSize, new TilePos(2, 0, 2), world, searchingCenter,
                 10, false,
                 minY, maxY
             );
@@ -74,8 +74,8 @@ public class NetherPortalMatcher {
 
     }
 
-    private static IntBox expandFromBottomCenter(IntBox box, BlockPos spacing) {
-        BlockPos boxSize = box.getSize();
+    private static IntBox expandFromBottomCenter(IntBox box, TilePos spacing) {
+        TilePos boxSize = box.getSize();
 
         return box.getAdjusted(
             -spacing.getX() / 2, 0, -spacing.getZ() / 2,
@@ -84,18 +84,18 @@ public class NetherPortalMatcher {
     }
 
     private static IntBox getAirCubeOnGround(
-        BlockPos areaSize,
-        BlockPos ambientSpaceReserved,
+        TilePos areaSize,
+        TilePos ambientSpaceReserved,
         LevelAccessor world,
-        BlockPos searchingCenter,
+        TilePos searchingCenter,
         int findingRadius,
         boolean solidGround,
         int startY,
         int endY
     ) {
-        Predicate<BlockPos> isAirOnGroundPredicate =
-            blockPos -> solidGround ? isAirOnSolidGround(world, blockPos) :
-                isAirOnGround(world, blockPos);
+        Predicate<TilePos> isAirOnGroundPredicate =
+            TilePos -> solidGround ? isAirOnSolidGround(world, TilePos) :
+                isAirOnGround(world, TilePos);
 
         return BlockTraverse.searchColumned(
             searchingCenter.getX(), searchingCenter.getZ(), findingRadius,
@@ -125,9 +125,9 @@ public class NetherPortalMatcher {
 
     //make it possibly generate above ground
     static IntBox findHorizontalPortalPlacement(
-        BlockPos areaSize,
+        TilePos areaSize,
         LevelAccessor world,
-        BlockPos searchingCenter
+        TilePos searchingCenter
     ) {
         IntBox result = findHorizontalPortalPlacementWithVerticalSpaceReserved(
             areaSize, world, searchingCenter,
@@ -149,13 +149,13 @@ public class NetherPortalMatcher {
     }
 
     private static IntBox findHorizontalPortalPlacementWithVerticalSpaceReserved(
-        BlockPos areaSize,
+        TilePos areaSize,
         LevelAccessor world,
-        BlockPos searchingCenter,
+        TilePos searchingCenter,
         int verticalSpaceReserve,
         int findingRadius
     ) {
-        BlockPos growVertically = new BlockPos(
+        TilePos growVertically = new TilePos(
             areaSize.getX(),
             verticalSpaceReserve,
             areaSize.getZ()
@@ -179,20 +179,20 @@ public class NetherPortalMatcher {
         return !blockState.isAir();
     }
 
-    private static boolean isAirOnSolidGround(LevelAccessor world, BlockPos blockPos) {
-        return world.isEmptyBlock(blockPos) &&
-            isSolidGroundBlock(world.getBlockState(blockPos.offset(0, -1, 0)));
+    private static boolean isAirOnSolidGround(LevelAccessor world, TilePos TilePos) {
+        return world.isEmptyBlock(TilePos) &&
+            isSolidGroundBlock(world.getBlockState(TilePos.offset(0, -1, 0)));
     }
 
-    private static boolean isAirOnGround(LevelAccessor world, BlockPos blockPos) {
-        return world.isEmptyBlock(blockPos) &&
-            isGroundBlock(world.getBlockState(blockPos.offset(0, -1, 0)));
+    private static boolean isAirOnGround(LevelAccessor world, TilePos TilePos) {
+        return world.isEmptyBlock(TilePos) &&
+            isGroundBlock(world.getBlockState(TilePos.offset(0, -1, 0)));
     }
 
     public static IntBox findCubeAirAreaAtAnywhere(
-        BlockPos areaSize,
+        TilePos areaSize,
         LevelAccessor world,
-        BlockPos searchingCenter,
+        TilePos searchingCenter,
         int findingRadius
     ) {
         return BlockTraverse.searchColumned(
@@ -226,13 +226,13 @@ public class NetherPortalMatcher {
 
     public static boolean isAllAir(LevelAccessor world, IntBox box) {
         boolean roughTest = Arrays.stream(box.getEightVertices()).allMatch(
-            blockPos -> isAir(world, blockPos)
+            TilePos -> isAir(world, TilePos)
         );
         if (!roughTest) {
             return false;
         }
         return box.stream().allMatch(
-            blockPos -> isAir(world, blockPos)
+            TilePos -> isAir(world, TilePos)
         );
     }
 

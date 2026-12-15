@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +31,7 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
     @Override
     public boolean perform(
         CustomPortalGeneration cpg,
-        World fromWorld, BlockPos startingPos,
+        World fromWorld, TilePos startingPos,
         World toWorld,
         @Nullable Entity triggeringEntity
     ) {
@@ -62,12 +62,12 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
 
         // clear the area
         if (generateFrameIfNotFound) {
-            for (BlockPos areaPos : fromShape.area) {
+            for (TilePos areaPos : fromShape.area) {
                 fromWorld.setBlockAndUpdate(areaPos, Blocks.AIR.defaultBlockState());
             }
         }
 
-        BlockPos toPos = cpg.mapPosition(fromShape.innerAreaBox.getCenter(), fromWorld, toWorld);
+        TilePos toPos = cpg.mapPosition(fromShape.innerAreaBox.getCenter(), fromWorld, toWorld);
 
         FrameSearching.FrameSearchingFunc<PortalGenInfo> frameMatchingFunc =
             getFrameMatchingFunc(fromWorld, toWorld, fromShape);
@@ -144,7 +144,7 @@ public abstract class NetherPortalLikeForm extends PortalGenForm {
 
     @Nullable
     public PortalGenInfo getNewPortalPlacement(
-        World toWorld, BlockPos toPos,
+        World toWorld, TilePos toPos,
         World fromWorld, BlockPortalShape fromShape,
         @Nullable Entity triggeringEntity
     ) {

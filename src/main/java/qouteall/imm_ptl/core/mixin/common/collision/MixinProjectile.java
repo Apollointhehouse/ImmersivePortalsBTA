@@ -40,7 +40,7 @@ public abstract class MixinProjectile extends MixinEntity {
 //    protected void onHit(HitResult hitResult, CallbackInfo ci) {
 //        Entity this_ = (Entity) (Object) this;
 //        if (hitResult instanceof BlockHitResult) {
-//            Block hittingBlock = this_.level().getBlockState(((BlockHitResult) hitResult).getBlockPos()).getBlock();
+//            Block hittingBlock = this_.level().getBlockState(((BlockHitResult) hitResult).getTilePos()).getBlock();
 //            if (hitResult.getType() == HitResult.Type.BLOCK &&
 //                hittingBlock == PortalPlaceholderBlock.instance
 //            ) {

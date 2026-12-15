@@ -2,10 +2,10 @@ package qouteall.imm_ptl.core.teleportation;
 
 import com.mojang.logging.LogUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -159,7 +159,7 @@ public class ServerTeleportationManager {
 
     public void onPlayerTeleportedInClient(
         ServerPlayer player,
-        ResourceKey<World> dimensionBefore,
+        BtaResourceKey<World> dimensionBefore,
         Vector3d eyePosBeforeTeleportation,
         UUID portalId
     ) {
@@ -192,7 +192,7 @@ public class ServerTeleportationManager {
 
             notifyChasersForPlayer(player, portal);
 
-            ResourceKey<World> dimensionTo = portal.getDestDim();
+            BtaResourceKey<World> dimensionTo = portal.getDestDim();
             Vector3d newEyePos = portal.transformPoint(eyePosBeforeTeleportation);
 
             recordLastPosition(player, dimensionBefore, oldFeetPos);
@@ -227,7 +227,7 @@ public class ServerTeleportationManager {
 
     private @Nullable Portal findPortal(
         MinecraftServer server,
-        ResourceKey<World> dimensionBefore, UUID portalId
+        BtaResourceKey<World> dimensionBefore, UUID portalId
     ) {
         World originalWorld = server.getLevel(dimensionBefore);
 
@@ -252,7 +252,7 @@ public class ServerTeleportationManager {
         return null;
     }
 
-    public void recordLastPosition(ServerPlayer player, ResourceKey<World> dim, Vector3d pos) {
+    public void recordLastPosition(ServerPlayer player, BtaResourceKey<World> dim, Vector3d pos) {
         lastPosition.put(
             player, new WithDim<>(dim, pos)
         );
@@ -263,7 +263,7 @@ public class ServerTeleportationManager {
      */
     private @Nullable String validatePlayerTeleportationAndGetReason(
         ServerPlayer player,
-        ResourceKey<World> dimensionBefore,
+        BtaResourceKey<World> dimensionBefore,
         Vector3d posBefore,
         Portal portal
     ) {
@@ -297,7 +297,7 @@ public class ServerTeleportationManager {
 
     public static boolean canPlayerReachPos(
         ServerPlayer player,
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         Vector3d pos
     ) {
         Vector3d playerPos = player.position();
@@ -322,13 +322,13 @@ public class ServerTeleportationManager {
         }
         return canPlayerReachPos(
             player, world.dimension(),
-            Vector3d.atCenterOf(blockEntity.getBlockPos())
+            Vector3d.atCenterOf(blockEntity.getTilePos())
         );
     }
 
     public void teleportPlayer(
         ServerPlayer player,
-        ResourceKey<World> dimensionTo,
+        BtaResourceKey<World> dimensionTo,
         Vector3d newEyePos
     ) {
         MinecraftServer server = player.server;
@@ -358,7 +358,7 @@ public class ServerTeleportationManager {
     }
 
     public void forceTeleportPlayer(
-        ServerPlayer player, ResourceKey<World> dimensionTo, Vector3d newPos
+        ServerPlayer player, BtaResourceKey<World> dimensionTo, Vector3d newPos
     ) {
         forceTeleportPlayer(
             player, dimensionTo, newPos, true
@@ -366,7 +366,7 @@ public class ServerTeleportationManager {
     }
 
     public void forceTeleportPlayer(
-        ServerPlayer player, ResourceKey<World> dimensionTo, Vector3d newPos,
+        ServerPlayer player, BtaResourceKey<World> dimensionTo, Vector3d newPos,
         boolean sendPacket
     ) {
         if (IPConfig.getConfig().serverTeleportLogging) {
@@ -614,7 +614,7 @@ public class ServerTeleportationManager {
     @SuppressWarnings({"resource", "UnnecessaryLocalVariable"})
     public Entity changeEntityDimension(
         Entity entity,
-        ResourceKey<World> toDimension,
+        BtaResourceKey<World> toDimension,
         Vector3d newEyePos,
         boolean recreateEntity
     ) {
@@ -679,7 +679,7 @@ public class ServerTeleportationManager {
 
     public Entity teleportVehicleAcrossDimensions(
         Entity entity,
-        ResourceKey<World> toDimension,
+        BtaResourceKey<World> toDimension,
         Vector3d newEyePos
     ) {
         // avoid sending the remove entity packet
@@ -738,7 +738,7 @@ public class ServerTeleportationManager {
 
     @SuppressWarnings("unchecked")
     public static <E extends Entity> E teleportRegularEntityTo(
-        E entity, ResourceKey<World> targetDim, Vector3d targetPos
+        E entity, BtaResourceKey<World> targetDim, Vector3d targetPos
     ) {
         if (entity.level().dimension() == targetDim) {
             entity.moveTo(
@@ -813,7 +813,7 @@ public class ServerTeleportationManager {
                 else {
                     @Nullable
                     Path path = chaser.getNavigation().createPath(
-                        BlockPos.containing(targetPos), 0
+                        TilePos.containing(targetPos), 0
                     );
                     chaser.getNavigation().moveTo(path, 1);
                 }
@@ -831,7 +831,7 @@ public class ServerTeleportationManager {
         for (ServerPlayer player : players) {
             if (player.level().dimension() == world.dimension()) {
                 World overWorld = McHelper.getOverWorldOnServer();
-                BlockPos spawnPos = overWorld.getSharedSpawnPos();
+                TilePos spawnPos = overWorld.getSharedSpawnPos();
 
                 forceTeleportPlayer(
                     player, World.OVERWORLD, Vector3d.atCenterOf(spawnPos)

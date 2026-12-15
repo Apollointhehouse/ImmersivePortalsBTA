@@ -4,7 +4,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.FogRenderer;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import qouteall.imm_ptl.core.ClientWorldLoader;
@@ -49,7 +49,7 @@ public class FogRendererContext {
         swappingManager.resetChecks();
         if (ClientWorldLoader.getIsInitialized()) {
             ClientWorldLoader.getClientWorlds().forEach(world -> {
-                ResourceKey<World> dimension = world.dimension();
+                BtaResourceKey<World> dimension = world.dimension();
                 swappingManager.contextMap.computeIfAbsent(
                     dimension,
                     k -> new StaticFieldsSwappingManager.ContextRecord<>(
@@ -71,7 +71,7 @@ public class FogRendererContext {
 
         World oldWorld = client.level;
 
-        ResourceKey<World> newWorldKey = destWorld.dimension();
+        BtaResourceKey<World> newWorldKey = destWorld.dimension();
 
         swappingManager.contextMap.computeIfAbsent(
             newWorldKey,
@@ -108,7 +108,7 @@ public class FogRendererContext {
         }
     }
 
-    public static void onPlayerTeleport(ResourceKey<World> from, ResourceKey<World> to) {
+    public static void onPlayerTeleport(BtaResourceKey<World> from, BtaResourceKey<World> to) {
         swappingManager.updateOuterDimensionAndChangeContext(to);
     }
 

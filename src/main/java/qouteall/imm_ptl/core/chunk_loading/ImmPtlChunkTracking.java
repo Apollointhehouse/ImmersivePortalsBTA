@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerChunkCache;
@@ -77,7 +77,7 @@ public class ImmPtlChunkTracking {
 
     public static class PlayerWatchRecord {
         public final ServerPlayer player;
-        public final ResourceKey<World> dimension;
+        public final BtaResourceKey<World> dimension;
         public final long chunkPos;
         public int lastWatchGeneration;
         public int distanceToSource;
@@ -88,7 +88,7 @@ public class ImmPtlChunkTracking {
         // as the client can calculate light from block data
 
         public PlayerWatchRecord(
-            ServerPlayer player, ResourceKey<World> dimension,
+            ServerPlayer player, BtaResourceKey<World> dimension,
             long chunkPos, int lastWatchGeneration,
             int distanceToSource, boolean isLoadedToPlayer,
             boolean isBoundary
@@ -118,7 +118,7 @@ public class ImmPtlChunkTracking {
 
     // Every chunk has a list of watching records
     private static final Map<
-        ResourceKey<World>,
+        BtaResourceKey<World>,
         Long2ObjectOpenHashMap<
             Object2ObjectOpenHashMap<ServerPlayer, PlayerWatchRecord>>> chunkWatchRecords =
         new Object2ObjectOpenHashMap<>();
@@ -131,7 +131,7 @@ public class ImmPtlChunkTracking {
     private static int generationCounter = 0;
 
     private static Long2ObjectOpenHashMap<Object2ObjectOpenHashMap<ServerPlayer, PlayerWatchRecord>>
-    getDimChunkWatchRecords(ResourceKey<World> dimension) {
+    getDimChunkWatchRecords(BtaResourceKey<World> dimension) {
         return chunkWatchRecords.computeIfAbsent(dimension, k -> new Long2ObjectOpenHashMap<>());
     }
 
@@ -175,7 +175,7 @@ public class ImmPtlChunkTracking {
         MinecraftServer server = player.server;
 
         for (ChunkLoader chunkLoader : chunkLoaders) {
-            ResourceKey<World> dimension = chunkLoader.dimension();
+            BtaResourceKey<World> dimension = chunkLoader.dimension();
             var chunkRecordMap = getDimChunkWatchRecords(dimension);
 
             World world = server.getLevel(dimension);
@@ -238,7 +238,7 @@ public class ImmPtlChunkTracking {
 
     private static void purge(
         MinecraftServer server,
-        Object2ObjectOpenHashMap<ResourceKey<World>, LongOpenHashSet> additionalLoadedChunks
+        Object2ObjectOpenHashMap<BtaResourceKey<World>, LongOpenHashSet> additionalLoadedChunks
     ) {
         // purge chunk watch records
         chunkWatchRecords.forEach((dimension, chunkRecords) -> {
@@ -284,7 +284,7 @@ public class ImmPtlChunkTracking {
         playerInfoMap.entrySet().removeIf(e -> e.getKey().isRemoved());
 
         for (World world : server.getAllLevels()) {
-            ResourceKey<World> dimension = world.dimension();
+            BtaResourceKey<World> dimension = world.dimension();
 
             @Nullable LongOpenHashSet additional = additionalLoadedChunks.get(dimension);
             @Nullable var watchRecs =
@@ -327,12 +327,12 @@ public class ImmPtlChunkTracking {
         return defaultDelayUnloadGenerations;
     }
 
-    private static Object2ObjectOpenHashMap<ResourceKey<World>, LongOpenHashSet> refreshAdditionalChunkLoaders(MinecraftServer server) {
-        Object2ObjectOpenHashMap<ResourceKey<World>, LongOpenHashSet> additionalLoadedChunks =
+    private static Object2ObjectOpenHashMap<BtaResourceKey<World>, LongOpenHashSet> refreshAdditionalChunkLoaders(MinecraftServer server) {
+        Object2ObjectOpenHashMap<BtaResourceKey<World>, LongOpenHashSet> additionalLoadedChunks =
             new Object2ObjectOpenHashMap<>();
 
         additionalChunkLoaders.removeIf(chunkLoader -> {
-            ResourceKey<World> dimension = chunkLoader.dimension();
+            BtaResourceKey<World> dimension = chunkLoader.dimension();
             World world = server.getLevel(dimension);
 
             if (world == null) {
@@ -346,7 +346,7 @@ public class ImmPtlChunkTracking {
 
             chunkLoader.foreachChunkPos(new ChunkLoader.ChunkPosConsumer() {
                 @Override
-                public void consume(ResourceKey<World> dimension, int x, int z, int distanceToSource) {
+                public void consume(BtaResourceKey<World> dimension, int x, int z, int distanceToSource) {
                     long chunkPos = ChunkPos.asLong(x, z);
                     dimTicketManager.markForLoading(chunkPos, distanceToSource, generationCounter);
                     set.add(chunkPos);
@@ -400,7 +400,7 @@ public class ImmPtlChunkTracking {
 
     public static boolean isPlayerWatchingChunk(
         ServerPlayer player,
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         int x, int z,
         Predicate<PlayerWatchRecord> predicate
     ) {
@@ -426,7 +426,7 @@ public class ImmPtlChunkTracking {
 
     public static boolean isPlayerWatchingChunk(
         ServerPlayer player,
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         int x, int z
     ) {
         return isPlayerWatchingChunk(player, dimension, x, z, r -> true);
@@ -434,7 +434,7 @@ public class ImmPtlChunkTracking {
 
     public static boolean isPlayerWatchingChunkWithinRadius(
         ServerPlayer player,
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         int x, int z,
         int radiusBlocks
     ) {
@@ -454,7 +454,7 @@ public class ImmPtlChunkTracking {
      * Note when update should also check {@link qouteall.imm_ptl.core.mixin.common.other_sync.MixinPlayerList}
      */
     public static Stream<ServerPlayer> getPlayersViewingChunk(
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         int x, int z
     ) {
         var records = getWatchRecordForChunk(dimension, x, z);
@@ -465,7 +465,7 @@ public class ImmPtlChunkTracking {
     }
 
     public static List<ServerPlayer> getPlayersViewingChunk(
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         int x, int z,
         boolean boundaryOnly
     ) {
@@ -492,7 +492,7 @@ public class ImmPtlChunkTracking {
     // Note all PlayerWatchRecord taken from it are valid
     @Nullable
     public static Object2ObjectOpenHashMap<ServerPlayer, PlayerWatchRecord> getWatchRecordForChunk(
-        ResourceKey<World> dimension, int x, int z
+        BtaResourceKey<World> dimension, int x, int z
     ) {
         return getDimChunkWatchRecords(dimension).get(ChunkPos.asLong(x, z));
     }
@@ -517,7 +517,7 @@ public class ImmPtlChunkTracking {
     }
 
     public static void forceRemoveDimension(World world) {
-        ResourceKey<World> dim = world.dimension();
+        BtaResourceKey<World> dim = world.dimension();
         MinecraftServer server = world.getServer();
 
         var map =
@@ -551,7 +551,7 @@ public class ImmPtlChunkTracking {
         }
     }
 
-    public static boolean shouldLoadDimension(ResourceKey<World> dimension) {
+    public static boolean shouldLoadDimension(BtaResourceKey<World> dimension) {
         if (!chunkWatchRecords.containsKey(dimension)) {
             return false;
         }
@@ -566,7 +566,7 @@ public class ImmPtlChunkTracking {
     ) {
         additionalChunkLoaders.add(chunkLoader);
 
-        ResourceKey<World> dimension = chunkLoader.dimension();
+        BtaResourceKey<World> dimension = chunkLoader.dimension();
         World world = server.getLevel(dimension);
 
         if (world == null) {
@@ -590,7 +590,7 @@ public class ImmPtlChunkTracking {
         additionalChunkLoaders.removeIf(c -> c == chunkLoader);
     }
 
-    public static int getLoadedChunkNum(ResourceKey<World> dimension) {
+    public static int getLoadedChunkNum(BtaResourceKey<World> dimension) {
         return getDimChunkWatchRecords(dimension).size();
     }
 
@@ -612,7 +612,7 @@ public class ImmPtlChunkTracking {
         chunkLoaderList.removeIf(c -> c == chunkLoader);
     }
 
-    public static Set<ResourceKey<World>> getVisibleDimensions(ServerPlayer player) {
+    public static Set<BtaResourceKey<World>> getVisibleDimensions(ServerPlayer player) {
         return getPlayerProfile(player).visibleDimensions;
     }
 
@@ -622,7 +622,7 @@ public class ImmPtlChunkTracking {
 
         // flush pending-sending chunks
         Set<ServerPlayer> playersViewingRegion = new HashSet<>();
-        ResourceKey<World> dimension = world.dimension();
+        BtaResourceKey<World> dimension = world.dimension();
         for (int x = lowPos.x; x <= highPos.x; x++) {
             for (int z = lowPos.z; z <= highPos.z; z++) {
                 Object2ObjectOpenHashMap<ServerPlayer, PlayerWatchRecord> rec =

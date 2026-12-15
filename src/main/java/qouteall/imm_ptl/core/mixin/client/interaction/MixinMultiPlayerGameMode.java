@@ -4,12 +4,12 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.InteractionHand;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.item.context.UseOnContext;
@@ -42,10 +42,10 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
         method = "method_41930", // lambda in startDestroyBlock
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;level()Lnet/minecraft/world/level/World;"
+            target = "Lnet/minecraft/client/player/PlayerLocal;level()Lnet/minecraft/world/level/World;"
         )
     )
-    private World redirectPlayerLevel1(LocalPlayer instance) {
+    private World redirectPlayerLevel1(PlayerLocal instance) {
         return Minecraft.getMinecraft().level;
     }
 
@@ -54,10 +54,10 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
         method = "continueDestroyBlock",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;level()Lnet/minecraft/world/level/World;"
+            target = "Lnet/minecraft/client/player/PlayerLocal;level()Lnet/minecraft/world/level/World;"
         )
     )
-    private World redirectPlayerLevel2(LocalPlayer instance) {
+    private World redirectPlayerLevel2(PlayerLocal instance) {
         return Minecraft.getMinecraft().level;
     }
 
@@ -114,7 +114,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
 
     private static Packet<?> ip_redirectPacket(Packet<?> packet) {
         if (ClientWorldLoader.getIsWorldSwitched()) {
-            ResourceKey<World> dimension = Minecraft.getMinecraft().level.dimension();
+            BtaResourceKey<World> dimension = Minecraft.getMinecraft().level.dimension();
             if (packet instanceof ServerboundPlayerActionPacket playerActionPacket) {
                 if (BlockManipulationServer.isAttackingAction(playerActionPacket.getAction())) {
                     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());

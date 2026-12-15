@@ -1,6 +1,6 @@
 package qouteall.q_misc_util.my_util;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import com.mojang.nbt.tags.CompoundTag;
@@ -18,16 +18,16 @@ import java.util.stream.Stream;
 
 public class IntBox {
 
-    public final BlockPos l;
-    public final BlockPos h;
+    public final TilePos l;
+    public final TilePos h;
 
-    public IntBox(BlockPos l, BlockPos h) {
+    public IntBox(TilePos l, TilePos h) {
         this.l = Helper.min(l, h);
         this.h = Helper.max(l, h);
     }
 
     public static IntBox fromBasePointAndSize(
-        BlockPos basePoint, BlockPos areaSize
+        TilePos basePoint, TilePos areaSize
     ) {
         return new IntBox(
             basePoint,
@@ -37,7 +37,7 @@ public class IntBox {
 
     // Note the offset is one-block shorter than size
     public static IntBox fromPosAndOffset(
-        BlockPos pos, BlockPos offset
+        TilePos pos, TilePos offset
     ) {
         return new IntBox(pos, pos.offset(offset));
     }
@@ -75,11 +75,11 @@ public class IntBox {
         }
     }
 
-    public Stream<BlockPos> stream() {
+    public Stream<TilePos> stream() {
         return IntStream.range(l.getX(), h.getX() + 1).boxed().flatMap(
             x -> IntStream.range(l.getY(), h.getY() + 1).boxed().flatMap(
                 y -> IntStream.range(l.getZ(), h.getZ() + 1).boxed().map(
-                    z -> new BlockPos(x, y, z)
+                    z -> new TilePos(x, y, z)
                 )
             )
         );
@@ -87,15 +87,15 @@ public class IntBox {
 
     //it will get only one mutable block pos object
     //don't store its reference. store its copy
-    public Stream<BlockPos> fastStream() {
-        return BlockPos.betweenClosedStream(l, h);
+    public Stream<TilePos> fastStream() {
+        return TilePos.betweenClosedStream(l, h);
     }
 
-    public BlockPos getSize() {
+    public TilePos getSize() {
         return h.offset(1, 1, 1).subtract(l);
     }
 
-    public BlockPos getDiagonalOffset() {
+    public TilePos getDiagonalOffset() {
         return h.subtract(l);
     }
 
@@ -106,7 +106,7 @@ public class IntBox {
         if (axisDirection == Direction.AxisDirection.NEGATIVE) {
             IntBox result = new IntBox(
                 l,
-                new BlockPos(
+                new TilePos(
                     (axis == Direction.Axis.X ? l : h).getX(),
                     (axis == Direction.Axis.Y ? l : h).getY(),
                     (axis == Direction.Axis.Z ? l : h).getZ()
@@ -117,7 +117,7 @@ public class IntBox {
         }
         else {
             IntBox result = new IntBox(
-                new BlockPos(
+                new TilePos(
                     (axis == Direction.Axis.X ? h : l).getX(),
                     (axis == Direction.Axis.Y ? h : l).getY(),
                     (axis == Direction.Axis.Z ? h : l).getZ()
@@ -143,8 +143,8 @@ public class IntBox {
         IntBox a,
         IntBox b
     ) {
-        BlockPos l = Helper.max(a.l, b.l);
-        BlockPos h = Helper.min(a.h, b.h);
+        TilePos l = Helper.max(a.l, b.l);
+        TilePos h = Helper.min(a.h, b.h);
 
         if (l.getX() > h.getX()) {
             return null;
@@ -160,8 +160,8 @@ public class IntBox {
     }
 
     public IntBox map(
-        Function<BlockPos, BlockPos> func1,
-        Function<BlockPos, BlockPos> func2
+        Function<TilePos, TilePos> func1,
+        Function<TilePos, TilePos> func2
     ) {
         return new IntBox(
             func1.apply(l),
@@ -169,7 +169,7 @@ public class IntBox {
         );
     }
 
-    public BlockPos getCenter() {
+    public TilePos getCenter() {
         return Helper.divide(l.offset(h), 2);
     }
 
@@ -191,7 +191,7 @@ public class IntBox {
         );
     }
 
-    public Stream<BlockPos> forSixSurfaces(
+    public Stream<TilePos> forSixSurfaces(
         Function<Stream<IntBox>, Stream<IntBox>> mapper
     ) {
         IntBox[] array = {
@@ -248,24 +248,24 @@ public class IntBox {
         );
     }
 
-    public IntBox getSubBoxInCenter(BlockPos subBoxSize) {
-        BlockPos thisSize = getSize();
+    public IntBox getSubBoxInCenter(TilePos subBoxSize) {
+        TilePos thisSize = getSize();
         Validate.isTrue(thisSize.getX() >= subBoxSize.getX());
         Validate.isTrue(thisSize.getY() >= subBoxSize.getY());
         Validate.isTrue(thisSize.getZ() >= subBoxSize.getZ());
         return fromBasePointAndSize(Helper.divide(thisSize.subtract(subBoxSize), 2).offset(l), subBoxSize);
     }
 
-    public BlockPos[] getEightVertices() {
-        return new BlockPos[]{
-            new BlockPos(l.getX(), l.getY(), l.getZ()),
-            new BlockPos(l.getX(), l.getY(), h.getZ()),
-            new BlockPos(l.getX(), h.getY(), l.getZ()),
-            new BlockPos(l.getX(), h.getY(), h.getZ()),
-            new BlockPos(h.getX(), l.getY(), l.getZ()),
-            new BlockPos(h.getX(), l.getY(), h.getZ()),
-            new BlockPos(h.getX(), h.getY(), l.getZ()),
-            new BlockPos(h.getX(), h.getY(), h.getZ())
+    public TilePos[] getEightVertices() {
+        return new TilePos[]{
+            new TilePos(l.getX(), l.getY(), l.getZ()),
+            new TilePos(l.getX(), l.getY(), h.getZ()),
+            new TilePos(l.getX(), h.getY(), l.getZ()),
+            new TilePos(l.getX(), h.getY(), h.getZ()),
+            new TilePos(h.getX(), l.getY(), l.getZ()),
+            new TilePos(h.getX(), l.getY(), h.getZ()),
+            new TilePos(h.getX(), h.getY(), l.getZ()),
+            new TilePos(h.getX(), h.getY(), h.getZ())
         };
     }
 
@@ -288,17 +288,17 @@ public class IntBox {
         int maxY = (int) Math.ceil(aabb.maxY - 0.00001);
         int maxZ = (int) Math.ceil(aabb.maxZ - 0.00001);
         return new IntBox(
-            new BlockPos(minX, minY, minZ), new BlockPos(maxX - 1, maxY - 1, maxZ - 1)
+            new TilePos(minX, minY, minZ), new TilePos(maxX - 1, maxY - 1, maxZ - 1)
         );
     }
 
-    public IntBox getExpanded(BlockPos newPoint) {
+    public IntBox getExpanded(TilePos newPoint) {
         return new IntBox(
             Helper.min(l, newPoint), Helper.max(h, newPoint)
         );
     }
 
-    public boolean contains(BlockPos pos) {
+    public boolean contains(TilePos pos) {
         return pos.getX() >= l.getX() &&
             pos.getX() <= h.getX() &&
             pos.getY() >= l.getY() &&
@@ -311,7 +311,7 @@ public class IntBox {
         return contains(box.l) && contains(box.h);
     }
 
-    public BlockPos selectCoordinateFromBox(boolean high) {
+    public TilePos selectCoordinateFromBox(boolean high) {
         return high ? h : l;
     }
 
@@ -370,8 +370,8 @@ public class IntBox {
         };
     }
 
-    public BlockPos selectCoordinateFromBox(boolean xUp, boolean yUp, boolean zUp) {
-        return new BlockPos(
+    public TilePos selectCoordinateFromBox(boolean xUp, boolean yUp, boolean zUp) {
+        return new TilePos(
             selectCoordinateFromBox(xUp).getX(),
             selectCoordinateFromBox(yUp).getY(),
             selectCoordinateFromBox(zUp).getZ()
@@ -379,12 +379,12 @@ public class IntBox {
     }
 
     public static IntBox getBoxByPosAndSignedSize(
-        BlockPos basePos,
-        BlockPos signedSize
+        TilePos basePos,
+        TilePos signedSize
     ) {
         return new IntBox(
             basePos,
-            new BlockPos(
+            new TilePos(
                 getEndCoordWithSignedSize(basePos.getX(), signedSize.getX()),
                 getEndCoordWithSignedSize(basePos.getY(), signedSize.getY()),
                 getEndCoordWithSignedSize(basePos.getZ(), signedSize.getZ())
@@ -404,7 +404,7 @@ public class IntBox {
         }
     }
 
-    public boolean isOnSurface(BlockPos pos) {
+    public boolean isOnSurface(TilePos pos) {
         boolean xOnEnd = pos.getX() == l.getX() || pos.getX() == h.getX();
         boolean yOnEnd = pos.getY() == l.getY() || pos.getY() == h.getY();
         boolean zOnEnd = pos.getZ() == l.getZ() || pos.getZ() == h.getZ();
@@ -412,7 +412,7 @@ public class IntBox {
         return xOnEnd || yOnEnd || zOnEnd;
     }
 
-    public boolean isOnEdge(BlockPos pos) {
+    public boolean isOnEdge(TilePos pos) {
         boolean xOnEnd = pos.getX() == l.getX() || pos.getX() == h.getX();
         boolean yOnEnd = pos.getY() == l.getY() || pos.getY() == h.getY();
         boolean zOnEnd = pos.getZ() == l.getZ() || pos.getZ() == h.getZ();
@@ -420,7 +420,7 @@ public class IntBox {
         return (xOnEnd && yOnEnd) || (yOnEnd && zOnEnd) || (zOnEnd && xOnEnd);
     }
 
-    public boolean isOnVertex(BlockPos pos) {
+    public boolean isOnVertex(TilePos pos) {
         boolean xOnEnd = pos.getX() == l.getX() || pos.getX() == h.getX();
         boolean yOnEnd = pos.getY() == l.getY() || pos.getY() == h.getY();
         boolean zOnEnd = pos.getZ() == l.getZ() || pos.getZ() == h.getZ();
@@ -445,7 +445,7 @@ public class IntBox {
             innerBox.l.getZ(), innerBox.h.getZ()
         );
 
-        return innerBox.getMoved(new BlockPos(offsetX, offsetY, offsetZ));
+        return innerBox.getMoved(new TilePos(offsetX, offsetY, offsetZ));
     }
 
     public static int getOffsetForConfiningIntegerRange(
@@ -478,8 +478,8 @@ public class IntBox {
         }
     }
 
-    public BlockPos getVertex(boolean xPosi, boolean yPosi, boolean zPosi) {
-        return new BlockPos(
+    public TilePos getVertex(boolean xPosi, boolean yPosi, boolean zPosi) {
+        return new TilePos(
             xPosi ? h.getX() : l.getX(),
             yPosi ? h.getY() : l.getY(),
             zPosi ? h.getZ() : l.getZ()
@@ -502,12 +502,12 @@ public class IntBox {
 
     public static IntBox fromTag(CompoundTag tag) {
         return new IntBox(
-            new BlockPos(
+            new TilePos(
                 tag.getInt("lX"),
                 tag.getInt("lY"),
                 tag.getInt("lZ")
             ),
-            new BlockPos(
+            new TilePos(
                 tag.getInt("hX"),
                 tag.getInt("hY"),
                 tag.getInt("hZ")

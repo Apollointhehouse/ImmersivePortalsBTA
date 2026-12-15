@@ -1,5 +1,11 @@
 package qouteall.imm_ptl.core;
 
+import net.minecraft.client.util.helper.Textures;
+import net.minecraft.core.entity.Entity;
+import org.joml.Vector3d;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
+
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,8 +16,8 @@ import net.minecraft.client.Minecraft;
 //import net.minecraft.client.multiplayer.World;
 //import net.minecraft.client.multiplayer.PlayerProfile;
 //import net.minecraft.network.chat.Component;
-//import net.minecraft.resources.ResourceKey;
-//import net.minecraft.resources.ResourceLocation;
+//import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+//import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 //import net.minecraft.server.packs.resources.Resource;
 //import net.minecraft.core.entity.Entity;
 //import net.minecraft.core.world.World;
@@ -28,6 +34,7 @@ import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.imm_ptl.core.portal.animation.StableClientTimer;
 import qouteall.q_misc_util.Helper;
 
+import java.awt.image.BufferedImage;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Collections;
@@ -50,7 +57,7 @@ public class CHelper {
         );
     }
 
-    public static World getClientWorld(ResourceKey<World> dimension) {
+    public static World getClientWorld(BtaResourceKey<World> dimension) {
         return ClientWorldLoader.getWorld(dimension);
     }
 
@@ -93,32 +100,35 @@ public class CHelper {
     }
 
     public static void printChat(Component text) {
-        Minecraft.getMinecraft().gui.getChat().addMessage(text);
+//        Minecraft.getMinecraft().currentScreen.getChat().addMessage(text);
+		// TODO: Impl
     }
 
     public static void openLinkConfirmScreen(
         Screen parent,
         String link
     ) {
-        Minecraft client = Minecraft.getMinecraft();
-        client.setScreen(new ConfirmLinkScreen(
-            (result) -> {
-                if (result) {
-                    try {
-                        Util.getPlatform().openUri(new URI(link));
-                    }
-                    catch (URISyntaxException e) {
-                        e.printStackTrace();
-                    }
-                }
-                client.setScreen(parent);
-            },
-            link, true
-        ));
+		// TODO: Impl
+
+//        Minecraft client = Minecraft.getMinecraft();
+//        client.setScreen(new ConfirmLinkScreen(
+//            (result) -> {
+//                if (result) {
+//                    try {
+//                        Util.getPlatform().openUri(new URI(link));
+//                    }
+//                    catch (URISyntaxException e) {
+//                        e.printStackTrace();
+//                    }
+//                }
+//                client.setScreen(parent);
+//            },
+//            link, true
+//        ));
     }
 
     public static Vector3d getCurrentCameraPos() {
-        return Minecraft.getMinecraft().gameRenderer.getMainCamera().getPosition();
+        return Minecraft.getMinecraft().activeCamera.getPosition(new Vector3d());
     }
 
     public static Iterable<Entity> getWorldEntityList(World world) {
@@ -127,7 +137,7 @@ public class CHelper {
         }
 
         World clientWorld = (World) world;
-        return clientWorld.entitiesForRendering();
+        return clientWorld.getLoadedEntityList();
     }
 
     public static double getSmoothCycles(long unitTicks) {
@@ -155,33 +165,33 @@ public class CHelper {
      * If still missing, return null.
      */
     @Nullable
-    public static ResourceLocation getDimensionIconPath(ResourceKey<World> dimension) {
-        ResourceLocation dimensionId = dimension.location();
+    public static BtaResourceLocation getDimensionIconPath(BtaResourceKey<World> dimension) {
+        BtaResourceLocation dimensionId = dimension.location();
 
-        ResourceLocation dimIconPath = ResourceLocation.fromNamespaceAndPath(
+        BtaResourceLocation dimIconPath = BtaResourceLocation.fromNamespaceAndPath(
             dimensionId.getNamespace(),
             "textures/dimension/" + dimensionId.getPath() + ".png"
         );
 
-        Optional<Resource> resource = Minecraft.getMinecraft().getResourceManager().getResource(dimIconPath);
+        BufferedImage resource = Minecraft.getMinecraft().textureManager.getImage(dimIconPath.getNamespace());
 
-        if (resource.isEmpty()) {
+        if (resource == Textures.missingTexture) {
             LOGGER.info("Cannot load texture {}", dimIconPath);
 
-            ResourceLocation modIconLocation = O_O.getModIconLocation(dimensionId.getNamespace());
+            BtaResourceLocation modIconLocation = O_O.getModIconLocation(dimensionId.getNamespace());
 
             if (modIconLocation == null) {
                 return null;
             }
 
-            ResourceLocation modIconPath = McHelper.newResourceLocation(
+            BtaResourceLocation modIconPath = McHelper.newResourceLocation(
                 modIconLocation.getNamespace(),
                 modIconLocation.getPath()
             );
 
-            Optional<Resource> modIconResource = Minecraft.getMinecraft().getResourceManager().getResource(modIconPath);
+            BufferedImage modIconResource = Minecraft.getMinecraft().textureManager.getImage(modIconPath.getNamespace());
 
-            if (modIconResource.isEmpty()) {
+            if (modIconResource == Textures.missingTexture) {
                 LOGGER.info("Cannot load texture {}", modIconPath);
                 return null;
             }

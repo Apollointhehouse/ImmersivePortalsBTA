@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.World;
 import net.minecraft.core.world.entity.LevelEntityGetter;
@@ -21,7 +21,7 @@ public abstract class MixinLevel implements IEWorld {
     protected WritableLevelData levelData;
 
     @Shadow
-    public abstract ResourceKey<World> dimension();
+    public abstract BtaResourceKey<World> dimension();
 
     @Shadow
     protected float rainLevel;

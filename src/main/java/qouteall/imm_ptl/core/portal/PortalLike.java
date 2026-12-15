@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.portal;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import net.minecraft.core.util.phys.AABB;
 import org.joml.Vector3d;
@@ -44,7 +44,7 @@ public interface PortalLike {
 
     World getDestWorld();
 
-    ResourceKey<World> getDestDim();
+    BtaResourceKey<World> getDestDim();
 
     @Environment(EnvType.CLIENT)
     boolean isRoughlyVisibleTo(Vector3d cameraPos);
@@ -84,7 +84,7 @@ public interface PortalLike {
         return Math.abs(getScale() - 1.0) > 0.01;
     }
 
-    default ResourceKey<World> getOriginDim() {
+    default BtaResourceKey<World> getOriginDim() {
         return getOriginWorld().dimension();
     }
 

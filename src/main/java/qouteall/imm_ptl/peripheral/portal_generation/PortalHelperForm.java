@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.portal_generation;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,8 +27,8 @@ public class PortalHelperForm extends AbstractDiligentForm {
 
     @Override
     public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
-        for (BlockPos blockPos : toShape.frameAreaWithoutCorner) {
-            toWorld.setBlockAndUpdate(blockPos, PeripheralModMain.portalHelperBlock.defaultBlockState());
+        for (TilePos TilePos : toShape.frameAreaWithoutCorner) {
+            toWorld.setBlockAndUpdate(TilePos, PeripheralModMain.portalHelperBlock.defaultBlockState());
         }
         McHelper.findEntitiesByBox(
             ServerPlayer.class,
@@ -48,8 +48,8 @@ public class PortalHelperForm extends AbstractDiligentForm {
     public Portal[] generatePortalEntitiesAndPlaceholder(PortalGenInfo info) {
         World world = McHelper.getServerWorld(info.from);
 
-        for (BlockPos blockPos : info.fromShape.area) {
-            world.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
+        for (TilePos TilePos : info.fromShape.area) {
+            world.setBlockAndUpdate(TilePos, Blocks.AIR.defaultBlockState());
         }
 
         world.setBlockAndUpdate(info.fromShape.firstFramePos, Blocks.AIR.defaultBlockState());

@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.World;
@@ -387,7 +387,7 @@ public class CollisionHelper {
     }
 
     @Deprecated
-    public static World getWorld(boolean isClient, ResourceKey<World> dimension) {
+    public static World getWorld(boolean isClient, BtaResourceKey<World> dimension) {
         if (isClient) {
             return CHelper.getClientWorld(dimension);
         }

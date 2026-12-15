@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.mixin.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +29,7 @@ public class MixinScreenEffectRenderer {
         if (PortalRendering.isRendering()) {
             ci.cancel();
         }
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         if (player != null) {
             if (((IEEntity) player).ip_getCollidingPortal() != null) {
                 ci.cancel();

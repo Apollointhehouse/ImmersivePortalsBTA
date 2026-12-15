@@ -4,19 +4,20 @@ import com.google.common.collect.Streams;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.core.BlockPos;
+//import turniplabs.halplibe.event.Event;
+//import turniplabs.halplibe.event.EventFactory;
+import jdk.jfr.EventFactory;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.DoubleTag;
 import com.mojang.nbt.tags.ListTag;
 import com.mojang.nbt.tags.StringTag;
 import com.mojang.nbt.tags.Tag;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraft.core.world.World;
 import net.minecraft.core.util.phys.AABB;
@@ -29,8 +30,9 @@ import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.q_misc_util.my_util.DQuaternion;
 import qouteall.q_misc_util.my_util.IntBox;
-import qouteall.q_misc_util.my_util.LongBlockPos;
+import qouteall.q_misc_util.my_util.LongTilePos;
 import qouteall.q_misc_util.my_util.RayTraceResult;
+import turniplabs.halplibe.event.Event;
 
 import java.lang.reflect.Method;
 import java.util.AbstractList;
@@ -243,11 +245,11 @@ public class Helper {
         };
     }
 
-    public static BlockPos putCoordinate(Vec3i v, Direction.Axis axis, int value) {
+    public static TilePos putCoordinate(Vec3i v, Direction.Axis axis, int value) {
         return switch (axis) {
-            case X -> new BlockPos(value, v.getY(), v.getZ());
-            case Y -> new BlockPos(v.getX(), value, v.getZ());
-            default -> new BlockPos(v.getX(), v.getY(), value);
+            case X -> new TilePos(value, v.getY(), v.getZ());
+            case Y -> new TilePos(v.getX(), value, v.getZ());
+            default -> new TilePos(v.getX(), v.getY(), value);
         };
     }
 
@@ -325,16 +327,16 @@ public class Helper {
         }
     }
 
-    public static BlockPos max(BlockPos a, BlockPos b) {
-        return new BlockPos(
+    public static TilePos max(TilePos a, TilePos b) {
+        return new TilePos(
             Math.max(a.getX(), b.getX()),
             Math.max(a.getY(), b.getY()),
             Math.max(a.getZ(), b.getZ())
         );
     }
 
-    public static BlockPos min(BlockPos a, BlockPos b) {
-        return new BlockPos(
+    public static TilePos min(TilePos a, TilePos b) {
+        return new TilePos(
             Math.min(a.getX(), b.getX()),
             Math.min(a.getY(), b.getY()),
             Math.min(a.getZ(), b.getZ())
@@ -353,16 +355,16 @@ public class Helper {
         throw new IllegalArgumentException();
     }
 
-    public static BlockPos scale(Vec3i v, int m) {
-        return new BlockPos(v.getX() * m, v.getY() * m, v.getZ() * m);
+    public static TilePos scale(Vec3i v, int m) {
+        return new TilePos(v.getX() * m, v.getY() * m, v.getZ() * m);
     }
 
-    public static BlockPos divide(Vec3i v, int d) {
-        return new BlockPos(v.getX() / d, v.getY() / d, v.getZ() / d);
+    public static TilePos divide(Vec3i v, int d) {
+        return new TilePos(v.getX() / d, v.getY() / d, v.getZ() / d);
     }
 
-    public static BlockPos floorDiv(Vec3i v, int d) {
-        return new BlockPos(
+    public static TilePos floorDiv(Vec3i v, int d) {
+        return new TilePos(
             Math.floorDiv(v.getX(), d),
             Math.floorDiv(v.getY(), d),
             Math.floorDiv(v.getZ(), d)
@@ -415,29 +417,29 @@ public class Helper {
     }
 
     public static IntBox expandRectangle(
-        BlockPos startingPos,
-        Predicate<BlockPos> blockPosPredicate, Direction.Axis axis
+        TilePos startingPos,
+        Predicate<TilePos> TilePosPredicate, Direction.Axis axis
     ) {
         IntBox wallArea = new IntBox(startingPos, startingPos);
 
         for (Direction direction : getAnotherFourDirections(axis)) {
 
             wallArea = expandArea(
-                wallArea, blockPosPredicate, direction
+                wallArea, TilePosPredicate, direction
             );
         }
         return wallArea;
     }
 
     public static IntBox expandBoxArea(
-        BlockPos startingPos,
-        Predicate<BlockPos> blockPosPredicate
+        TilePos startingPos,
+        Predicate<TilePos> TilePosPredicate
     ) {
         IntBox box = new IntBox(startingPos, startingPos);
 
         for (Direction direction : Direction.values()) {
             box = expandArea(
-                box, blockPosPredicate, direction
+                box, TilePosPredicate, direction
             );
         }
         return box;
@@ -501,19 +503,19 @@ public class Helper {
         return x1 * y2 - x2 * y1;
     }
 
-    public static ResourceKey<World> dimIdToKey(ResourceLocation identifier) {
-        return ResourceKey.create(Registries.DIMENSION, identifier);
+    public static BtaResourceKey<World> dimIdToKey(BtaResourceLocation identifier) {
+        return BtaResourceKey.createDimension(identifier);
     }
 
-    public static ResourceKey<World> dimIdToKey(String str) {
+    public static BtaResourceKey<World> dimIdToKey(String str) {
         return dimIdToKey(McHelper.newResourceLocation(str));
     }
 
-    public static void putWorldId(CompoundTag tag, String tagName, ResourceKey<World> dim) {
+    public static void putWorldId(CompoundTag tag, String tagName, BtaResourceKey<World> dim) {
         tag.putString(tagName, dim.location().toString());
     }
 
-    public static ResourceKey<World> getWorldId(CompoundTag tag, String tagName) {
+    public static BtaResourceKey<World> getWorldId(CompoundTag tag, String tagName) {
         Tag term = tag.get(tagName);
 
         if (term instanceof StringTag) {
@@ -653,8 +655,8 @@ public class Helper {
         compoundTag.putInt(name + "Z", vec3i.getZ());
     }
 
-    public static BlockPos getVec3i(CompoundTag compoundTag, String name) {
-        return new BlockPos(
+    public static TilePos getVec3i(CompoundTag compoundTag, String name) {
+        return new TilePos(
             compoundTag.getInt(name + "X"),
             compoundTag.getInt(name + "Y"),
             compoundTag.getInt(name + "Z")
@@ -760,7 +762,7 @@ public class Helper {
 
     public static IntBox expandArea(
         IntBox originalArea,
-        Predicate<BlockPos> predicate,
+        Predicate<TilePos> predicate,
         Direction direction
     ) {
         IntBox currentBox = originalArea;
@@ -1207,19 +1209,19 @@ public class Helper {
         Collection<Vector3d> points,
         int precision
     ) {
-        HashSet<LongBlockPos> set = new HashSet<>();
+        HashSet<LongTilePos> set = new HashSet<>();
         for (Vector3d point : points) {
-            set.add(new LongBlockPos(
+            set.add(new LongTilePos(
                 (long) Math.round(point.x * precision),
                 (long) Math.round(point.y * precision),
                 (long) Math.round(point.z * precision)
             ));
         }
         return set.stream().map(
-            blockPos -> new Vector3d(
-                blockPos.x() / (double) precision,
-                blockPos.y() / (double) precision,
-                blockPos.z() / (double) precision
+            TilePos -> new Vector3d(
+                TilePos.x() / (double) precision,
+                TilePos.y() / (double) precision,
+                TilePos.z() / (double) precision
             )
         ).collect(Collectors.toList());
     }
@@ -1433,7 +1435,7 @@ public class Helper {
     }
 
     public static <T> Event<Consumer<T>> createConsumerEvent() {
-        return EventFactory.createArrayBacked(
+        return EventFactory.create(
             Consumer.class,
             (listeners) -> (t) -> {
                 for (Consumer<T> listener : listeners) {
@@ -1444,7 +1446,7 @@ public class Helper {
     }
 
     public static <A, B> Event<BiConsumer<A, B>> createBiConsumerEvent() {
-        return EventFactory.createArrayBacked(
+        return EventFactory.create(
             BiConsumer.class,
             (listeners) -> (a, b) -> {
                 for (BiConsumer<A, B> listener : listeners) {
@@ -1456,9 +1458,9 @@ public class Helper {
 
     public static ListTag vec3ToListTag(Vector3d vec) {
         ListTag listTag = new ListTag();
-        listTag.add(DoubleTag.valueOf(vec.x));
-        listTag.add(DoubleTag.valueOf(vec.y));
-        listTag.add(DoubleTag.valueOf(vec.z));
+        listTag.add(new DoubleTag(vec.x));
+        listTag.add(new DoubleTag(vec.y));
+        listTag.add(new DoubleTag(vec.z));
         return listTag;
     }
 

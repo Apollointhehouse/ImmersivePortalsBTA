@@ -9,14 +9,14 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.FogRenderer;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.world.World;
 import net.minecraft.core.util.phys.HitResult;
@@ -127,9 +127,9 @@ public class MyGameRenderer {
             client.smartCull = false;
         }
 
-        ResourceKey<World> newDimension = newWorld.dimension();
+        BtaResourceKey<World> newDimension = newWorld.dimension();
 
-        LevelRenderer worldRenderer = ClientWorldLoader.getWorldRenderer(newDimension);
+        WorldRenderer worldRenderer = ClientWorldLoader.getWorldRenderer(newDimension);
 
         CHelper.checkGlError();
 
@@ -140,7 +140,7 @@ public class MyGameRenderer {
 
         // store old state
         World oldWorld = client.level;
-        LevelRenderer oldWorldRenderer = client.levelRenderer;
+        WorldRenderer oldWorldRenderer = client.WorldRenderer;
         LightTexture oldLightmap = client.gameRenderer.lightTexture();
         boolean oldNoClip = client.player.noPhysics;
         boolean oldDoRenderHand = ieGameRenderer.ip_getDoRenderHand();
@@ -285,7 +285,7 @@ public class MyGameRenderer {
     }
 
     /**
-     * {@link LevelRenderer#renderLevel}
+     * {@link WorldRenderer#renderLevel}
      */
     @IPVanillaCopy
     public static void resetFogState() {
@@ -317,7 +317,7 @@ public class MyGameRenderer {
     }
 
     /**
-     * {@link LevelRenderer#renderLevel}
+     * {@link WorldRenderer#renderLevel}
      */
     @IPVanillaCopy
     public static void resetDiffuseLighting() {

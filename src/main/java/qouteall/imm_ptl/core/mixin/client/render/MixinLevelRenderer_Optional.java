@@ -1,8 +1,8 @@
 package qouteall.imm_ptl.core.mixin.client.render;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.entity.player.PlayerLocal;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
@@ -22,8 +22,8 @@ import qouteall.imm_ptl.core.render.context_management.WorldRenderInfo;
 
 // avoid crashing with sodium
 // the overwrite has priority of 1000
-@Mixin(value = LevelRenderer.class, priority = 1100)
-public class MixinLevelRenderer_Optional {
+@Mixin(value = WorldRenderer.class, priority = 1100)
+public class MixinWorldRenderer_Optional {
     @Shadow
     private ViewArea viewArea;
 
@@ -51,7 +51,7 @@ public class MixinLevelRenderer_Optional {
     //the camera position is used for translucent sort
     //avoid messing it
     @Redirect(
-        method = "Lnet/minecraft/client/renderer/LevelRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
+        method = "Lnet/minecraft/client/renderer/WorldRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;setCamera(Lnet/minecraft/world/phys/Vector3d;)V"
@@ -86,10 +86,10 @@ public class MixinLevelRenderer_Optional {
     // correct the position of updating ViewArea
     @Redirect(
         method = "setupRender",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getX()D"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/PlayerLocal;getX()D"),
         require = 0
     )
-    private double redirectGetXInSetupRender(LocalPlayer player) {
+    private double redirectGetXInSetupRender(PlayerLocal player) {
         if (WorldRenderInfo.isRendering()) {
             return WorldRenderInfo.getCameraPos().x;
         }
@@ -99,10 +99,10 @@ public class MixinLevelRenderer_Optional {
     // biolerplate
     @Redirect(
         method = "setupRender",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getY()D"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/PlayerLocal;getY()D"),
         require = 0
     )
-    private double redirectGetYInSetupRender(LocalPlayer player) {
+    private double redirectGetYInSetupRender(PlayerLocal player) {
         if (WorldRenderInfo.isRendering()) {
             return WorldRenderInfo.getCameraPos().y;
         }
@@ -112,10 +112,10 @@ public class MixinLevelRenderer_Optional {
     // biolerplate
     @Redirect(
         method = "setupRender",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getZ()D"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/PlayerLocal;getZ()D"),
         require = 0
     )
-    private double redirectGetZInSetupRender(LocalPlayer player) {
+    private double redirectGetZInSetupRender(PlayerLocal player) {
         if (WorldRenderInfo.isRendering()) {
             return WorldRenderInfo.getCameraPos().z;
         }

@@ -16,11 +16,11 @@ public class GeneralBreakablePortal extends BreakablePortalEntity {
     @Override
     protected boolean isPortalIntactOnThisSide() {
         boolean areaIntact = blockPortalShape.area.stream()
-            .allMatch(blockPos ->
-                level().getBlockState(blockPos).getBlock() == PortalPlaceholderBlock.instance
+            .allMatch(TilePos ->
+                level().getBlockState(TilePos).getBlock() == PortalPlaceholderBlock.instance
             );
         boolean frameIntact = blockPortalShape.frameAreaWithoutCorner.stream()
-            .allMatch(blockPos -> !level().isEmptyBlock(blockPos));
+            .allMatch(TilePos -> !level().isEmptyBlock(TilePos));
         return areaIntact && frameIntact;
     }
 

@@ -15,7 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -23,16 +23,16 @@ import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.arguments.coordinates.TilePosArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.World;
@@ -254,10 +254,10 @@ public class PortalCommand {
                         DimensionArgument.dimension()
                     ).executes(
                         context -> {
-                            ResourceKey<World> from = DimensionArgument.getDimension(
+                            BtaResourceKey<World> from = DimensionArgument.getDimension(
                                 context, "from"
                             ).dimension();
-                            ResourceKey<World> to = DimensionArgument.getDimension(
+                            BtaResourceKey<World> to = DimensionArgument.getDimension(
                                 context, "to"
                             ).dimension();
 
@@ -276,10 +276,10 @@ public class PortalCommand {
                 .then(Commands.argument("to", DimensionArgument.dimension())
                     .executes(
                         context -> {
-                            ResourceKey<World> from = DimensionArgument.getDimension(
+                            BtaResourceKey<World> from = DimensionArgument.getDimension(
                                 context, "from"
                             ).dimension();
-                            ResourceKey<World> to = DimensionArgument.getDimension(
+                            BtaResourceKey<World> to = DimensionArgument.getDimension(
                                 context, "to"
                             ).dimension();
 
@@ -298,7 +298,7 @@ public class PortalCommand {
             .then(Commands.argument("dim", DimensionArgument.dimension())
                 .executes(
                     context -> {
-                        ResourceKey<World> dim = DimensionArgument.getDimension(
+                        BtaResourceKey<World> dim = DimensionArgument.getDimension(
                             context, "dim"
                         ).dimension();
 
@@ -316,7 +316,7 @@ public class PortalCommand {
             .then(Commands.argument("dim", DimensionArgument.dimension())
                 .executes(
                     context -> {
-                        ResourceKey<World> dim = DimensionArgument.getDimension(
+                        BtaResourceKey<World> dim = DimensionArgument.getDimension(
                             context, "dim"
                         ).dimension();
 
@@ -1086,7 +1086,7 @@ public class PortalCommand {
     private static void adjustPortalAreaToFitFrame(Portal portal) {
         portal.setPortalShapeToDefault();
 
-        BlockPos origin = BlockPos.containing(portal.getOriginPos());
+        TilePos origin = TilePos.containing(portal.getOriginPos());
 
         Direction portalNormalDirection =
             Direction.getNearest(portal.getNormal().x, portal.getNormal().y, portal.getNormal().z);
@@ -1313,7 +1313,7 @@ public class PortalCommand {
             .then(Commands.argument("dim", DimensionArgument.dimension())
                 .then(Commands.argument("dest", Vec3Argument.vec3())
                     .executes(context -> {
-                        ResourceKey<World> dim = DimensionArgument.getDimension(
+                        BtaResourceKey<World> dim = DimensionArgument.getDimension(
                             context,
                             "dim"
                         ).dimension();
@@ -1395,7 +1395,7 @@ public class PortalCommand {
                         .executes(context -> {
                             Collection<? extends Entity> entities =
                                 EntityArgument.getEntities(context, "from");
-                            ResourceKey<World> dim = DimensionArgument.getDimension(
+                            BtaResourceKey<World> dim = DimensionArgument.getDimension(
                                 context,
                                 "dim"
                             ).dimension();
@@ -1492,8 +1492,8 @@ public class PortalCommand {
         );
 
         builder.then(Commands.literal("create_scaled_box_view")
-            .then(Commands.argument("p1", BlockPosArgument.blockPos())
-                .then(Commands.argument("p2", BlockPosArgument.blockPos())
+            .then(Commands.argument("p1", TilePosArgument.TilePos())
+                .then(Commands.argument("p2", TilePosArgument.TilePos())
                     .then(Commands.argument("scale", DoubleArgumentType.doubleArg())
                         .then(Commands.argument("placeTargetEntity", EntityArgument.entity())
                             .then(Commands.argument("biWay", BoolArgumentType.bool())
@@ -1530,13 +1530,13 @@ public class PortalCommand {
         );
 
         builder.then(Commands.literal("create_scaled_box_view_optimized")
-            .then(Commands.argument("p1", BlockPosArgument.blockPos())
-                .then(Commands.argument("p2", BlockPosArgument.blockPos())
+            .then(Commands.argument("p1", TilePosArgument.TilePos())
+                .then(Commands.argument("p2", TilePosArgument.TilePos())
                     .then(Commands.argument("scale", DoubleArgumentType.doubleArg())
                         .then(Commands.argument("placeTargetEntity", EntityArgument.entity())
                             .executes(context -> {
-                                BlockPos bp1 = BlockPosArgument.getSpawnablePos(context, "p1");
-                                BlockPos bp2 = BlockPosArgument.getSpawnablePos(context, "p2");
+                                TilePos bp1 = TilePosArgument.getSpawnablePos(context, "p1");
+                                TilePos bp2 = TilePosArgument.getSpawnablePos(context, "p2");
                                 IntBox intBox = new IntBox(bp1, bp2);
 
                                 Entity placeTargetEntity =
@@ -1593,19 +1593,19 @@ public class PortalCommand {
             .then(Commands
                 .literal("roomSize")
                 .then(Commands
-                    .argument("roomSize", BlockPosArgument.blockPos())
+                    .argument("roomSize", TilePosArgument.TilePos())
                     .then(Commands
                         .literal("roomNumber")
                         .then(Commands
                             .argument("roomNumber", IntegerArgumentType.integer(2, 500))
                             .executes(context -> {
-                                BlockPos roomSize =
-                                    BlockPosArgument.getSpawnablePos(context, "roomSize");
+                                TilePos roomSize =
+                                    TilePosArgument.getSpawnablePos(context, "roomSize");
                                 int roomNumber = IntegerArgumentType.getInteger(context, "roomNumber");
 
                                 createConnectedRooms(
                                     context.getSource().getLevel(),
-                                    BlockPos.containing(context.getSource().getPosition()),
+                                    TilePos.containing(context.getSource().getPosition()),
                                     roomSize,
                                     roomNumber,
                                     text -> context.getSource().sendSuccess(() -> text, false)
@@ -1622,20 +1622,20 @@ public class PortalCommand {
         builder.then(Commands
             .literal("create_cube_surface_unwrapping")
             .then(Commands
-                .argument("boxL", BlockPosArgument.blockPos())
+                .argument("boxL", TilePosArgument.TilePos())
                 .then(Commands
-                    .argument("boxH", BlockPosArgument.blockPos())
+                    .argument("boxH", TilePosArgument.TilePos())
                     .then(Commands
                         .argument("length", IntegerArgumentType.integer(1, 100))
                         .executes(context -> {
-                            BlockPos boxL = BlockPosArgument.getSpawnablePos(context, "boxL");
-                            BlockPos boxH = BlockPosArgument.getSpawnablePos(context, "boxH");
+                            TilePos boxL = TilePosArgument.getSpawnablePos(context, "boxL");
+                            TilePos boxH = TilePosArgument.getSpawnablePos(context, "boxH");
 
                             IntBox box = new IntBox(boxL, boxH);
 
                             int length = IntegerArgumentType.getInteger(context, "length");
 
-                            BlockPos size = box.getSize();
+                            TilePos size = box.getSize();
 
                             createCubeSurfaceUnwrapping(
                                 context.getSource().getLevel(),
@@ -1894,15 +1894,15 @@ public class PortalCommand {
     }
 
     private static void createConnectedRooms(
-        World world, BlockPos startingPos,
-        BlockPos roomSize, int roomNumber,
+        World world, TilePos startingPos,
+        TilePos roomSize, int roomNumber,
         Consumer<Component> feedbackSender
     ) {
-        BlockPos roomAreaSize = roomSize.offset(2, 2, 2);
+        TilePos roomAreaSize = roomSize.offset(2, 2, 2);
 
         List<IntBox> roomAreaList = new ArrayList<>();
 
-        Helper.SimpleBox<BlockPos> currentSearchingCenter =
+        Helper.SimpleBox<TilePos> currentSearchingCenter =
             new Helper.SimpleBox<>(startingPos);
 
         ServerTaskList.of(world.getServer()).addTask(MyTaskList.chainTask(
@@ -1985,8 +1985,8 @@ public class PortalCommand {
     ) {
         for (Direction direction : Direction.values()) {
             IntBox surface = roomArea.getSurfaceLayer(direction);
-            surface.fastStream().forEach(blockPos -> {
-                world.setBlockAndUpdate(blockPos, blockState);
+            surface.fastStream().forEach(TilePos -> {
+                world.setBlockAndUpdate(TilePos, blockState);
             });
         }
     }
@@ -2001,8 +2001,8 @@ public class PortalCommand {
         boolean isBiWay
     ) throws CommandSyntaxException {
 
-        BlockPos bp1 = BlockPosArgument.getSpawnablePos(context, "p1");
-        BlockPos bp2 = BlockPosArgument.getSpawnablePos(context, "p2");
+        TilePos bp1 = TilePosArgument.getSpawnablePos(context, "p1");
+        TilePos bp2 = TilePosArgument.getSpawnablePos(context, "p2");
         IntBox intBox = new IntBox(bp1, bp2);
 
         Entity placeTargetEntity =
@@ -2189,7 +2189,7 @@ public class PortalCommand {
         CommandContext<CommandSourceStack> context,
         Portal pointedPortal,
         ServerPlayer player,
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         Vector3d destination,
         boolean biFaced,
         boolean biWay
@@ -2296,7 +2296,7 @@ public class PortalCommand {
     private static int placePortalAbsolute(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         double width = DoubleArgumentType.getDouble(context, "width");
         double height = DoubleArgumentType.getDouble(context, "height");
-        ResourceKey<World> to = DimensionArgument.getDimension(context, "to").dimension();
+        BtaResourceKey<World> to = DimensionArgument.getDimension(context, "to").dimension();
         Vector3d dest = Vec3Argument.getVec3(context, "dest");
 
         Portal portal = PortalManipulation.placePortal(width, height, context.getSource().getPlayerOrException());
@@ -2318,7 +2318,7 @@ public class PortalCommand {
     private static int placePortalShift(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         double width = DoubleArgumentType.getDouble(context, "width");
         double height = DoubleArgumentType.getDouble(context, "height");
-        ResourceKey<World> to = DimensionArgument.getDimension(context, "to").dimension();
+        BtaResourceKey<World> to = DimensionArgument.getDimension(context, "to").dimension();
         double dist = DoubleArgumentType.getDouble(context, "dist");
 
         Portal portal = PortalManipulation.placePortal(width, height, context.getSource().getPlayerOrException());
@@ -2340,7 +2340,7 @@ public class PortalCommand {
 
     public static int teleport(
         Collection<? extends Entity> entities,
-        ResourceKey<World> targetDim,
+        BtaResourceKey<World> targetDim,
         Vector3d targetPos
     ) {
         World targetWorld = MiscHelper.getServer().getLevel(targetDim);
@@ -2356,9 +2356,9 @@ public class PortalCommand {
         return numTeleported;
     }
 
-    public static BlockPos getRandomShift(int len) {
+    public static TilePos getRandomShift(int len) {
         Random rand = new Random();
-        return BlockPos.containing(
+        return TilePos.containing(
             (rand.nextDouble() * 2 - 1) * len,
             (rand.nextDouble() * 2 - 1) * len,
             (rand.nextDouble() * 2 - 1) * len
@@ -2841,7 +2841,7 @@ public class PortalCommand {
         public static void clientAccelerate(Vector3d vec) {
             Minecraft client = Minecraft.getMinecraft();
 
-            LocalPlayer player = client.player;
+            PlayerLocal player = client.player;
 
             McHelper.setWorldVelocity(
                 player,

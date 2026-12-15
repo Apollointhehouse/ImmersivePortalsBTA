@@ -14,7 +14,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.core.world.World;
@@ -34,16 +34,16 @@ public class MiscHelper {
     public static final Gson gson;
 
     private static class DimensionIDJsonAdapter
-        implements JsonSerializer<ResourceKey<World>>, JsonDeserializer<ResourceKey<World>> {
+        implements JsonSerializer<BtaResourceKey<World>>, JsonDeserializer<BtaResourceKey<World>> {
 
         @Override
-        public ResourceKey<World> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+        public BtaResourceKey<World> deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             String str = json.getAsString();
             return Helper.dimIdToKey(str);
         }
 
         @Override
-        public JsonElement serialize(ResourceKey<World> src, Type typeOfSrc, JsonSerializationContext context) {
+        public JsonElement serialize(BtaResourceKey<World> src, Type typeOfSrc, JsonSerializationContext context) {
             return new JsonPrimitive(src.location().toString());
         }
     }
@@ -53,7 +53,7 @@ public class MiscHelper {
         gsonBuilder.setPrettyPrinting();
 
         gsonBuilder.registerTypeAdapter(
-            new TypeToken<ResourceKey<World>>() {}.getType(),
+            new TypeToken<BtaResourceKey<World>>() {}.getType(),
             new DimensionIDJsonAdapter()
         );
 

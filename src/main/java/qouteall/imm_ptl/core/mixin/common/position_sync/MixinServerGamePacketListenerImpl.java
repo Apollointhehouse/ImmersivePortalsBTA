@@ -5,7 +5,7 @@ import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -113,7 +113,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
      */
     @SuppressWarnings("JavadocReference")
     @Unique
-    private @Nullable ResourceKey<World> ip_dimOfAwaitingPosition;
+    private @Nullable BtaResourceKey<World> ip_dimOfAwaitingPosition;
 
     //do not process move packet when client dimension and server dimension are not synced
     @Inject(
@@ -126,7 +126,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
         cancellable = true
     )
     private void onProcessMovePacket(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
-        ResourceKey<World> packetDimension = ((IEPlayerMoveC2SPacket) packet).ip_getPlayerDimension();
+        BtaResourceKey<World> packetDimension = ((IEPlayerMoveC2SPacket) packet).ip_getPlayerDimension();
 
         if (packetDimension == null) {
             // this actually never happens, because the vanilla client will disconnect immediately

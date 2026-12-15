@@ -9,9 +9,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -61,11 +61,11 @@ public class NormalSkylandGenerator extends NoiseBasedChunkGenerator {
 
     public static final MapCodec<NormalSkylandGenerator> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                RegistryOps.retrieveGetter(Registries.BIOME),
-                RegistryOps.retrieveGetter(Registries.DENSITY_FUNCTION),
-                RegistryOps.retrieveGetter(Registries.NOISE),
-                RegistryOps.retrieveGetter(Registries.NOISE_SETTINGS),
-                RegistryOps.retrieveGetter(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST),
+                RegistryOps.retrieveGetter(BtaRegistries.BIOME),
+                RegistryOps.retrieveGetter(BtaRegistries.DENSITY_FUNCTION),
+                RegistryOps.retrieveGetter(BtaRegistries.NOISE),
+                RegistryOps.retrieveGetter(BtaRegistries.NOISE_SETTINGS),
+                RegistryOps.retrieveGetter(BtaRegistries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST),
                 Codec.LONG.optionalFieldOf("seed", 0L).forGetter(g -> g.seed)
             )
             .apply(instance, NormalSkylandGenerator::create)
@@ -219,7 +219,7 @@ public class NormalSkylandGenerator extends NoiseBasedChunkGenerator {
             }
 
             @Override
-            public Optional<Holder.Reference<StructureSet>> get(ResourceKey<StructureSet> resourceKey) {
+            public Optional<Holder.Reference<StructureSet>> get(BtaResourceKey<StructureSet> resourceKey) {
                 return structureSetLookup.get(resourceKey);
             }
 

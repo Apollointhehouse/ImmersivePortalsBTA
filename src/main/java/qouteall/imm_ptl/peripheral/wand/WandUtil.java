@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.entity.player.PlayerLocal;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.World;
 import net.minecraft.core.current.util.BlockState;
@@ -32,7 +32,7 @@ public class WandUtil {
     @Nullable
     @Environment(EnvType.CLIENT)
     public static Portal getClientPortalByUUID(UUID portalId) {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return null;
@@ -66,8 +66,8 @@ public class WandUtil {
             return vec3;
         }
 
-        BlockPos blockPos = BlockPos.containing(vec3);
-        return new IntBox(blockPos.offset(-1, -1, -1), blockPos.offset(1, 1, 1))
+        TilePos TilePos = TilePos.containing(vec3);
+        return new IntBox(TilePos.offset(-1, -1, -1), TilePos.offset(1, 1, 1))
             .stream()
             .flatMap(
                 pos -> {

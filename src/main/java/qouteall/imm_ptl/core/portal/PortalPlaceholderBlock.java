@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.world.BlockGetter;
 import net.minecraft.core.world.World;
@@ -71,7 +71,7 @@ public class PortalPlaceholderBlock extends Block {
 
     @Override
     public VoxelShape getShape(
-        BlockState state, BlockGetter world, BlockPos blockPos, CollisionContext shapeContext
+        BlockState state, BlockGetter world, TilePos TilePos, CollisionContext shapeContext
     ) {
         switch ((Direction.Axis) state.getValue(AXIS)) {
             case Z:
@@ -95,8 +95,8 @@ public class PortalPlaceholderBlock extends Block {
         Direction direction,
         BlockState neighborState,
         LevelAccessor worldAccess,
-        BlockPos blockPos,
-        BlockPos neighborPos
+        TilePos TilePos,
+        TilePos neighborPos
     ) {
         if (!worldAccess.isClientSide()) {
             if (worldAccess instanceof World) {
@@ -109,7 +109,7 @@ public class PortalPlaceholderBlock extends Block {
                     McHelper.findEntitiesRough(
                         BreakablePortalEntity.class,
                         world,
-                        Vector3d.atLowerCornerOf(blockPos),
+                        Vector3d.atLowerCornerOf(TilePos),
                         2,
                         e -> true
                     ).forEach(
@@ -128,7 +128,7 @@ public class PortalPlaceholderBlock extends Block {
             direction,
             neighborState,
             worldAccess,
-            blockPos,
+            TilePos,
             neighborPos
         );
     }
@@ -136,7 +136,7 @@ public class PortalPlaceholderBlock extends Block {
     public static boolean isHitOnPlaceholder(HitResult hitResult, World world) {
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             if (hitResult instanceof BlockHitResult blockHitResult) {
-                Block hittingBlock = world.getBlockState(blockHitResult.getBlockPos()).getBlock();
+                Block hittingBlock = world.getBlockState(blockHitResult.getTilePos()).getBlock();
                 return hittingBlock == PortalPlaceholderBlock.instance;
             }
         }
@@ -148,7 +148,7 @@ public class PortalPlaceholderBlock extends Block {
     public boolean propagatesSkylightDown(
         BlockState blockState_1,
         BlockGetter blockView_1,
-        BlockPos blockPos_1
+        TilePos TilePos_1
     ) {
         return true;
     }
@@ -163,7 +163,7 @@ public class PortalPlaceholderBlock extends Block {
     public float getShadeBrightness(
         BlockState blockState_1,
         BlockGetter blockView_1,
-        BlockPos blockPos_1
+        TilePos TilePos_1
     ) {
         return 1.0F;
     }

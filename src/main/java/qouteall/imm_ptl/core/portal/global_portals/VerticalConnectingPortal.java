@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal.global_portals;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.EntityType;
 import net.minecraft.core.world.World;
@@ -37,17 +37,17 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
     }
 
     public static void connect(
-        ResourceKey<World> from,
+        BtaResourceKey<World> from,
         ConnectorType connectorType,
-        ResourceKey<World> to
+        BtaResourceKey<World> to
     ) {
         connect(from, connectorType, to, false);
     }
 
     public static void connect(
-        ResourceKey<World> from,
+        BtaResourceKey<World> from,
         ConnectorType connectorType,
-        ResourceKey<World> to,
+        BtaResourceKey<World> to,
         boolean respectSpaceRatio
     ) {
         removeConnectingPortal(connectorType, from);
@@ -76,8 +76,8 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
     }
 
     public static void connectMutually(
-        ResourceKey<World> up,
-        ResourceKey<World> down,
+        BtaResourceKey<World> up,
+        BtaResourceKey<World> down,
         boolean respectSpaceRatio
     ) {
 
@@ -157,13 +157,13 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
 
     public static void removeConnectingPortal(
         ConnectorType connectorType,
-        ResourceKey<World> dimension
+        BtaResourceKey<World> dimension
     ) {
         removeConnectingPortal(getPredicate(connectorType), dimension);
     }
 
     private static void removeConnectingPortal(
-        Predicate<Portal> predicate, ResourceKey<World> dimension
+        Predicate<Portal> predicate, BtaResourceKey<World> dimension
     ) {
         World endWorld = MiscHelper.getServer().getLevel(dimension);
         GlobalPortalStorage storage = GlobalPortalStorage.get(endWorld);

@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common.miscellaneous;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.world.BlockGetter;
 import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +25,7 @@ public interface MixinBlockGetter {
 	private static <T, C> Vector3d onTraverseBlocks(
 		Vector3d originalArgument,
 		Vector3d from, Vector3d _to, C context,
-		BiFunction<C, BlockPos, T> tester, Function<C, T> onFail
+		BiFunction<C, TilePos, T> tester, Function<C, T> onFail
 	) {
 		if (from.distanceToSqr(_to) > (512 * 512)) {
 			IPMcHelper.limitedLogger.invoke(() -> {

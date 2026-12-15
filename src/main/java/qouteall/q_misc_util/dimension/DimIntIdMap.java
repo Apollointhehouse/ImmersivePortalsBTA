@@ -4,7 +4,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.IntTag;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.jetbrains.annotations.Nullable;
 import qouteall.q_misc_util.Helper;
@@ -19,13 +19,13 @@ public class DimIntIdMap {
 
     public static final int MISSING_ID = Integer.MIN_VALUE;
 
-    final Object2IntOpenHashMap<ResourceKey<World>> toIntegerId;
-    final Int2ObjectOpenHashMap<ResourceKey<World>> fromIntegerId;
+    final Object2IntOpenHashMap<BtaResourceKey<World>> toIntegerId;
+    final Int2ObjectOpenHashMap<BtaResourceKey<World>> fromIntegerId;
     private int maxId;
 
     public DimIntIdMap(
-        Object2IntOpenHashMap<ResourceKey<World>> toIntegerId,
-        Int2ObjectOpenHashMap<ResourceKey<World>> fromIntegerId
+        Object2IntOpenHashMap<BtaResourceKey<World>> toIntegerId,
+        Int2ObjectOpenHashMap<BtaResourceKey<World>> fromIntegerId
     ) {
         this.toIntegerId = toIntegerId;
         this.fromIntegerId = fromIntegerId;
@@ -40,8 +40,8 @@ public class DimIntIdMap {
         );
     }
 
-    public ResourceKey<World> fromIntegerId(int integerId) {
-        ResourceKey<World> result = fromIntegerId.get(integerId);
+    public BtaResourceKey<World> fromIntegerId(int integerId) {
+        BtaResourceKey<World> result = fromIntegerId.get(integerId);
         if (result == null) {
             throw new RuntimeException(
                 "Missing Dimension " + integerId
@@ -51,11 +51,11 @@ public class DimIntIdMap {
     }
 
     @Nullable
-    public ResourceKey<World> fromIntegerIdNullable(int integerId) {
+    public BtaResourceKey<World> fromIntegerIdNullable(int integerId) {
         return fromIntegerId.get(integerId);
     }
 
-    public int toIntegerId(ResourceKey<World> dim) {
+    public int toIntegerId(BtaResourceKey<World> dim) {
         int result = toIntegerId.getInt(dim);
         if (result == MISSING_ID) {
             throw new RuntimeException(
@@ -65,7 +65,7 @@ public class DimIntIdMap {
         return result;
     }
 
-    public void add(ResourceKey<World> dimId, int intId) {
+    public void add(BtaResourceKey<World> dimId, int intId) {
         if (toIntegerId.containsKey(dimId)) {
             throw new RuntimeException(
                 "Dimension Id Record already contains " + dimId.location() + " " + this
@@ -81,7 +81,7 @@ public class DimIntIdMap {
         maxId = Math.max(maxId, intId);
     }
 
-    public boolean remove(ResourceKey<World> dimId) {
+    public boolean remove(BtaResourceKey<World> dimId) {
         int intId = toIntegerId.removeInt(dimId);
         if (intId == MISSING_ID) {
             return false;
@@ -90,9 +90,9 @@ public class DimIntIdMap {
         return true;
     }
 
-    public boolean removeUnused(Set<ResourceKey<World>> currentDimIds) {
+    public boolean removeUnused(Set<BtaResourceKey<World>> currentDimIds) {
         boolean changed = false;
-        for (ResourceKey<World> dimId : toIntegerId.keySet()) {
+        for (BtaResourceKey<World> dimId : toIntegerId.keySet()) {
             if (!currentDimIds.contains(dimId)) {
                 remove(dimId);
                 changed = true;
@@ -101,7 +101,7 @@ public class DimIntIdMap {
         return changed;
     }
 
-    public boolean containsDimId(ResourceKey<World> dimId) {
+    public boolean containsDimId(BtaResourceKey<World> dimId) {
         return toIntegerId.containsKey(dimId);
     }
 
@@ -112,13 +112,13 @@ public class DimIntIdMap {
     public static DimIntIdMap fromTag(CompoundTag tag) {
         CompoundTag intids = tag.getCompound("intids");
 
-        Object2IntOpenHashMap<ResourceKey<World>> toIntegerId = new Object2IntOpenHashMap<>();
-        Int2ObjectOpenHashMap<ResourceKey<World>> fromIntegerId = new Int2ObjectOpenHashMap<>();
+        Object2IntOpenHashMap<BtaResourceKey<World>> toIntegerId = new Object2IntOpenHashMap<>();
+        Int2ObjectOpenHashMap<BtaResourceKey<World>> fromIntegerId = new Int2ObjectOpenHashMap<>();
 
         intids.getAllKeys().forEach(dim -> {
             if (intids.contains(dim)) {
                 int intid = intids.getInt(dim);
-                ResourceKey<World> dimId = Helper.dimIdToKey(dim);
+                BtaResourceKey<World> dimId = Helper.dimIdToKey(dim);
                 toIntegerId.put(dimId, intid);
                 fromIntegerId.put(intid, dimId);
             }
@@ -129,7 +129,7 @@ public class DimIntIdMap {
         );
     }
 
-    public CompoundTag toTag(Predicate<ResourceKey<World>> filter) {
+    public CompoundTag toTag(Predicate<BtaResourceKey<World>> filter) {
         CompoundTag intids = new CompoundTag();
         toIntegerId.forEach((key, intid) -> {
             if (filter.test(key)) {
@@ -142,7 +142,7 @@ public class DimIntIdMap {
         return result;
     }
 
-    public Set<ResourceKey<World>> getDimIdSet() {
+    public Set<BtaResourceKey<World>> getDimIdSet() {
         return Collections.unmodifiableSet(toIntegerId.keySet());
     }
 

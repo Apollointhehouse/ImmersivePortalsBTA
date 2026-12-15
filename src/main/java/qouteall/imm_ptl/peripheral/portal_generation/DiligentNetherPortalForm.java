@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.portal_generation;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.server.level.World;
 import net.minecraft.core.block.Blocks;
 import net.minecraft.core.world.block.state.BlockBehaviour;
@@ -23,8 +23,8 @@ public class DiligentNetherPortalForm extends AbstractDiligentForm {
 
     @Override
     public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
-        for (BlockPos blockPos : toShape.frameAreaWithCorner) {
-            toWorld.setBlockAndUpdate(blockPos, Blocks.OBSIDIAN.defaultBlockState());
+        for (TilePos TilePos : toShape.frameAreaWithCorner) {
+            toWorld.setBlockAndUpdate(TilePos, Blocks.OBSIDIAN.defaultBlockState());
         }
     }
 

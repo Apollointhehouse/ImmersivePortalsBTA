@@ -11,8 +11,8 @@ import net.fabricmc.loader.impl.util.version.SemanticVersionImpl;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.entity.Entity;
@@ -42,7 +42,7 @@ public class O_O {
 
     @Environment(EnvType.CLIENT)
     public static void onPlayerChangeDimensionClient(
-        ResourceKey<World> from, ResourceKey<World> to
+        BtaResourceKey<World> from, BtaResourceKey<World> to
     ) {
         RequiemCompat.onPlayerTeleportedClient();
     }
@@ -199,7 +199,7 @@ public class O_O {
     }
 
     @Nullable
-    public static ResourceLocation getModIconLocation(String modid) {
+    public static BtaResourceLocation getModIconLocation(String modid) {
         String path = FabricLoader.getInstance().getModContainer(modid)
             .flatMap(c -> c.getMetadata().getIconPath(512))
             .orElse(null);

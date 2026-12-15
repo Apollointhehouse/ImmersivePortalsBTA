@@ -6,7 +6,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.Nullable;
@@ -48,7 +48,7 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
     @Mutable
     @Shadow
     @Final
-    public LevelRenderer levelRenderer;
+    public WorldRenderer WorldRenderer;
 
     @Shadow
     private static int fps;
@@ -204,8 +204,8 @@ public abstract class MixinMinecraft implements IEMinecraftClient {
     }
 
     @Override
-    public void ip_setWorldRenderer(LevelRenderer r) {
-        levelRenderer = r;
+    public void ip_setWorldRenderer(WorldRenderer r) {
+        WorldRenderer = r;
     }
 
     @Override

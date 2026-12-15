@@ -3,8 +3,8 @@ package qouteall.imm_ptl.core.portal;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.entity.player.PlayerLocal;
+import net.minecraft.core.TilePos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +13,7 @@ import net.minecraft.core.effect.MobEffects;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.entity.EntityType;
 import net.minecraft.core.entity.EquipmentSlot;
-import net.minecraft.core.entity.LivingEntity;
+import net.minecraft.core.entity.Mob;
 import net.minecraft.core.entity.projectile.Arrow;
 import net.minecraft.core.item.Items;
 import net.minecraft.core.world.GameType;
@@ -68,7 +68,7 @@ public class EndPortalEntity extends Portal {
             generateClassicalEndPortal(world, new Vector3d(0, 120, 0), portalCenter);
         }
         else if (endPortalMode == IPGlobal.EndPortalMode.toObsidianPlatform) {
-            BlockPos endSpawnPos = World.END_SPAWN_POINT;
+            TilePos endSpawnPos = World.END_SPAWN_POINT;
             generateClassicalEndPortal(world,
                 Vector3d.atCenterOf(endSpawnPos).add(0, 1, 0), portalCenter
             );
@@ -102,7 +102,7 @@ public class EndPortalEntity extends Portal {
      */
     private static void doCreateEndPlatform(World world) {
         EndPlatformFeature.createEndPlatform(
-            world, BlockPos.containing(World.END_SPAWN_POINT.getBottomCenter()).below(),
+            world, TilePos.containing(World.END_SPAWN_POINT.getBottomCenter()).below(),
             true
         );
     }
@@ -205,7 +205,7 @@ public class EndPortalEntity extends Portal {
     @Environment(EnvType.CLIENT)
     private void tickClient() {
         if (isViewBoxPortal()) {
-            LocalPlayer player = Minecraft.getMinecraft().player;
+            PlayerLocal player = Minecraft.getMinecraft().player;
             if (player == null) {
                 return;
             }
@@ -253,8 +253,8 @@ public class EndPortalEntity extends Portal {
                 duration = 400;
             }
 
-            LivingEntity livingEntity = (LivingEntity) entity;
-            livingEntity.addEffect(
+            Mob Mob = (Mob) entity;
+            Mob.addEffect(
                 new MobEffectInstance(
                     MobEffects.SLOW_FALLING,
                     duration,//duration
@@ -313,7 +313,7 @@ public class EndPortalEntity extends Portal {
     }
 
     private boolean shouldAddSlowFalling(Entity entity) {
-        if (entity instanceof LivingEntity) {
+        if (entity instanceof Mob) {
             if (entity instanceof ServerPlayer player) {
                 if (player.gameMode.getGameModeForPlayer() == GameType.CREATIVE) {
                     return false;

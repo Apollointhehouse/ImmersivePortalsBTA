@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.mixin.common.interaction;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.item.BucketItem;
@@ -53,7 +53,7 @@ public class MixinBucketItem {
             return BlockHitResult.miss(
                 dest,
                 Direction.getNearest(viewVector.x, viewVector.y, viewVector.z),
-                BlockPos.containing(dest)
+                TilePos.containing(dest)
             );
         }
     }

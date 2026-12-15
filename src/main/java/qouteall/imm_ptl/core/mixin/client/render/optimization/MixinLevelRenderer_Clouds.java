@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.mixin.client.render.optimization;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.core.util.helper.MathHelper;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
@@ -21,8 +21,8 @@ import qouteall.imm_ptl.core.render.context_management.RenderStates;
 
 // Optimize cloud rendering by storing the context and
 // avoiding rebuild the cloud mesh every time
-@Mixin(LevelRenderer.class)
-public abstract class MixinLevelRenderer_Clouds {
+@Mixin(WorldRenderer.class)
+public abstract class MixinWorldRenderer_Clouds {
 
     @Shadow
     private int prevCloudX;
@@ -102,7 +102,7 @@ public abstract class MixinLevelRenderer_Clouds {
     }
 
     /**
-     * {@link LevelRenderer#renderClouds}
+     * {@link WorldRenderer#renderClouds}
      */
     @IPVanillaCopy
     private void portal_onBeginCloudRendering(

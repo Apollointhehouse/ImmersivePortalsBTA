@@ -2,10 +2,10 @@ package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.entity.Entity;
@@ -54,7 +54,7 @@ public class ConvertConventionalPortalForm extends PortalGenForm {
     @Override
     public boolean perform(
         CustomPortalGeneration cpg, World fromWorld,
-        BlockPos startingPos, World toWorld,
+        TilePos startingPos, World toWorld,
         @Nullable Entity triggeringEntity
     ) {
         if (triggeringEntity == null) {
@@ -76,9 +76,9 @@ public class ConvertConventionalPortalForm extends PortalGenForm {
             return false;
         }
 
-        BlockPos playerCurrentPos = player.blockPosition().immutable();
+        TilePos playerCurrentPos = player.TilePosition().immutable();
 
-        BlockPos startFramePos = findBlockAround(
+        TilePos startFramePos = findBlockAround(
             fromWorld, startingPos, portalBlock
         );
 
@@ -86,7 +86,7 @@ public class ConvertConventionalPortalForm extends PortalGenForm {
             return false;
         }
 
-        BlockPos toFramePos = findBlockAround(
+        TilePos toFramePos = findBlockAround(
             toWorld, playerCurrentPos, portalBlock
         );
 
@@ -172,9 +172,9 @@ public class ConvertConventionalPortalForm extends PortalGenForm {
     @Deprecated
     @Nullable
     public static IntBox findBlockBoxArea(
-        World world, BlockPos pos, Predicate<BlockState> predicate
+        World world, TilePos pos, Predicate<BlockState> predicate
     ) {
-        BlockPos startingPos = findBlockAround(world, pos, predicate);
+        TilePos startingPos = findBlockAround(world, pos, predicate);
 
         if (startingPos == null) {
             return null;
@@ -185,7 +185,7 @@ public class ConvertConventionalPortalForm extends PortalGenForm {
             p -> predicate.test(world.getBlockState(p))
         );
 
-        if (result.getSize().equals(new BlockPos(1, 1, 1))) {
+        if (result.getSize().equals(new TilePos(1, 1, 1))) {
             return null;
         }
 
@@ -193,8 +193,8 @@ public class ConvertConventionalPortalForm extends PortalGenForm {
     }
 
     @Nullable
-    public static BlockPos findBlockAround(
-        World world, BlockPos pos, Predicate<BlockState> predicate
+    public static TilePos findBlockAround(
+        World world, TilePos pos, Predicate<BlockState> predicate
     ) {
         BlockState blockState = world.getBlockState(pos);
         if (predicate.test(blockState)) {
@@ -215,7 +215,7 @@ public class ConvertConventionalPortalForm extends PortalGenForm {
     @Deprecated
     @Nullable
     public static BlockPortalShape convertToPortalShape(IntBox box) {
-        BlockPos size = box.getSize();
+        TilePos size = box.getSize();
         Direction.Axis axis = null;
         if (size.getX() == 1) {
             axis = Direction.Axis.X;
@@ -239,7 +239,7 @@ public class ConvertConventionalPortalForm extends PortalGenForm {
 
     @Nullable
     public static PortalGenInfo tryToMatch(
-        ResourceKey<World> fromDim, ResourceKey<World> toDim,
+        BtaResourceKey<World> fromDim, BtaResourceKey<World> toDim,
         BlockPortalShape a, BlockPortalShape b
     ) {
         List<DiligentMatcher.TransformedShape> matchableShapeVariants =

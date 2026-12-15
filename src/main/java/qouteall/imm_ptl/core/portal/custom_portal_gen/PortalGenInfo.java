@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal.custom_portal_gen;
 
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.EntityType;
@@ -21,8 +21,8 @@ import qouteall.q_misc_util.my_util.SignalArged;
 public class PortalGenInfo {
     public static final SignalArged<PortalGenInfo> generatedSignal = new SignalArged<>();
 
-    public ResourceKey<World> from;
-    public ResourceKey<World> to;
+    public BtaResourceKey<World> from;
+    public BtaResourceKey<World> to;
     public BlockPortalShape fromShape;
     public BlockPortalShape toShape;
     @Nullable
@@ -30,8 +30,8 @@ public class PortalGenInfo {
     public double scale = 1.0;
 
     public PortalGenInfo(
-        ResourceKey<World> from,
-        ResourceKey<World> to,
+        BtaResourceKey<World> from,
+        BtaResourceKey<World> to,
         BlockPortalShape fromShape,
         BlockPortalShape toShape
     ) {
@@ -42,8 +42,8 @@ public class PortalGenInfo {
     }
 
     public PortalGenInfo(
-        ResourceKey<World> from,
-        ResourceKey<World> to,
+        BtaResourceKey<World> from,
+        BtaResourceKey<World> to,
         BlockPortalShape fromShape,
         BlockPortalShape toShape,
         DQuaternion rotation,

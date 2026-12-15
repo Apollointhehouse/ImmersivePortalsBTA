@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.mixin.client.portal_wand;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.core.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,13 +15,13 @@ import qouteall.imm_ptl.peripheral.wand.PortalWandItem;
 public class MixinMinecraft_PortalWand {
     @Shadow
     @Nullable
-    public LocalPlayer player;
+    public PlayerLocal player;
 
     @Inject(
         method = "startAttack",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"
+            target = "Lnet/minecraft/client/player/PlayerLocal;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"
         ),
         cancellable = true
     )

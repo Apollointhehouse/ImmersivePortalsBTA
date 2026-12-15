@@ -11,15 +11,15 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.SectionPos;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
@@ -86,16 +86,16 @@ public class McHelper {
 
     public static final Placeholder placeholder = new Placeholder();
 
-    public static ResourceLocation newResourceLocation(String a, String b) {
-        return ResourceLocation.fromNamespaceAndPath(a, b);
+    public static BtaResourceLocation newResourceLocation(String a, String b) {
+        return BtaResourceLocation.fromNamespaceAndPath(a, b);
     }
 
-    public static ResourceLocation newResourceLocation(String a) {
-        return ResourceLocation.parse(a);
+    public static BtaResourceLocation newResourceLocation(String a) {
+        return BtaResourceLocation.parse(a);
     }
 
     @Deprecated
-    public static IEChunkMap getIEChunkMap(ResourceKey<World> dimension) {
+    public static IEChunkMap getIEChunkMap(BtaResourceKey<World> dimension) {
         return (IEChunkMap) (
             (ServerChunkCache) getServerWorld(dimension).getChunkSource()
         ).chunkMap;
@@ -315,7 +315,7 @@ public class McHelper {
         Vector3d newVehiclePos = entity.position().add(vehicleOffset);
         Vector3d newVehicleLastTickPos = McHelper.lastTickPosOf(entity).add(vehicleOffset);
 
-        // minecarts, boats and LivingEntity use position interpolation
+        // minecarts, boats and Mob use position interpolation
         // don't make interpolate, or it may interpolate into unloaded chunks
         vehicle.setPos(newVehiclePos.x(), newVehiclePos.y(), newVehiclePos.z());
         vehicle.lerpTo(
@@ -332,7 +332,7 @@ public class McHelper {
     }
 
     public static LevelChunk getServerChunkIfPresent(
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         int x, int z
     ) {
         ChunkHolder chunkHolder_ = getIEChunkMap(dimension).ip_getChunkHolder(ChunkPos.asLong(x, z));
@@ -409,7 +409,7 @@ public class McHelper {
      * MC does not provide a clean interface to tell whether a chunk exists.
      * Only check whether the region file exists now.
      */
-    public static boolean getDoesRegionFileExist(ResourceKey<World> toDimension, BlockPos toPos) {
+    public static boolean getDoesRegionFileExist(BtaResourceKey<World> toDimension, TilePos toPos) {
         ChunkPos chunkPos = new ChunkPos(toPos);
 
         LevelStorageSource.LevelStorageAccess storageSource = MiscHelper.getServer().storageSource;
@@ -461,20 +461,20 @@ public class McHelper {
     //it's a little bit incorrect with corner glass pane
     @Nullable
     public static AABB getWallBox(World world, IntBox glassArea) {
-        Stream<BlockPos> blockPosStream = glassArea.stream();
-        return getWallBox(world, blockPosStream);
+        Stream<TilePos> TilePosStream = glassArea.stream();
+        return getWallBox(world, TilePosStream);
     }
 
     @Nullable
-    public static AABB getWallBox(World world, Stream<BlockPos> blockPosStream) {
-        return blockPosStream.map(blockPos -> {
-            VoxelShape collisionShape = world.getBlockState(blockPos).getCollisionShape(world, blockPos);
+    public static AABB getWallBox(World world, Stream<TilePos> TilePosStream) {
+        return TilePosStream.map(TilePos -> {
+            VoxelShape collisionShape = world.getBlockState(TilePos).getCollisionShape(world, TilePos);
 
             if (collisionShape.isEmpty()) {
                 return null;
             }
 
-            return collisionShape.bounds().move(Vector3d.atLowerCornerOf(blockPos));
+            return collisionShape.bounds().move(Vector3d.atLowerCornerOf(TilePos));
         }).filter(b -> b != null).reduce(AABB::minmax).orElse(null);
     }
 
@@ -721,7 +721,7 @@ public class McHelper {
         Class<T> entityClass, World world, Vector3d point, int roughRadius,
         Function<T, R> function
     ) {
-        SectionPos sectionPos = SectionPos.of(BlockPos.containing(point));
+        SectionPos sectionPos = SectionPos.of(TilePos.containing(point));
         int roughRadiusChunks = (int) Math.ceil(roughRadius / 16.0);
         if (roughRadiusChunks == 0) {
             roughRadiusChunks = 1;
@@ -740,7 +740,7 @@ public class McHelper {
     }
 
 
-    public static ResourceLocation dimensionTypeId(ResourceKey<World> dimType) {
+    public static BtaResourceLocation dimensionTypeId(BtaResourceKey<World> dimType) {
         return dimType.location();
     }
 
@@ -843,12 +843,12 @@ public class McHelper {
     }
 
     @Deprecated
-    public static World getServerWorld(ResourceKey<World> dim) {
+    public static World getServerWorld(BtaResourceKey<World> dim) {
         return getServerWorld(MiscHelper.getServer(), dim);
     }
 
     public static @NotNull World getServerWorld(
-        MinecraftServer server, ResourceKey<World> dim
+        MinecraftServer server, BtaResourceKey<World> dim
     ) {
         World world = server.getLevel(dim);
         if (world == null) {
@@ -893,7 +893,7 @@ public class McHelper {
         );
     }
 
-    public static String readTextResource(ResourceLocation identifier) {
+    public static String readTextResource(BtaResourceLocation identifier) {
         String result = null;
         try {
             InputStream inputStream =
@@ -943,7 +943,7 @@ public class McHelper {
      * If missing, try to get the mod name and use "a dimension of mod_name" or "a dimension of modid"
      * TODO possibly infer dimension name from dimension type
      */
-    public static Component getDimensionName(ResourceKey<World> dimension) {
+    public static Component getDimensionName(BtaResourceKey<World> dimension) {
         String namespace = dimension.location().getNamespace();
         String path = dimension.location().getPath();
         String translationkey = "dimension." + namespace + "." + path;

@@ -6,12 +6,12 @@ import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.Entity;
@@ -31,17 +31,17 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class CustomPortalGeneration {
-    public static final ResourceKey<World> THE_SAME_DIMENSION = ResourceKey.create(
-        Registries.DIMENSION,
+    public static final BtaResourceKey<World> THE_SAME_DIMENSION = BtaResourceKey.create(
+        BtaRegistries.DIMENSION,
         McHelper.newResourceLocation("imm_ptl:the_same_dimension")
     );
 
-    public static final ResourceKey<World> ANY_DIMENSION = ResourceKey.create(
-        Registries.DIMENSION,
+    public static final BtaResourceKey<World> ANY_DIMENSION = BtaResourceKey.create(
+        BtaRegistries.DIMENSION,
         McHelper.newResourceLocation("imm_ptl:any_dimension")
     );
 
-    public static final Codec<List<ResourceKey<World>>> DIMENSION_LIST_CODEC =
+    public static final Codec<List<BtaResourceKey<World>>> DIMENSION_LIST_CODEC =
         World.RESOURCE_KEY_CODEC.listOf();
 
     public static final Codec<List<String>> STRING_LIST_CODEC =
@@ -50,17 +50,17 @@ public class CustomPortalGeneration {
     public static final Codec<List<List<String>>> STRING_LIST_LIST_CODEC =
         STRING_LIST_CODEC.listOf();
 
-    public static final ResourceKey<Registry<MapCodec<CustomPortalGeneration>>> SCHEMA_KEY = ResourceKey.createRegistryKey(
+    public static final BtaResourceKey<Registry<MapCodec<CustomPortalGeneration>>> SCHEMA_KEY = BtaResourceKey.createRegistryKey(
         McHelper.newResourceLocation("imm_ptl:custom_portal_gen_schema")
     );
 
     // the contents are in /data/<namespace>/immersive_portals/custom_portal_generation/
-    public static final ResourceKey<Registry<CustomPortalGeneration>> REGISTRY_KEY =
-        ResourceKey.createRegistryKey(McHelper.newResourceLocation("immersive_portals:custom_portal_generation"));
+    public static final BtaResourceKey<Registry<CustomPortalGeneration>> REGISTRY_KEY =
+        BtaResourceKey.createRegistryKey(McHelper.newResourceLocation("immersive_portals:custom_portal_generation"));
 
     // for old datapacks, the contents are in /data/<namespace>/custom_portal_generation/
-    public static final ResourceKey<Registry<CustomPortalGeneration>> LEGACY_REGISTRY_KEY =
-        ResourceKey.createRegistryKey(McHelper.newResourceLocation("custom_portal_generation"));
+    public static final BtaResourceKey<Registry<CustomPortalGeneration>> LEGACY_REGISTRY_KEY =
+        BtaResourceKey.createRegistryKey(McHelper.newResourceLocation("custom_portal_generation"));
 
     public static final MapCodec<CustomPortalGeneration> codecV1 =
         RecordCodecBuilder.mapCodec(instance -> {
@@ -97,8 +97,8 @@ public class CustomPortalGeneration {
 
     public static final Codec<CustomPortalGeneration> CODEC = MAP_CODEC.codec();
 
-    public final List<ResourceKey<World>> fromDimensions;
-    public final ResourceKey<World> toDimension;
+    public final List<BtaResourceKey<World>> fromDimensions;
+    public final BtaResourceKey<World> toDimension;
     public final int spaceRatioFrom;
     public final int spaceRatioTo;
     public final boolean reversible;
@@ -107,10 +107,10 @@ public class CustomPortalGeneration {
     public final List<String> postInvokeCommands;
     public final List<List<String>> commandsOnGenerated;
 
-    public ResourceLocation identifier = null;
+    public BtaResourceLocation identifier = null;
 
     public CustomPortalGeneration(
-        List<ResourceKey<World>> fromDimensions, ResourceKey<World> toDimension,
+        List<BtaResourceKey<World>> fromDimensions, BtaResourceKey<World> toDimension,
         int spaceRatioFrom, int spaceRatioTo, boolean reversible,
         PortalGenForm form, PortalGenTrigger trigger,
         List<String> postInvokeCommands,
@@ -161,19 +161,19 @@ public class CustomPortalGeneration {
         return null;
     }
 
-    public BlockPos mapPosition(
-        BlockPos from,
+    public TilePos mapPosition(
+        TilePos from,
         World fromWorld, World toWorld
     ) {
-        BlockPos newPosition = Helper.divide(Helper.scale(from, spaceRatioTo), spaceRatioFrom);
+        TilePos newPosition = Helper.divide(Helper.scale(from, spaceRatioTo), spaceRatioFrom);
 
         boolean withinBounds = toWorld.getWorldBorder().isWithinBounds(newPosition);
         if (!withinBounds) {
             Helper.log("Tries to spawn a portal outside of world border");
-            BlockPos clamped = toWorld.getWorldBorder().clampToBounds(
+            TilePos clamped = toWorld.getWorldBorder().clampToBounds(
                 newPosition.getX(), newPosition.getY(), newPosition.getZ()
             );
-            newPosition = new BlockPos(
+            newPosition = new TilePos(
                 (int) (clamped.getX() * 0.9), clamped.getY(), (int) (clamped.getZ() * 0.9)
             );
         }
@@ -186,7 +186,7 @@ public class CustomPortalGeneration {
     public static record InitializationOk() implements InitializationResult {}
 
     public static record NotLoadedBecauseOfDstDimensionInvalid(
-        ResourceKey<World> dimId
+        BtaResourceKey<World> dimId
     ) implements InitializationResult {
         @Override
         public String toString() {
@@ -195,26 +195,26 @@ public class CustomPortalGeneration {
     }
 
     public static record NotLoadedBecauseNoSrcDimensionValid(
-        Collection<ResourceKey<World>> srcDimIds
+        Collection<BtaResourceKey<World>> srcDimIds
     ) implements InitializationResult {
         @Override
         public String toString() {
             return "No source dimension is loaded %s"
-                .formatted(srcDimIds.stream().map(ResourceKey::location).collect(Collectors.toList()));
+                .formatted(srcDimIds.stream().map(BtaResourceKey::location).collect(Collectors.toList()));
         }
     }
 
     public InitializationResult initAndCheck(MinecraftServer server) {
         // if from dimension is not present, nothing happens
 
-        ResourceKey<World> toDimension = this.toDimension;
+        BtaResourceKey<World> toDimension = this.toDimension;
         if (toDimension != THE_SAME_DIMENSION) {
             if (server.getLevel(toDimension) == null) {
                 return new NotLoadedBecauseOfDstDimensionInvalid(toDimension);
             }
         }
 
-        Set<ResourceKey<World>> effectiveSrcDimensions = fromDimensions.stream()
+        Set<BtaResourceKey<World>> effectiveSrcDimensions = fromDimensions.stream()
             .filter(dim -> dim == ANY_DIMENSION || server.getLevel(dim) != null)
             .collect(Collectors.toSet());
 
@@ -235,7 +235,7 @@ public class CustomPortalGeneration {
 
     public boolean perform(
         World world,
-        BlockPos startPos,
+        TilePos startPos,
         @Nullable Entity triggeringEntity
     ) {
         if (!fromDimensions.contains(world.dimension())) {
@@ -249,7 +249,7 @@ public class CustomPortalGeneration {
             return false;
         }
 
-        ResourceKey<World> destDimension = this.toDimension;
+        BtaResourceKey<World> destDimension = this.toDimension;
 
         if (destDimension == THE_SAME_DIMENSION) {
             destDimension = world.dimension();

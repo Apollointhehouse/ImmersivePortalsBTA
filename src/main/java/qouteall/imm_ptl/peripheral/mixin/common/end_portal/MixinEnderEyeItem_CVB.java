@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.peripheral.mixin.common.end_portal;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.World;
 import net.minecraft.core.InteractionResult;
@@ -38,8 +38,8 @@ public class MixinEnderEyeItem_CVB {
     @Unique
     private InteractionResult ip_useOnBlock(UseOnContext itemUsageContext) {
         World world = itemUsageContext.getLevel();
-        BlockPos blockPos = itemUsageContext.getClickedPos();
-        BlockState blockState = world.getBlockState(blockPos);
+        TilePos TilePos = itemUsageContext.getClickedPos();
+        BlockState blockState = world.getBlockState(TilePos);
         if (blockState.getBlock() == Blocks.END_PORTAL_FRAME &&
             !blockState.getValue(EndPortalFrameBlock.HAS_EYE)) {
             if (world.isClientSide) {
@@ -50,20 +50,20 @@ public class MixinEnderEyeItem_CVB {
                     EndPortalFrameBlock.HAS_EYE,
                     true
                 );
-                Block.pushEntitiesUp(blockState, blockState_2, world, blockPos);
-                world.setBlock(blockPos, blockState_2, 2);
-                world.updateNeighbourForOutputSignal(blockPos, Blocks.END_PORTAL_FRAME);
+                Block.pushEntitiesUp(blockState, blockState_2, world, TilePos);
+                world.setBlock(TilePos, blockState_2, 2);
+                world.updateNeighbourForOutputSignal(TilePos, Blocks.END_PORTAL_FRAME);
                 itemUsageContext.getItemInHand().shrink(1);
-                world.levelEvent(1503, blockPos, 0);
+                world.levelEvent(1503, TilePos, 0);
                 BlockPattern.BlockPatternMatch pattern =
-                    EndPortalFrameBlock.getOrCreatePortalShape().find(world, blockPos);
+                    EndPortalFrameBlock.getOrCreatePortalShape().find(world, TilePos);
                 if (pattern != null) {
-                    BlockPos blockPos_2 = pattern.getFrontTopLeft().offset(-3, 0, -3);
+                    TilePos TilePos_2 = pattern.getFrontTopLeft().offset(-3, 0, -3);
 
                     for (int dx = 0; dx < 3; ++dx) {
                         for (int dz = 0; dz < 3; ++dz) {
                             world.setBlock(
-                                blockPos_2.offset(dx, 0, dz),
+                                TilePos_2.offset(dx, 0, dz),
                                 PortalPlaceholderBlock.instance.defaultBlockState().setValue(
                                     PortalPlaceholderBlock.AXIS, Direction.Axis.Y
                                 ),
@@ -72,7 +72,7 @@ public class MixinEnderEyeItem_CVB {
                         }
                     }
 
-                    world.globalLevelEvent(1038, blockPos_2.offset(1, 0, 1), 0);
+                    world.globalLevelEvent(1038, TilePos_2.offset(1, 0, 1), 0);
 
                     EndPortalEntity.onEndPortalComplete(((World) world), Vector3d.atLowerCornerOf(pattern.getFrontTopLeft()).add(-1.5, 0.5, -1.5));
                 }

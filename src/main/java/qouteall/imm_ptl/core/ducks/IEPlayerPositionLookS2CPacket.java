@@ -1,10 +1,10 @@
 package qouteall.imm_ptl.core.ducks;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 
 public interface IEPlayerPositionLookS2CPacket {
-    ResourceKey<World> ip_getPlayerDimension();
+    BtaResourceKey<World> ip_getPlayerDimension();
 
-    void ip_setPlayerDimension(ResourceKey<World> dimension);
+    void ip_setPlayerDimension(BtaResourceKey<World> dimension);
 }

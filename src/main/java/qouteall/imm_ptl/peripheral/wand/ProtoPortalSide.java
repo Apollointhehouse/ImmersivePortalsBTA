@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.peripheral.wand;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
@@ -18,7 +18,7 @@ import qouteall.q_misc_util.my_util.WithDim;
  */
 public class ProtoPortalSide {
     @NotNull
-    public ResourceKey<World> dimension;
+    public BtaResourceKey<World> dimension;
 
     @NotNull
     public Vector3d leftBottom;
@@ -29,7 +29,7 @@ public class ProtoPortalSide {
     @Nullable
     public Vector3d leftTop;
 
-    public ProtoPortalSide(@NotNull ResourceKey<World> dimension, @NotNull Vector3d leftBottom) {
+    public ProtoPortalSide(@NotNull BtaResourceKey<World> dimension, @NotNull Vector3d leftBottom) {
         this.leftBottom = leftBottom;
         this.dimension = dimension;
     }

@@ -9,15 +9,15 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.core.world.World;
@@ -52,14 +52,14 @@ public class MiscNetworking {
             CompoundTag dimIntIdTag = rec.toTag(dim -> true);
 
             RegistryAccess registryManager = server.registryAccess();
-            Registry<DimensionType> dimensionTypes = registryManager.registryOrThrow(Registries.DIMENSION_TYPE);
+            Registry<DimensionType> dimensionTypes = registryManager.registryOrThrow(BtaRegistries.DIMENSION_TYPE);
 
             CompoundTag dimIdToDimTypeIdTag = new CompoundTag();
             for (World world : server.getAllLevels()) {
-                ResourceKey<World> dimId = world.dimension();
+                BtaResourceKey<World> dimId = world.dimension();
 
                 DimensionType dimType = world.dimensionType();
-                ResourceLocation dimTypeId = dimensionTypes.getKey(dimType);
+                BtaResourceLocation dimTypeId = dimensionTypes.getKey(dimType);
 
                 if (dimTypeId == null) {
                     LOGGER.error("Cannot find dimension type for {}", dimId.location());
@@ -101,17 +101,17 @@ public class MiscNetworking {
             LOGGER.info("Client received dim id sync packet\n{}", rec);
             DimensionIntId.clientRecord = rec;
 
-            ImmutableMap.Builder<ResourceKey<World>, ResourceKey<DimensionType>> builder =
+            ImmutableMap.Builder<BtaResourceKey<World>, BtaResourceKey<DimensionType>> builder =
                 new ImmutableMap.Builder<>();
 
             for (String key : dimTypeTag.getAllKeys()) {
-                ResourceKey<World> dimId = ResourceKey.create(
-                    Registries.DIMENSION,
+                BtaResourceKey<World> dimId = BtaResourceKey.create(
+                    BtaRegistries.DIMENSION,
                     McHelper.newResourceLocation(key)
                 );
                 String dimTypeId = dimTypeTag.getString(key);
-                ResourceKey<DimensionType> dimType = ResourceKey.create(
-                    Registries.DIMENSION_TYPE,
+                BtaResourceKey<DimensionType> dimType = BtaResourceKey.create(
+                    BtaRegistries.DIMENSION_TYPE,
                     McHelper.newResourceLocation(dimTypeId)
                 );
                 builder.put(dimId, dimType);

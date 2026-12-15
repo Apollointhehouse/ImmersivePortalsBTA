@@ -2,7 +2,7 @@ package qouteall.imm_ptl.peripheral.mixin.client.portal_wand;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.core.item.ItemStack;
@@ -25,7 +25,7 @@ public class MixinDebugRenderer {
         double camX, double camY, double camZ,
         CallbackInfo ci
     ) {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
         if (player == null) {
             return;
         }

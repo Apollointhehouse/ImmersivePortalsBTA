@@ -1,10 +1,10 @@
 package qouteall.imm_ptl.core.mixin.common.other_sync;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,11 +63,11 @@ public class MixinPlayerList {
     //with redirection
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Inject(
-        method = "Lnet/minecraft/server/players/PlayerList;broadcastAll(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/resources/ResourceKey;)V",
+        method = "Lnet/minecraft/server/players/PlayerList;broadcastAll(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/resources/BtaResourceKey;)V",
         at = @At("HEAD"),
         cancellable = true
     )
-    public void sendToDimension(Packet<?> packet, ResourceKey<World> dimension, CallbackInfo ci) {
+    public void sendToDimension(Packet<?> packet, BtaResourceKey<World> dimension, CallbackInfo ci) {
         for (ServerPlayer player : players) {
             if (player.level().dimension() == dimension) {
                 PacketRedirection.sendRedirectedMessage(
@@ -108,9 +108,9 @@ public class MixinPlayerList {
     public void broadcast(
         @Nullable Player excludingPlayer,
         double x, double y, double z, double distance,
-        ResourceKey<World> dimension, Packet<?> packet
+        BtaResourceKey<World> dimension, Packet<?> packet
     ) {
-        ChunkPos chunkPos = new ChunkPos(BlockPos.containing(new Vector3d(x, y, z)));
+        ChunkPos chunkPos = new ChunkPos(TilePos.containing(new Vector3d(x, y, z)));
 
         var recs =
             ImmPtlChunkTracking.getWatchRecordForChunk(dimension, chunkPos.x, chunkPos.z);

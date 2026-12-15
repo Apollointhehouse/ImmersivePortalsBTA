@@ -11,9 +11,11 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
+import net.minecraft.client.render.EntityRendererDispatcher;
+import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.PostChain;
@@ -22,7 +24,7 @@ import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.World;
@@ -60,15 +62,15 @@ import qouteall.imm_ptl.core.render.context_management.WorldRenderInfo;
 import qouteall.q_misc_util.Helper;
 
 @SuppressWarnings("JavadocReference")
-@Mixin(value = LevelRenderer.class)
-public abstract class MixinLevelRenderer implements IEWorldRenderer {
+@Mixin(value = WorldRenderer.class)
+public abstract class MixinWorldRenderer implements IEWorldRenderer {
 
     @Shadow
     private World level;
 
     @Shadow
     @Final
-    private EntityRenderDispatcher entityRenderDispatcher;
+    private EntityRendererDispatcher entityRenderDispatcher;
 
     @Shadow
     @Final
@@ -201,7 +203,7 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "renderLevel",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V"
+            target = "Lnet/minecraft/client/renderer/WorldRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V"
         )
     )
     private void onBeforeRenderingLayer(
@@ -229,7 +231,7 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "renderLevel",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+            target = "Lnet/minecraft/client/renderer/WorldRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
             shift = At.Shift.AFTER
         )
     )
@@ -247,7 +249,7 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
     }
 
     @Inject(
-        method = "Lnet/minecraft/client/renderer/LevelRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
+        method = "Lnet/minecraft/client/renderer/WorldRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
         at = @At("HEAD"),
         cancellable = true
     )
@@ -283,7 +285,7 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
     }
 
     @Inject(
-        method = "Lnet/minecraft/client/renderer/LevelRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
+        method = "Lnet/minecraft/client/renderer/WorldRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
         at = @At("RETURN"),
         cancellable = true
     )
@@ -338,14 +340,14 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "allChanged",
         at = @At(
             value = "NEW",
-            target = "(Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;Lnet/minecraft/world/level/World;ILnet/minecraft/client/renderer/LevelRenderer;)Lnet/minecraft/client/renderer/ViewArea;"
+            target = "(Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;Lnet/minecraft/world/level/World;ILnet/minecraft/client/renderer/WorldRenderer;)Lnet/minecraft/client/renderer/ViewArea;"
         )
     )
     private ViewArea redirectConstructingBuildChunkStorage(
         SectionRenderDispatcher chunkBuilder_1,
         World world_1,
         int int_1,
-        LevelRenderer worldRenderer_1
+        WorldRenderer worldRenderer_1
     ) {
         if (IPCGlobal.useHackedChunkRenderDispatcher) {
             return new ImmPtlViewArea(
@@ -365,11 +367,11 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "renderLevel",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderEntity(Lnet/minecraft/world/entity/Entity;DDDFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"
+            target = "Lnet/minecraft/client/renderer/WorldRenderer;renderEntity(Lnet/minecraft/world/entity/Entity;DDDFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"
         )
     )
     private void redirectRenderEntity(
-        LevelRenderer worldRenderer,
+        WorldRenderer worldRenderer,
         Entity entity,
         double cameraX,
         double cameraY,
@@ -392,7 +394,7 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "renderLevel",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSnowAndRain(Lnet/minecraft/client/renderer/LightTexture;FDDD)V"
+            target = "Lnet/minecraft/client/renderer/WorldRenderer;renderSnowAndRain(Lnet/minecraft/client/renderer/LightTexture;FDDD)V"
         )
     )
     private void beforeRenderingWeather(
@@ -411,7 +413,7 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "renderLevel",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSnowAndRain(Lnet/minecraft/client/renderer/LightTexture;FDDD)V",
+            target = "Lnet/minecraft/client/renderer/WorldRenderer;renderSnowAndRain(Lnet/minecraft/client/renderer/LightTexture;FDDD)V",
             shift = At.Shift.AFTER
         )
     )
@@ -451,13 +453,13 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
     //reload other world renderers when the main world renderer is reloaded
     @Inject(method = "allChanged", at = @At("TAIL"))
     private void onReloadFinished(CallbackInfo ci) {
-        LevelRenderer this_ = (LevelRenderer) (Object) this;
+        WorldRenderer this_ = (WorldRenderer) (Object) this;
 
         if (ClientWorldLoader.getIsCreatingClientWorld()) {
             return;
         }
 
-        Validate.isTrue(Minecraft.getMinecraft().levelRenderer == this_);
+        Validate.isTrue(Minecraft.getMinecraft().WorldRenderer == this_);
 
         ClientWorldLoader._onWorldRendererReloaded();
     }
@@ -498,10 +500,10 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "renderSky",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;getEyePosition(F)Lnet/minecraft/world/phys/Vector3d;"
+            target = "Lnet/minecraft/client/player/PlayerLocal;getEyePosition(F)Lnet/minecraft/world/phys/Vector3d;"
         )
     )
-    private Vector3d redirectGetEyePositionInSkyRendering(LocalPlayer player, float partialTicks) {
+    private Vector3d redirectGetEyePositionInSkyRendering(PlayerLocal player, float partialTicks) {
         if (WorldRenderInfo.isRendering()) {
             return WorldRenderInfo.getCameraPos();
         }
@@ -514,10 +516,10 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "renderLevel",
         at = @At(
             value = "FIELD",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;translucentTarget:Lcom/mojang/blaze3d/pipeline/RenderTarget;"
+            target = "Lnet/minecraft/client/renderer/WorldRenderer;translucentTarget:Lcom/mojang/blaze3d/pipeline/RenderTarget;"
         )
     )
-    private RenderTarget redirectTranslucentFramebuffer(LevelRenderer this_) {
+    private RenderTarget redirectTranslucentFramebuffer(WorldRenderer this_) {
         if (PortalRendering.isRendering()) {
             return null;
         }
@@ -528,7 +530,7 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
 
     // if not in spectator mode, when the camera is in block chunk culling will cull chunks wrongly
     @ModifyVariable(
-        method = "Lnet/minecraft/client/renderer/LevelRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
+        method = "Lnet/minecraft/client/renderer/WorldRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
         at = @At("HEAD"),
         argsOnly = true,
         ordinal = 1
@@ -564,18 +566,18 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         at = @At("HEAD"),
         cancellable = true
     )
-    private void onIsChunkCompiled(BlockPos blockPos, CallbackInfoReturnable<Boolean> cir) {
+    private void onIsChunkCompiled(TilePos TilePos, CallbackInfoReturnable<Boolean> cir) {
         if (PortalRendering.isRendering()) {
             if (!SodiumInterface.invoker.isSodiumPresent()) {
                 if (viewArea instanceof ImmPtlViewArea immPtlViewArea) {
-                    cir.setReturnValue(ip_isChunkCompiled(immPtlViewArea, blockPos));
+                    cir.setReturnValue(ip_isChunkCompiled(immPtlViewArea, TilePos));
                 }
             }
         }
     }
 
-    private boolean ip_isChunkCompiled(ImmPtlViewArea immPtlViewArea, BlockPos blockPos) {
-        SectionPos sectionPos = SectionPos.of(blockPos);
+    private boolean ip_isChunkCompiled(ImmPtlViewArea immPtlViewArea, TilePos TilePos) {
+        SectionPos sectionPos = SectionPos.of(TilePos);
         var renderChunk = immPtlViewArea.rawGet(
             sectionPos.x(), sectionPos.y(), sectionPos.z()
         );

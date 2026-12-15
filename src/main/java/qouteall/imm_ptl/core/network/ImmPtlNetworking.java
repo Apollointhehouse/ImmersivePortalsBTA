@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -16,8 +16,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.entity.EntityType;
@@ -47,7 +47,7 @@ public class ImmPtlNetworking {
     ) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<TeleportPacket> TYPE =
             new CustomPacketPayload.Type<>(
-                ResourceLocation.fromNamespaceAndPath("imm_ptl", "teleport")
+                BtaResourceLocation.fromNamespaceAndPath("imm_ptl", "teleport")
             );
 
         public static final StreamCodec<FriendlyByteBuf, TeleportPacket> CODEC = StreamCodec.of(
@@ -74,7 +74,7 @@ public class ImmPtlNetworking {
         }
 
         public void handle(ServerPlayer player) {
-            ResourceKey<World> dim = PortalAPI.serverIntToDimKey(
+            BtaResourceKey<World> dim = PortalAPI.serverIntToDimKey(
                 player.server, dimensionId
             );
 
@@ -115,7 +115,7 @@ public class ImmPtlNetworking {
 
         @Environment(EnvType.CLIENT)
         public void handle() {
-            ResourceKey<World> dim = PortalAPI.clientIntToDimKey(dimensionId);
+            BtaResourceKey<World> dim = PortalAPI.clientIntToDimKey(dimensionId);
 
             GlobalPortalStorage.receiveGlobalPortalSync(dim, data);
         }
@@ -153,7 +153,7 @@ public class ImmPtlNetworking {
         public void write(RegistryFriendlyByteBuf buf) {
             buf.writeVarInt(id);
             buf.writeUUID(uuid);
-            ByteBufCodecs.registry(Registries.ENTITY_TYPE).encode(buf, entityType);
+            ByteBufCodecs.registry(BtaRegistries.ENTITY_TYPE).encode(buf, entityType);
             buf.writeVarInt(dimensionId);
             buf.writeDouble(x);
             buf.writeDouble(y);
@@ -164,7 +164,7 @@ public class ImmPtlNetworking {
         public static PortalSyncPacket read(RegistryFriendlyByteBuf buf) {
             int id = buf.readVarInt();
             UUID uuid = buf.readUUID();
-            EntityType<?> type = ByteBufCodecs.registry(Registries.ENTITY_TYPE).decode(buf);
+            EntityType<?> type = ByteBufCodecs.registry(BtaRegistries.ENTITY_TYPE).decode(buf);
             int dimensionId = buf.readVarInt();
             double x = buf.readDouble();
             double y = buf.readDouble();
@@ -180,7 +180,7 @@ public class ImmPtlNetworking {
         public void handle() {
 //            Helper.LOGGER.info("PortalSyncPacket handle {}", RenderStates.frameIndex);
 
-            ResourceKey<World> dimension = PortalAPI.clientIntToDimKey(dimensionId);
+            BtaResourceKey<World> dimension = PortalAPI.clientIntToDimKey(dimensionId);
             World world = ClientWorldLoader.getWorld(dimension);
 
             Entity existing = world.getEntity(id);

@@ -15,8 +15,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.GameProtocols;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,10 +44,10 @@ public class PacketRedirection {
 
     // most game packets sent are redirected, so that payload id will be used very frequently
     // use a short id to reduce packet size
-    public static final ResourceLocation payloadId =
+    public static final BtaResourceLocation payloadId =
         McHelper.newResourceLocation("i:r");
 
-    private static final ThreadLocal<ResourceKey<World>> serverPacketRedirection =
+    private static final ThreadLocal<BtaResourceKey<World>> serverPacketRedirection =
         ThreadLocal.withInitial(() -> null);
 
     public static interface ForceBundleCallback {
@@ -80,9 +80,9 @@ public class PacketRedirection {
             );
         }
 
-        ResourceKey<World> redirectDim = world.dimension();
+        BtaResourceKey<World> redirectDim = world.dimension();
 
-        ResourceKey<World> oldRedirection = serverPacketRedirection.get();
+        BtaResourceKey<World> oldRedirection = serverPacketRedirection.get();
 
         if (oldRedirection != redirectDim) {
             serverPacketRedirection.set(redirectDim);
@@ -103,7 +103,7 @@ public class PacketRedirection {
      * {@link MixinServerGamePacketListenerImpl_Redirect}
      */
     @Nullable
-    public static ResourceKey<World> getForceRedirectDimension() {
+    public static BtaResourceKey<World> getForceRedirectDimension() {
         return serverPacketRedirection.get();
     }
 
@@ -111,7 +111,7 @@ public class PacketRedirection {
     public static void sendRedirectedPacket(
         ServerGamePacketListenerImpl serverPlayNetworkHandler,
         Packet<ClientGamePacketListener> packet,
-        ResourceKey<World> dimension
+        BtaResourceKey<World> dimension
     ) {
         if (getForceRedirectDimension() == dimension) {
             serverPlayNetworkHandler.send(packet);
@@ -134,7 +134,7 @@ public class PacketRedirection {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Packet<ClientGamePacketListener> createRedirectedMessage(
         MinecraftServer server,
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         Packet<ClientGamePacketListener> packet
     ) {
         if (isRedirectPacket(packet)) {
@@ -175,7 +175,7 @@ public class PacketRedirection {
 
     public static void sendRedirectedMessage(
         ServerPlayer player,
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         Packet<ClientGamePacketListener> packet
     ) {
         player.connection.send(createRedirectedMessage(player.server, dimension, packet));

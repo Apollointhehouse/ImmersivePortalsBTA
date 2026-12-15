@@ -3,11 +3,12 @@ package qouteall.imm_ptl.core;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
+import net.minecraft.core.entity.Mob;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.core.entity.Entity;
-import net.minecraft.core.entity.LivingEntity;
+import net.minecraft.core.entity.Mob;
 import net.minecraft.core.entity.ai.attributes.AttributeInstance;
 import net.minecraft.core.entity.ai.attributes.AttributeModifier;
 import net.minecraft.core.entity.ai.attributes.Attributes;
@@ -23,15 +24,15 @@ public class ScaleUtils {
     /**
      * It's the id of attribute modifier of scale.
      */
-    public static final ResourceLocation IPORTAL_SCALING =
-        ResourceLocation.fromNamespaceAndPath("iportal", "scaling");
+    public static final BtaResourceLocation IPORTAL_SCALING =
+        BtaResourceLocation.fromNamespaceAndPath("iportal", "scaling");
 
     @Environment(EnvType.CLIENT)
     public static void onClientPlayerTeleported(Portal portal) {
         if (portal.hasScaling() && portal.isTeleportChangesScale()) {
             Minecraft client = Minecraft.getMinecraft();
 
-            LocalPlayer player = client.player;
+            PlayerLocal player = client.thePlayer;
 
             Validate.notNull(player, "Player is null");
 
@@ -49,22 +50,22 @@ public class ScaleUtils {
         if (portal.hasScaling() && portal.isTeleportChangesScale()) {
             doScalingForEntity(entity, portal);
 
-            if (entity.getVehicle() != null) {
-                doScalingForEntity(entity.getVehicle(), portal);
+            if (entity.vehicle != null) {
+                doScalingForEntity(entity.vehicle, portal);
             }
         }
     }
 
     public static @Nullable AttributeInstance getScaleAttr(Entity entity) {
-        if (entity instanceof LivingEntity livingEntity) {
-            return livingEntity.getAttributes().getInstance(Attributes.SCALE);
+        if (entity instanceof Mob Mob) {
+            return Mob.getAttributes().getInstance(Attributes.SCALE);
         }
         return null;
     }
 
     public static double getScale(Entity entity) {
-        if (entity instanceof LivingEntity livingEntity) {
-            return livingEntity.getScale();
+        if (entity instanceof Mob Mob) {
+            return Mob.getScale();
         }
         return 1.0;
     }

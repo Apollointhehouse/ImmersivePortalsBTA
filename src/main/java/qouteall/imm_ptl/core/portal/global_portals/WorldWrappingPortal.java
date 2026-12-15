@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal.global_portals;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -136,10 +136,10 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
             AABB floatBox = getArea();
 
             return new IntBox(
-                new BlockPos(
+                new TilePos(
                     (int) Math.round(floatBox.minX), McHelper.getMinY(world), (int) Math.round(floatBox.minZ)
                 ),
-                new BlockPos(
+                new TilePos(
                     (int) Math.round(floatBox.maxX) - 1, McHelper.getMaxYExclusive(world), (int) Math.round(floatBox.maxZ) - 1
                 )
             );
@@ -154,10 +154,10 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
             AABB floatBox = getArea();
 
             return new IntBox(
-                new BlockPos(
+                new TilePos(
                     (int) Math.round(floatBox.minX) - 1, McHelper.getMinY(world), (int) Math.round(floatBox.minZ) - 1
                 ),
-                new BlockPos(
+                new TilePos(
                     (int) Math.round(floatBox.maxX), McHelper.getMaxYExclusive(world), (int) Math.round(floatBox.maxZ)
                 )
             );
@@ -225,8 +225,8 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
         int availableId = getAvailableId(wrappingZones);
 
         AABB box = new IntBox(
-            new BlockPos(x1, McHelper.getMinY(world), z1),
-            new BlockPos(x2, McHelper.getMaxYExclusive(world) - 1, z2)
+            new TilePos(x1, McHelper.getMinY(world), z1),
+            new TilePos(x2, McHelper.getMaxYExclusive(world) - 1, z2)
         ).toRealNumberBox();
 
         WorldWrappingPortal p1 = createWrappingPortal(

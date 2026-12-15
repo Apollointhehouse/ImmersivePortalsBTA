@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.Entity;
@@ -55,7 +55,7 @@ public class FlippingFloorSquareNewForm extends HeterogeneousForm {
         }
 
         IntBox box = fromShape.innerAreaBox;
-        BlockPos boxSize = box.getSize();
+        TilePos boxSize = box.getSize();
         // must be square
         return boxSize.getX() == boxSize.getZ() &&
             boxSize.getX() * boxSize.getZ() == fromShape.area.size();
@@ -63,7 +63,7 @@ public class FlippingFloorSquareNewForm extends HeterogeneousForm {
 
     @Override
     public PortalGenInfo getNewPortalPlacement(
-        World toWorld, BlockPos toPos,
+        World toWorld, TilePos toPos,
         World fromWorld, BlockPortalShape fromShape,
         @Nullable Entity triggeringEntity
     ) {

@@ -7,7 +7,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.util.phys.AABB;
 import org.joml.Vector3d;
@@ -62,7 +62,7 @@ public class VisibleSectionDiscovery {
 
         Vector3d cameraPos = camera.getPosition();
         vanillaFrustum.prepare(cameraPos.x, cameraPos.y, cameraPos.z);
-        cameraSectionPos = SectionPos.of(BlockPos.containing(cameraPos));
+        cameraSectionPos = SectionPos.of(TilePos.containing(cameraPos));
 
         SectionPos modifiedVisibleSectionIterationOrigin = null;
         if (PortalRendering.isRendering()) {

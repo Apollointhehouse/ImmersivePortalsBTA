@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.mixin.client.sync;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,7 +20,7 @@ public class MixinServerBoundMovePlayerPacket {
         double x, double y, double z, float yaw, float pitch, boolean onGround,
         boolean changePosition, boolean changeLook, CallbackInfo ci
     ) {
-        ResourceKey<World> dimension = Minecraft.getMinecraft().player.level().dimension();
+        BtaResourceKey<World> dimension = Minecraft.getMinecraft().player.level().dimension();
         ((IEPlayerMoveC2SPacket) this).ip_setPlayerDimension(dimension);
     }
 }

@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -135,8 +135,8 @@ public class PortalWandInteraction {
         Validate.notNull(secondSideRightBottom);
         Validate.notNull(secondSideLeftUp);
 
-        ResourceKey<World> firstSideDimension = protoPortal.firstSide.dimension;
-        ResourceKey<World> secondSideDimension = protoPortal.secondSide.dimension;
+        BtaResourceKey<World> firstSideDimension = protoPortal.firstSide.dimension;
+        BtaResourceKey<World> secondSideDimension = protoPortal.secondSide.dimension;
 
         Vector3d firstSideHorizontalAxis = firstSideRightBottom.subtract(firstSideLeftBottom);
         Vector3d firstSideVerticalAxis = firstSideLeftUp.subtract(firstSideLeftBottom);
@@ -285,13 +285,13 @@ public class PortalWandInteraction {
     }
 
     private static class DraggingSession {
-        private final ResourceKey<World> dimension;
+        private final BtaResourceKey<World> dimension;
         private final UUID portalId;
         private final PortalState originalState;
         private final DraggingInfo lastDraggingInfo;
 
         public DraggingSession(
-            ResourceKey<World> dimension, UUID portalId,
+            BtaResourceKey<World> dimension, UUID portalId,
             PortalState originalState, DraggingInfo lastDraggingInfo
         ) {
             this.dimension = dimension;

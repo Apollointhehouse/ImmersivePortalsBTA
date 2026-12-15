@@ -1,7 +1,7 @@
 package qouteall.q_misc_util.my_util;
 
 import com.mojang.math.OctahedralGroup;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import org.joml.Vector3d;
@@ -38,7 +38,7 @@ public class IntMatrix3 {
     }
 
     // p * m  p is horizontal vector
-    public BlockPos transform(Vec3i p) {
+    public TilePos transform(Vec3i p) {
         return Helper.scale(x, p.getX())
             .offset(Helper.scale(y, p.getY()))
             .offset(Helper.scale(z, p.getZ()));
@@ -54,7 +54,7 @@ public class IntMatrix3 {
     }
 
     public Direction transformDirection(Direction direction) {
-        BlockPos vec = transform(direction.getNormal());
+        TilePos vec = transform(direction.getNormal());
         return Direction.fromDelta(vec.getX(), vec.getY(), vec.getZ());
     }
 
@@ -75,9 +75,9 @@ public class IntMatrix3 {
 
     public static IntMatrix3 getIdentity() {
         return new IntMatrix3(
-            new BlockPos(1, 0, 0),
-            new BlockPos(0, 1, 0),
-            new BlockPos(0, 0, 1)
+            new TilePos(1, 0, 0),
+            new TilePos(0, 1, 0),
+            new TilePos(0, 0, 1)
         );
     }
 

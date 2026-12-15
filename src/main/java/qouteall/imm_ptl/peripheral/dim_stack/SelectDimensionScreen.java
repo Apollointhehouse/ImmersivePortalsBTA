@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 
 import java.util.List;
@@ -15,13 +15,13 @@ public class SelectDimensionScreen extends Screen {
     public final DimStackScreen parent;
     private DimListWidget dimListWidget;
     private Button confirmButton;
-    private final Consumer<ResourceKey<World>> outerCallback;
-    private final List<ResourceKey<World>> dimensionList;
+    private final Consumer<BtaResourceKey<World>> outerCallback;
+    private final List<BtaResourceKey<World>> dimensionList;
 
     protected SelectDimensionScreen(
         DimStackScreen parent,
-        Consumer<ResourceKey<World>> callback,
-        List<ResourceKey<World>> dimensionList
+        Consumer<BtaResourceKey<World>> callback,
+        List<BtaResourceKey<World>> dimensionList
     ) {
         super(Component.translatable("imm_ptl.select_dimension"));
         this.parent = parent;
@@ -44,7 +44,7 @@ public class SelectDimensionScreen extends Screen {
 
         Consumer<DimEntryWidget> callback = w -> dimListWidget.setSelected(w);
 
-        for (ResourceKey<World> dim : dimensionList) {
+        for (BtaResourceKey<World> dim : dimensionList) {
             dimListWidget.children().add(new DimEntryWidget(dim, dimListWidget, callback, new DimStackEntry(dim)));
         }
 

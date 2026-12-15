@@ -7,10 +7,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.World;
 import net.minecraft.core.util.phys.AABB;
@@ -100,7 +100,7 @@ public class ClientTeleportationManager {
     }
 
     public static void acceptSynchronizationDataFromServer(
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         Vector3d pos,
         boolean forceAccept
     ) {
@@ -156,7 +156,7 @@ public class ClientTeleportationManager {
         float realPartialTicks = RenderStates.getPartialTick();
 
         TeleportationUtil.Teleportation lastTeleportation = null;
-        ResourceKey<World> originalDim = client.player.level().dimension();
+        BtaResourceKey<World> originalDim = client.player.level().dimension();
 
         if (lastPlayerEyePos != null) {
             for (int i = 0; i <= teleportLimitPerFrame; i++) {
@@ -209,7 +209,7 @@ public class ClientTeleportationManager {
     // return null if failed
     @Nullable
     private static TeleportationUtil.Teleportation tryTeleport(float partialTicks) {
-        LocalPlayer player = client.player;
+        PlayerLocal player = client.player;
         assert player != null;
 
         Vector3d thisFrameEyePos = getPlayerEyePos(partialTicks);
@@ -329,10 +329,10 @@ public class ClientTeleportationManager {
 
         lastTeleportGameTime = tickTimeForTeleportation;
 
-        LocalPlayer player = client.player;
+        PlayerLocal player = client.player;
         Validate.isTrue(player != null);
 
-        ResourceKey<World> toDimension = portal.getDestDim();
+        BtaResourceKey<World> toDimension = portal.getDestDim();
         float partialTick = RenderStates.getPartialTick();
 
         Entity vehicle = player.getVehicle();
@@ -345,7 +345,7 @@ public class ClientTeleportationManager {
         Vector3d newLastTickEyePos = teleportation.newLastTickEyePos();
 
         World fromWorld = client.level;
-        ResourceKey<World> fromDimension = fromWorld.dimension();
+        BtaResourceKey<World> fromDimension = fromWorld.dimension();
 
         if (fromDimension != toDimension) {
             World toWorld = ClientWorldLoader.getWorld(toDimension);
@@ -429,13 +429,13 @@ public class ClientTeleportationManager {
             (tickTimeForTeleportation <= teleportTickTimeLimit);
     }
 
-    public static void forceTeleportPlayer(ResourceKey<World> toDimension, Vector3d destination) {
+    public static void forceTeleportPlayer(BtaResourceKey<World> toDimension, Vector3d destination) {
         LOGGER.info("client player force teleported {} {}", toDimension.location(), destination);
 
         World fromWorld = client.level;
         assert fromWorld != null;
-        ResourceKey<World> fromDimension = fromWorld.dimension();
-        LocalPlayer player = client.player;
+        BtaResourceKey<World> fromDimension = fromWorld.dimension();
+        PlayerLocal player = client.player;
         assert player != null;
         if (fromDimension != toDimension) {
             World toWorld = ClientWorldLoader.getWorld(toDimension);
@@ -456,7 +456,7 @@ public class ClientTeleportationManager {
      * {@link ClientPacketListener#handleRespawn(ClientboundRespawnPacket)}
      */
     public static void changePlayerDimension(
-        LocalPlayer player, World fromWorld, World toWorld, Vector3d newEyePos
+        PlayerLocal player, World fromWorld, World toWorld, Vector3d newEyePos
     ) {
         Validate.isTrue(!WorldRenderInfo.isRendering());
         Validate.isTrue(!FrontClipping.isClippingEnabled);
@@ -465,8 +465,8 @@ public class ClientTeleportationManager {
         Entity vehicle = player.getVehicle();
         player.unRide();
 
-        ResourceKey<World> toDimension = toWorld.dimension();
-        ResourceKey<World> fromDimension = fromWorld.dimension();
+        BtaResourceKey<World> toDimension = toWorld.dimension();
+        BtaResourceKey<World> fromDimension = fromWorld.dimension();
 
         ((IEClientPlayNetworkHandler) client.getConnection()).ip_setWorld(toWorld);
 
@@ -527,7 +527,7 @@ public class ClientTeleportationManager {
     }
 
     private static void changePlayerMotionIfCollidingWithPortal() {
-        LocalPlayer player = client.player;
+        PlayerLocal player = client.player;
 
         Portal portal = ((IEEntity) player).ip_getCollidingPortal();
 
@@ -567,7 +567,7 @@ public class ClientTeleportationManager {
         teleportTickTimeLimit = tickTimeForTeleportation + ticks;
     }
 
-    private static void adjustPlayerPosition(LocalPlayer player) {
+    private static void adjustPlayerPosition(PlayerLocal player) {
         if (player.isSpectator()) {
             return;
         }
@@ -695,7 +695,7 @@ public class ClientTeleportationManager {
         // it may interpolate into unloaded chunks and stuck
         // avoid position interpolation
         public static void updateEntityPos(
-            ResourceKey<World> dim,
+            BtaResourceKey<World> dim,
             int entityId,
             Vector3d pos
         ) {

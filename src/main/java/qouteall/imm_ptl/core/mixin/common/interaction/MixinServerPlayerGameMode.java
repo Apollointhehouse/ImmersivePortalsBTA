@@ -2,7 +2,7 @@ package qouteall.imm_ptl.core.mixin.common.interaction;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.World;
@@ -108,18 +108,18 @@ public class MixinServerPlayerGameMode {
         method = "handleBlockBreakAction",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerPlayer;canInteractWithBlock(Lnet/minecraft/core/BlockPos;D)Z"
+            target = "Lnet/minecraft/server/level/ServerPlayer;canInteractWithBlock(Lnet/minecraft/core/TilePos;D)Z"
         )
     )
     private boolean wrapDistanceInHandleBlockBreakAction(
-        ServerPlayer instance, BlockPos blockPos, double v, Operation<Boolean> original
+        ServerPlayer instance, TilePos TilePos, double v, Operation<Boolean> original
     ) {
         BlockManipulationServer.Context redirect =
             BlockManipulationServer.REDIRECT_CONTEXT.get();
         if (redirect != null) {
             return true;
         }
-        return original.call(instance, blockPos, v);
+        return original.call(instance, TilePos, v);
     }
 
     // record the world for the destroying pos
@@ -128,11 +128,11 @@ public class MixinServerPlayerGameMode {
         at = @At(
             value = "FIELD",
             opcode = Opcodes.PUTFIELD,
-            target = "Lnet/minecraft/server/level/ServerPlayerGameMode;destroyPos:Lnet/minecraft/core/BlockPos;"
+            target = "Lnet/minecraft/server/level/ServerPlayerGameMode;destroyPos:Lnet/minecraft/core/TilePos;"
         )
     )
     private void onSetDestroyPos(
-        BlockPos pos, ServerboundPlayerActionPacket.Action action,
+        TilePos pos, ServerboundPlayerActionPacket.Action action,
         Direction face, int maxBuildHeight, int sequence, CallbackInfo ci
     ) {
         ip_destroyPosLevel = ip_getActualWorld();
@@ -144,11 +144,11 @@ public class MixinServerPlayerGameMode {
         at = @At(
             value = "FIELD",
             opcode = Opcodes.PUTFIELD,
-            target = "Lnet/minecraft/server/level/ServerPlayerGameMode;delayedDestroyPos:Lnet/minecraft/core/BlockPos;"
+            target = "Lnet/minecraft/server/level/ServerPlayerGameMode;delayedDestroyPos:Lnet/minecraft/core/TilePos;"
         )
     )
     private void onSetDelayedDestroyPos(
-        BlockPos pos, ServerboundPlayerActionPacket.Action action,
+        TilePos pos, ServerboundPlayerActionPacket.Action action,
         Direction face, int maxBuildHeight, int sequence, CallbackInfo ci
     ) {
         ip_destroyPosLevel = ip_getActualWorld();

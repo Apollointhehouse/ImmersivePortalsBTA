@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import net.minecraft.core.world.levelgen.WorldDimensions;
 import net.minecraft.core.world.levelgen.presets.WorldPreset;
@@ -58,7 +58,7 @@ public abstract class MixinCreateWorldScreen_CVB extends Screen implements IECre
     )
     private void onInitEnd(
         Minecraft minecraft, Screen screen, WorldCreationContext worldCreationContext,
-        Optional<ResourceKey<WorldPreset>> optional, OptionalLong optionalLong, CallbackInfo ci
+        Optional<BtaResourceKey<WorldPreset>> optional, OptionalLong optionalLong, CallbackInfo ci
     ) {
         DimStackManagement.dimStackToApply = DimStackManagement.getDimStackPreset();
         if (DimStackManagement.dimStackToApply != null) {
@@ -84,10 +84,10 @@ public abstract class MixinCreateWorldScreen_CVB extends Screen implements IECre
         Minecraft.getMinecraft().setScreen(ip_dimStackController.view);
     }
 
-    private List<ResourceKey<World>> portal_getDimensionList() {
+    private List<BtaResourceKey<World>> portal_getDimensionList() {
         Helper.log("Getting the dimension list");
 
-        Set<ResourceKey<World>> result = new LinkedHashSet<>();
+        Set<BtaResourceKey<World>> result = new LinkedHashSet<>();
 
         try {
             WorldCreationContext settings = uiState.getSettings();
@@ -107,7 +107,7 @@ public abstract class MixinCreateWorldScreen_CVB extends Screen implements IECre
             }
 
             // add other dimensions via the event
-            Collection<ResourceKey<World>> other =
+            Collection<BtaResourceKey<World>> other =
                 DimensionStackAPI.DIMENSION_STACK_CANDIDATE_COLLECTION_EVENT
                     .invoker().getExtraDimensionKeys(
                         registryAccess, settings.options()

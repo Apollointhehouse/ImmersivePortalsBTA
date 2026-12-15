@@ -8,8 +8,8 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.core.world.World;
 import org.joml.Vector3d;
 import org.jetbrains.annotations.NotNull;
@@ -31,11 +31,11 @@ public class DimEntryWidget extends ContainerObjectSelectionList.Entry<DimEntryW
         none, enabled, conflicting
     }
 
-    public final ResourceKey<World> dimension;
+    public final BtaResourceKey<World> dimension;
     public final DimListWidget parent;
     private final Consumer<DimEntryWidget> selectCallback;
     @Nullable
-    private final ResourceLocation dimIconPath;
+    private final BtaResourceLocation dimIconPath;
     private final Component dimensionName;
 
     // if null, it's in select dimension screen
@@ -56,7 +56,7 @@ public class DimEntryWidget extends ContainerObjectSelectionList.Entry<DimEntryW
     }
 
     public DimEntryWidget(
-        ResourceKey<World> dimension,
+        BtaResourceKey<World> dimension,
         DimListWidget parent,
         Consumer<DimEntryWidget> selectCallback,
         @Nullable DimStackEntry entry

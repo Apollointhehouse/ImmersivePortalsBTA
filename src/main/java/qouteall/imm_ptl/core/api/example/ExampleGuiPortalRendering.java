@@ -7,9 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.world.pos.ChunkPos;
@@ -81,7 +81,7 @@ public class ExampleGuiPortalRendering {
 
         ChunkLoader chunkLoader = new ChunkLoader(
             new DimensionalChunkPos(
-                world.dimension(), new ChunkPos(BlockPos.containing(pos))
+                world.dimension(), new ChunkPos(TilePos.containing(pos))
             ),
             8
         );
@@ -97,13 +97,13 @@ public class ExampleGuiPortalRendering {
             world.dimension(),
             pos
         );
-        /**{@link RemoteCallables#clientActivateExampleGuiPortal(ResourceKey, Vector3d)}*/
+        /**{@link RemoteCallables#clientActivateExampleGuiPortal(BtaResourceKey, Vector3d)}*/
     }
 
     public static class RemoteCallables {
         @Environment(EnvType.CLIENT)
         public static void clientActivateExampleGuiPortal(
-            ResourceKey<World> dimension,
+            BtaResourceKey<World> dimension,
             Vector3d position
         ) {
             if (frameBuffer == null) {
@@ -123,11 +123,11 @@ public class ExampleGuiPortalRendering {
     @Environment(EnvType.CLIENT)
     public static class GuiPortalScreen extends Screen {
 
-        private final ResourceKey<World> viewingDimension;
+        private final BtaResourceKey<World> viewingDimension;
 
         private final Vector3d viewingPosition;
 
-        public GuiPortalScreen(ResourceKey<World> viewingDimension, Vector3d viewingPosition) {
+        public GuiPortalScreen(BtaResourceKey<World> viewingDimension, Vector3d viewingPosition) {
             super(Component.literal("GUI Portal Example"));
             this.viewingDimension = viewingDimension;
             this.viewingPosition = viewingPosition;

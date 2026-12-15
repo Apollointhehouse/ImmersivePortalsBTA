@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.server.level.World;
@@ -45,12 +45,12 @@ public class BreakableMirror extends Mirror {
         super.readAdditionalSaveData(tag);
         if (tag.contains("boxXL")) {
             wallArea = new IntBox(
-                new BlockPos(
+                new TilePos(
                     tag.getInt("boxXL"),
                     tag.getInt("boxYL"),
                     tag.getInt("boxZL")
                 ),
-                new BlockPos(
+                new TilePos(
                     tag.getInt("boxXH"),
                     tag.getInt("boxYH"),
                     tag.getInt("boxZH")
@@ -111,12 +111,12 @@ public class BreakableMirror extends Mirror {
         boolean wallValid;
         if (wallArea != null) {
             wallValid = wallArea.fastStream().allMatch(
-                blockPos -> isGlass(level(), blockPos)
+                TilePos -> isGlass(level(), TilePos)
             );
         }
         else if (blockPortalShape != null) {
             wallValid = blockPortalShape.area.stream().allMatch(
-                blockPos -> isGlass(level(), blockPos)
+                TilePos -> isGlass(level(), TilePos)
             );
         }
         else {
@@ -127,22 +127,22 @@ public class BreakableMirror extends Mirror {
         }
     }
 
-    public static boolean isGlass(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos).getBlock();
+    public static boolean isGlass(World world, TilePos TilePos) {
+        Block block = world.getBlockState(TilePos).getBlock();
         return block == Blocks.GLASS
             || block == Blocks.GLASS_PANE
             || block instanceof StainedGlassBlock
             || block instanceof StainedGlassPaneBlock;
     }
 
-    private static boolean isGlassPane(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos).getBlock();
+    private static boolean isGlassPane(World world, TilePos TilePos) {
+        Block block = world.getBlockState(TilePos).getBlock();
         return block == Blocks.GLASS_PANE || block instanceof StainedGlassPaneBlock;
     }
 
     public static BreakableMirror createMirror(
         World world,
-        BlockPos glassPos,
+        TilePos glassPos,
         Direction facing
     ) {
         if (!isGlass(world, glassPos)) {
@@ -156,14 +156,14 @@ public class BreakableMirror extends Mirror {
             return null;
         }
 
-        Predicate<BlockPos> glassWallPredicate = blockPos ->
-            isGlass(world, blockPos)
-                && (isPane == isGlassPane(world, blockPos))
-                && world.getBlockState(blockPos.relative(facing)).isAir();
+        Predicate<TilePos> glassWallPredicate = TilePos ->
+            isGlass(world, TilePos)
+                && (isPane == isGlassPane(world, TilePos))
+                && world.getBlockState(TilePos.relative(facing)).isAir();
         BlockPortalShape shape = BlockPortalShape.findArea(
             glassPos, facing.getAxis(),
             glassWallPredicate,
-            blockPos -> !glassWallPredicate.test(blockPos)
+            TilePos -> !glassWallPredicate.test(TilePos)
         );
 
         if (shape == null) {
@@ -229,11 +229,11 @@ public class BreakableMirror extends Mirror {
         Vector3d axisH = breakableMirror.getAxisH();
 
         Mesh2D mesh2D = new Mesh2D();
-        for (BlockPos blockPos : shape.area) {
-            VoxelShape collisionShape = world.getBlockState(blockPos).getCollisionShape(world, blockPos);
+        for (TilePos TilePos : shape.area) {
+            VoxelShape collisionShape = world.getBlockState(TilePos).getCollisionShape(world, TilePos);
 
             if (!collisionShape.isEmpty()) {
-                AABB bounds = collisionShape.bounds().move(Vector3d.atLowerCornerOf(blockPos));
+                AABB bounds = collisionShape.bounds().move(Vector3d.atLowerCornerOf(TilePos));
                 Vector3d p1 = new Vector3d(bounds.minX, bounds.minY, bounds.minZ);
                 Vector3d p2 = new Vector3d(bounds.maxX, bounds.maxY, bounds.maxZ);
                 double p1LocalX = p1.subtract(center).dot(axisW);

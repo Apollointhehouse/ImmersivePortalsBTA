@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.chunk_loading;
 
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
 
@@ -8,17 +8,17 @@ import java.util.Objects;
 
 
 public class DimensionalChunkPos {
-    public final ResourceKey<World> dimension;
+    public final BtaResourceKey<World> dimension;
     public final int x;
     public final int z;
 
-    public DimensionalChunkPos(ResourceKey<World> dimension, int x, int z) {
+    public DimensionalChunkPos(BtaResourceKey<World> dimension, int x, int z) {
         this.dimension = dimension;
         this.x = x;
         this.z = z;
     }
 
-    public DimensionalChunkPos(ResourceKey<World> dimension, ChunkPos chunkPos) {
+    public DimensionalChunkPos(BtaResourceKey<World> dimension, ChunkPos chunkPos) {
         this(dimension, chunkPos.x, chunkPos.z);
     }
 

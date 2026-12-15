@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.Entity;
@@ -77,7 +77,7 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
 
         Predicate<BlockState> areaPredicate = getAreaPredicate();
         Predicate<BlockState> otherSideFramePredicate = getOtherSideFramePredicate();
-        BlockPos.MutableBlockPos temp2 = new BlockPos.MutableBlockPos();
+        TilePos.MutableTilePos temp2 = new TilePos.MutableTilePos();
         return (blockAccess, x, y, z) -> {
             boolean matches = fastTemplate.matchShape(
                 x, y, z,
@@ -117,13 +117,13 @@ public class ScalingSquareForm extends NetherPortalLikeForm {
 
     @Override
     public void generateNewFrame(World fromWorld, BlockPortalShape fromShape, World toWorld, BlockPortalShape toShape) {
-        for (BlockPos blockPos : toShape.frameAreaWithCorner) {
-            toWorld.setBlockAndUpdate(blockPos, toFrameBlock.defaultBlockState());
+        for (TilePos TilePos : toShape.frameAreaWithCorner) {
+            toWorld.setBlockAndUpdate(TilePos, toFrameBlock.defaultBlockState());
         }
     }
 
     @Override
-    public @Nullable PortalGenInfo getNewPortalPlacement(World toWorld, BlockPos toPos, World fromWorld, BlockPortalShape fromShape, @Nullable Entity triggeringEntity) {
+    public @Nullable PortalGenInfo getNewPortalPlacement(World toWorld, TilePos toPos, World fromWorld, BlockPortalShape fromShape, @Nullable Entity triggeringEntity) {
         BlockPortalShape templateShape = getTemplateToShape(fromShape);
         @Nullable IntBox airCubePlacement =
             NetherPortalGeneration.findAirCubePlacement(

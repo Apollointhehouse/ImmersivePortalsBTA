@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.portal.nether_portal;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import com.mojang.nbt.tags.CompoundTag;
@@ -29,18 +29,18 @@ import java.util.stream.Stream;
 // TODO eventually replace it with FastBlockPortalShape
 public class BlockPortalShape {
     public static int defaultLengthLimit = 64;
-    public BlockPos anchor;
-    public Set<BlockPos> area;
+    public TilePos anchor;
+    public Set<TilePos> area;
     public IntBox innerAreaBox;
     public IntBox totalAreaBox;
     public Direction.Axis axis;
-    public Set<BlockPos> frameAreaWithoutCorner;
-    public Set<BlockPos> frameAreaWithCorner;
+    public Set<TilePos> frameAreaWithoutCorner;
+    public Set<TilePos> frameAreaWithCorner;
 
-    public BlockPos firstFramePos;
+    public TilePos firstFramePos;
 
     public BlockPortalShape(
-        Set<BlockPos> area, Direction.Axis axis
+        Set<TilePos> area, Direction.Axis axis
     ) {
         this.area = area;
         this.axis = axis;
@@ -61,14 +61,14 @@ public class BlockPortalShape {
         );
     }
 
-    private static Set<BlockPos> readArea(ListTag list) {
+    private static Set<TilePos> readArea(ListTag list) {
         int size = list.size();
 
         Validate.isTrue(size % 3 == 0);
-        Set<BlockPos> result = new HashSet<>();
+        Set<TilePos> result = new HashSet<>();
 
         for (int i = 0; i < size / 3; i++) {
-            result.add(new BlockPos(
+            result.add(new TilePos(
                 list.getInt(i * 3 + 0),
                 list.getInt(i * 3 + 1),
                 list.getInt(i * 3 + 2)
@@ -86,10 +86,10 @@ public class BlockPortalShape {
         CompoundTag data = new CompoundTag();
         ListTag list = new ListTag();
 
-        area.forEach(blockPos -> {
-            list.add(list.size(), IntTag.valueOf(blockPos.getX()));
-            list.add(list.size(), IntTag.valueOf(blockPos.getY()));
-            list.add(list.size(), IntTag.valueOf(blockPos.getZ()));
+        area.forEach(TilePos -> {
+            list.add(list.size(), IntTag.valueOf(TilePos.getX()));
+            list.add(list.size(), IntTag.valueOf(TilePos.getY()));
+            list.add(list.size(), IntTag.valueOf(TilePos.getZ()));
         });
 
         data.put("poses", list);
@@ -101,11 +101,11 @@ public class BlockPortalShape {
     public void calcAnchor() {
         anchor = area.stream()
             .min(
-                Comparator.<BlockPos>comparingInt(
+                Comparator.<TilePos>comparingInt(
                     Vec3i::getX
-                ).<BlockPos>thenComparingInt(
+                ).<TilePos>thenComparingInt(
                     Vec3i::getY
-                ).<BlockPos>thenComparingInt(
+                ).<TilePos>thenComparingInt(
                     Vec3i::getZ
                 )
             ).get();
@@ -129,32 +129,32 @@ public class BlockPortalShape {
     public void calcFrameArea() {
         Direction[] directions = Helper.getAnotherFourDirections(axis);
         frameAreaWithoutCorner = area.stream().flatMap(
-            blockPos -> Stream.of(
-                blockPos.offset(directions[0].getNormal()),
-                blockPos.offset(directions[1].getNormal()),
-                blockPos.offset(directions[2].getNormal()),
-                blockPos.offset(directions[3].getNormal())
+            TilePos -> Stream.of(
+                TilePos.offset(directions[0].getNormal()),
+                TilePos.offset(directions[1].getNormal()),
+                TilePos.offset(directions[2].getNormal()),
+                TilePos.offset(directions[3].getNormal())
             )
         ).filter(
-            blockPos -> !area.contains(blockPos)
+            TilePos -> !area.contains(TilePos)
         ).collect(Collectors.toSet());
 
-        BlockPos[] cornerOffsets = {
-            new BlockPos(directions[0].getNormal()).offset(directions[1].getNormal()),
-            new BlockPos(directions[1].getNormal()).offset(directions[2].getNormal()),
-            new BlockPos(directions[2].getNormal()).offset(directions[3].getNormal()),
-            new BlockPos(directions[3].getNormal()).offset(directions[0].getNormal())
+        TilePos[] cornerOffsets = {
+            new TilePos(directions[0].getNormal()).offset(directions[1].getNormal()),
+            new TilePos(directions[1].getNormal()).offset(directions[2].getNormal()),
+            new TilePos(directions[2].getNormal()).offset(directions[3].getNormal()),
+            new TilePos(directions[3].getNormal()).offset(directions[0].getNormal())
         };
 
         frameAreaWithCorner = area.stream().flatMap(
-            blockPos -> Stream.of(
-                blockPos.offset(cornerOffsets[0]),
-                blockPos.offset(cornerOffsets[1]),
-                blockPos.offset(cornerOffsets[2]),
-                blockPos.offset(cornerOffsets[3])
+            TilePos -> Stream.of(
+                TilePos.offset(cornerOffsets[0]),
+                TilePos.offset(cornerOffsets[1]),
+                TilePos.offset(cornerOffsets[2]),
+                TilePos.offset(cornerOffsets[3])
             )
         ).filter(
-            blockPos -> !area.contains(blockPos)
+            TilePos -> !area.contains(TilePos)
         ).collect(Collectors.toSet());
         frameAreaWithCorner.addAll(frameAreaWithoutCorner);
 
@@ -163,20 +163,20 @@ public class BlockPortalShape {
 
     @Nullable
     public static BlockPortalShape findArea(
-        BlockPos startingPos,
+        TilePos startingPos,
         Direction.Axis axis,
-        Predicate<BlockPos> isAir,
-        Predicate<BlockPos> isObsidian
+        Predicate<TilePos> isAir,
+        Predicate<TilePos> isObsidian
     ) {
         return findArea(startingPos, axis, isAir, isObsidian, defaultLengthLimit);
     }
 
     @Nullable
     public static BlockPortalShape findArea(
-        BlockPos startingPos,
+        TilePos startingPos,
         Direction.Axis axis,
-        Predicate<BlockPos> isAir,
-        Predicate<BlockPos> isObsidian,
+        Predicate<TilePos> isAir,
+        Predicate<TilePos> isObsidian,
         int lengthLimit
     ) {
         if (!isAir.test(startingPos)) {
@@ -188,20 +188,20 @@ public class BlockPortalShape {
 
     @Nullable
     public static BlockPortalShape findShapeWithoutRegardingStartingPos(
-        BlockPos startingPos, Direction.Axis axis, Predicate<BlockPos> isAir, Predicate<BlockPos> isObsidian
+        TilePos startingPos, Direction.Axis axis, Predicate<TilePos> isAir, Predicate<TilePos> isObsidian
     ) {
         return findShapeWithoutRegardingStartingPos(startingPos, axis, isAir, isObsidian, defaultLengthLimit);
     }
 
     @Nullable
     private static BlockPortalShape findShapeWithoutRegardingStartingPos(
-        BlockPos startingPos, Direction.Axis axis,
-        Predicate<BlockPos> isAir, Predicate<BlockPos> isObsidian,
+        TilePos startingPos, Direction.Axis axis,
+        Predicate<TilePos> isAir, Predicate<TilePos> isObsidian,
         int lengthLimit
     ) {
         startingPos = startingPos.immutable();
 
-        Set<BlockPos> area = new HashSet<>();
+        Set<TilePos> area = new HashSet<>();
         area.add(startingPos);
 
         Direction[] directions = Helper.getAnotherFourDirections(axis);
@@ -221,7 +221,7 @@ public class BlockPortalShape {
 
         BlockPortalShape result = new BlockPortalShape(area, axis);
 
-        BlockPos innerSize = result.innerAreaBox.getSize();
+        TilePos innerSize = result.innerAreaBox.getSize();
         if (innerSize.getX() > lengthLimit || innerSize.getY() > lengthLimit || innerSize.getZ() > lengthLimit) {
             return null;
         }
@@ -230,16 +230,16 @@ public class BlockPortalShape {
     }
 
     private static boolean findAreaBreadthFirst(
-        BlockPos startingPos,
-        Predicate<BlockPos> isAir,
-        Predicate<BlockPos> isObsidian,
+        TilePos startingPos,
+        Predicate<TilePos> isAir,
+        Predicate<TilePos> isObsidian,
         Direction[] directions,
-        Set<BlockPos> foundArea,
-        BlockPos initialPos,
+        Set<TilePos> foundArea,
+        TilePos initialPos,
         int lengthLimit
     ) {
 
-        ArrayDeque<BlockPos> newlyAdded = new ArrayDeque<>();
+        ArrayDeque<TilePos> newlyAdded = new ArrayDeque<>();
         newlyAdded.addLast(startingPos);
 
         while (!newlyAdded.isEmpty()) {
@@ -247,9 +247,9 @@ public class BlockPortalShape {
                 return false;
             }
 
-            BlockPos last = newlyAdded.pollFirst();
+            TilePos last = newlyAdded.pollFirst();
             for (Direction direction : directions) {
-                BlockPos curr = last.relative(direction).immutable();
+                TilePos curr = last.relative(direction).immutable();
                 if (!foundArea.contains(curr)) {
                     if (isAir.test(curr)) {
                         newlyAdded.addLast(curr);
@@ -264,7 +264,7 @@ public class BlockPortalShape {
                 }
             }
 
-            BlockPos delta = initialPos.subtract(startingPos);
+            TilePos delta = initialPos.subtract(startingPos);
             if (Math.abs(delta.getX()) > lengthLimit ||
                 Math.abs(delta.getY()) > lengthLimit ||
                 Math.abs(delta.getZ()) > lengthLimit
@@ -279,10 +279,10 @@ public class BlockPortalShape {
     //return null for not match
     @Nullable
     public BlockPortalShape matchShape(
-        Predicate<BlockPos> isAir,
-        Predicate<BlockPos> isObsidian,
-        BlockPos newAnchor,
-        BlockPos.MutableBlockPos temp
+        Predicate<TilePos> isAir,
+        Predicate<TilePos> isObsidian,
+        TilePos newAnchor,
+        TilePos.MutableTilePos temp
     ) {
         if (!isAir.test(newAnchor)) {
             return null;
@@ -295,12 +295,12 @@ public class BlockPortalShape {
         }
 
         boolean testAir = area.stream().map(
-            blockPos -> temp.set(
-                blockPos.getX() - anchor.getX() + newAnchor.getX(),
-                blockPos.getY() - anchor.getY() + newAnchor.getY(),
-                blockPos.getZ() - anchor.getZ() + newAnchor.getZ()
+            TilePos -> temp.set(
+                TilePos.getX() - anchor.getX() + newAnchor.getX(),
+                TilePos.getY() - anchor.getY() + newAnchor.getY(),
+                TilePos.getZ() - anchor.getZ() + newAnchor.getZ()
             )
-            //blockPos.subtract(anchor).add(newAnchor)
+            //TilePos.subtract(anchor).add(newAnchor)
         ).allMatch(
             isAir
         );
@@ -313,14 +313,14 @@ public class BlockPortalShape {
     }
 
     private boolean testFrameWithoutCorner(
-        Predicate<BlockPos> isObsidian,
-        BlockPos newAnchor,
-        BlockPos.MutableBlockPos temp
+        Predicate<TilePos> isObsidian,
+        TilePos newAnchor,
+        TilePos.MutableTilePos temp
     ) {
-        Function<BlockPos, BlockPos.MutableBlockPos> mapper = blockPos -> temp.set(
-            blockPos.getX() - anchor.getX() + newAnchor.getX(),
-            blockPos.getY() - anchor.getY() + newAnchor.getY(),
-            blockPos.getZ() - anchor.getZ() + newAnchor.getZ()
+        Function<TilePos, TilePos.MutableTilePos> mapper = TilePos -> temp.set(
+            TilePos.getX() - anchor.getX() + newAnchor.getX(),
+            TilePos.getY() - anchor.getY() + newAnchor.getY(),
+            TilePos.getZ() - anchor.getZ() + newAnchor.getZ()
         );
 
         //does this have optimization effect?
@@ -332,26 +332,26 @@ public class BlockPortalShape {
     }
 
     public BlockPortalShape getShapeWithMovedAnchor(
-        BlockPos newAnchor
+        TilePos newAnchor
     ) {
-        BlockPos offset = newAnchor.subtract(anchor);
+        TilePos offset = newAnchor.subtract(anchor);
         return new BlockPortalShape(
             area.stream().map(
-                blockPos -> blockPos.offset(offset)
+                TilePos -> TilePos.offset(offset)
             ).collect(Collectors.toSet()),
             axis
         );
     }
 
     public boolean isFrameIntact(
-        Predicate<BlockPos> isObsidian
+        Predicate<TilePos> isObsidian
     ) {
         return frameAreaWithoutCorner.stream().allMatch(isObsidian);
     }
 
     public boolean isPortalIntact(
-        Predicate<BlockPos> isPortalBlock,
-        Predicate<BlockPos> isObsidian
+        Predicate<TilePos> isPortalBlock,
+        Predicate<TilePos> isObsidian
     ) {
         return isFrameIntact(isObsidian) &&
             area.stream().allMatch(isPortalBlock);
@@ -412,42 +412,42 @@ public class BlockPortalShape {
     }
 
     public BlockPortalShape matchShapeWithMovedFirstFramePos(
-        Predicate<BlockPos> isAir,
-        Predicate<BlockPos> isObsidian,
-        BlockPos newFirstObsidianPos,
-        BlockPos.MutableBlockPos temp
+        Predicate<TilePos> isAir,
+        Predicate<TilePos> isObsidian,
+        TilePos newFirstObsidianPos,
+        TilePos.MutableTilePos temp
     ) {
-        boolean testFrame = frameAreaWithoutCorner.stream().map(blockPos1 -> temp.set(
-            blockPos1.getX() - firstFramePos.getX() + newFirstObsidianPos.getX(),
-            blockPos1.getY() - firstFramePos.getY() + newFirstObsidianPos.getY(),
-            blockPos1.getZ() - firstFramePos.getZ() + newFirstObsidianPos.getZ()
+        boolean testFrame = frameAreaWithoutCorner.stream().map(TilePos1 -> temp.set(
+            TilePos1.getX() - firstFramePos.getX() + newFirstObsidianPos.getX(),
+            TilePos1.getY() - firstFramePos.getY() + newFirstObsidianPos.getY(),
+            TilePos1.getZ() - firstFramePos.getZ() + newFirstObsidianPos.getZ()
         )).allMatch(isObsidian);
 
         if (!testFrame) {
             return null;
         }
 
-        boolean testAir = area.stream().map(blockPos -> temp.set(
-            blockPos.getX() - firstFramePos.getX() + newFirstObsidianPos.getX(),
-            blockPos.getY() - firstFramePos.getY() + newFirstObsidianPos.getY(),
-            blockPos.getZ() - firstFramePos.getZ() + newFirstObsidianPos.getZ()
+        boolean testAir = area.stream().map(TilePos -> temp.set(
+            TilePos.getX() - firstFramePos.getX() + newFirstObsidianPos.getX(),
+            TilePos.getY() - firstFramePos.getY() + newFirstObsidianPos.getY(),
+            TilePos.getZ() - firstFramePos.getZ() + newFirstObsidianPos.getZ()
         )).allMatch(isAir);
 
         if (!testAir) {
             return null;
         }
 
-        BlockPos offset = newFirstObsidianPos.subtract(firstFramePos);
+        TilePos offset = newFirstObsidianPos.subtract(firstFramePos);
         return new BlockPortalShape(
             area.stream().map(
-                blockPos -> blockPos.offset(offset)
+                TilePos -> TilePos.offset(offset)
             ).collect(Collectors.toSet()),
             axis
         );
     }
 
     public static boolean isSquareShape(BlockPortalShape shape, int length) {
-        BlockPos areaSize = shape.innerAreaBox.getSize();
+        TilePos areaSize = shape.innerAreaBox.getSize();
 
         Tuple<Direction.Axis, Direction.Axis> xs = Helper.getAnotherTwoAxis(shape.axis);
 
@@ -464,12 +464,12 @@ public class BlockPortalShape {
             Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE)
         );
 
-        Set<BlockPos> area = new HashSet<>();
+        Set<TilePos> area = new HashSet<>();
 
         for (int i = 0; i < length; i++) {
             for (int j = 0; j < length; j++) {
                 area.add(
-                    BlockPos.ZERO.relative(perpendicularDirections.getA(), i)
+                    TilePos.ZERO.relative(perpendicularDirections.getA(), i)
                         .relative(perpendicularDirections.getB(), j)
                 );
             }
@@ -488,12 +488,12 @@ public class BlockPortalShape {
     }
 
     public int getShapeInnerLength() {
-        BlockPos size = this.innerAreaBox.getSize();
+        TilePos size = this.innerAreaBox.getSize();
         return Math.max(size.getX(), Math.max(size.getY(), size.getZ()));
     }
 
     public boolean isRectangle() {
-        BlockPos size = innerAreaBox.getSize();
+        TilePos size = innerAreaBox.getSize();
         return size.getX() * size.getY() * size.getZ() == area.size();
     }
 

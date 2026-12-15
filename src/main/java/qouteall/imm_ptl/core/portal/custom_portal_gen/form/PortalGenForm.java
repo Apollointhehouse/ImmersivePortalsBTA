@@ -4,10 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.core.entity.Entity;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +19,7 @@ import java.util.function.Function;
 public abstract class PortalGenForm {
     public static final Registry<MapCodec<? extends PortalGenForm>> CODEC_REGISTRY = Util.make(() -> {
         MappedRegistry<MapCodec<? extends PortalGenForm>> registry = new MappedRegistry<>(
-            ResourceKey.createRegistryKey(McHelper.newResourceLocation("imm_ptl:custom_portal_gen_form")),
+            BtaResourceKey.createRegistryKey(McHelper.newResourceLocation("imm_ptl:custom_portal_gen_form")),
             Lifecycle.stable()
         );
 
@@ -63,7 +63,7 @@ public abstract class PortalGenForm {
     // Return true for succeeded
     public abstract boolean perform(
         CustomPortalGeneration cpg,
-        World fromWorld, BlockPos startingPos,
+        World fromWorld, TilePos startingPos,
         World toWorld,
         @Nullable Entity triggeringEntity
     );

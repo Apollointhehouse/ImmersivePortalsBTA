@@ -6,12 +6,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.TilePos;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.util.helper.MathHelper;
 import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.World;
@@ -68,9 +68,9 @@ public class ImmPtlViewArea extends ViewArea {
 
     public static void init() {
         ImmPtlClientChunkMap.clientChunkUnloadSignal.connect(section -> {
-            ResourceKey<World> dimension = section.getLevel().dimension();
+            BtaResourceKey<World> dimension = section.getLevel().dimension();
 
-            LevelRenderer worldRenderer = ClientWorldLoader.WORLD_RENDERER_MAP.get(dimension);
+            WorldRenderer worldRenderer = ClientWorldLoader.WORLD_RENDERER_MAP.get(dimension);
 
             if (worldRenderer != null) {
                 ViewArea viewArea = ((IEWorldRenderer) worldRenderer).ip_getBuiltChunkStorage();
@@ -83,7 +83,7 @@ public class ImmPtlViewArea extends ViewArea {
         IPGlobal.POST_CLIENT_TICK_EVENT.register(() -> {
             if (ClientWorldLoader.getIsInitialized()) {
                 for (World world : ClientWorldLoader.getClientWorlds()) {
-                    LevelRenderer worldRenderer =
+                    WorldRenderer worldRenderer =
                         ClientWorldLoader.getWorldRenderer(world.dimension());
                     ViewArea viewArea = ((IEWorldRenderer) worldRenderer).ip_getBuiltChunkStorage();
                     if (viewArea instanceof ImmPtlViewArea immPtlViewArea) {
@@ -98,7 +98,7 @@ public class ImmPtlViewArea extends ViewArea {
         SectionRenderDispatcher sectionBuilder,
         World world,
         int r,
-        LevelRenderer worldRenderer
+        WorldRenderer worldRenderer
     ) {
         super(sectionBuilder, world, r, worldRenderer);
         factory = sectionBuilder;
@@ -413,7 +413,7 @@ public class ImmPtlViewArea extends ViewArea {
     }
 
     public RenderSection getSectionFromRawArray(
-        BlockPos sectionOrigin, RenderSection[] sections
+        TilePos sectionOrigin, RenderSection[] sections
     ) {
         int i = Math.floorDiv(sectionOrigin.getX(), 16);
         int j = Math.floorDiv(sectionOrigin.getY() - McHelper.getMinY(level), 16);
@@ -431,7 +431,7 @@ public class ImmPtlViewArea extends ViewArea {
     // NOTE it may be accessed from another thread
     @Nullable
     @Override
-    protected RenderSection getRenderSectionAt(BlockPos pos) {
+    protected RenderSection getRenderSectionAt(TilePos pos) {
         int i = Math.floorDiv(pos.getX(), 16);
         int j = Math.floorDiv(pos.getY() - McHelper.getMinY(level), 16);
         int k = Math.floorDiv(pos.getZ(), 16);

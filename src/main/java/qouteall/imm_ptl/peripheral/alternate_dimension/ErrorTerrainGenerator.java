@@ -6,10 +6,10 @@ import com.google.common.cache.LoadingCache;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.TilePos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.registries.Registries;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.core.world.pos.ChunkPos;
 import net.minecraft.core.world.StructureManager;
@@ -37,8 +37,8 @@ public class ErrorTerrainGenerator extends DelegatedChunkGenerator {
 
     public static final MapCodec<ErrorTerrainGenerator> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                RegistryOps.retrieveGetter(Registries.BIOME),
-                RegistryOps.retrieveGetter(Registries.NOISE_SETTINGS)
+                RegistryOps.retrieveGetter(BtaRegistries.BIOME),
+                RegistryOps.retrieveGetter(BtaRegistries.NOISE_SETTINGS)
             )
             .apply(instance, ErrorTerrainGenerator::create)
     );
@@ -125,7 +125,7 @@ public class ErrorTerrainGenerator extends DelegatedChunkGenerator {
         ChunkPos pos = chunk.getPos();
         Heightmap oceanFloorHeightMap = protoChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         Heightmap surfaceHeightMap = protoChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
-        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        TilePos.MutableTilePos mutable = new TilePos.MutableTilePos();
 
         int regionX = Math.floorDiv(pos.x, regionChunkNum);
         int regionZ = Math.floorDiv(pos.z, regionChunkNum);

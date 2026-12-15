@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common.collision;
 
-import net.minecraft.core.entity.LivingEntity;
+import net.minecraft.core.entity.Mob;
 import net.minecraft.core.entity.Pose;
 import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.util.phys.AABB;
@@ -18,7 +18,7 @@ public abstract class MixinPlayer_Collision {
      */
     @Overwrite
     public boolean canPlayerFitWithinBlocksAndEntitiesWhen(Pose pose) {
-        LivingEntity this_ = (LivingEntity) (Object) this;
+        Mob this_ = (Mob) (Object) this;
 
         AABB box = this_.getDimensions(pose).makeBoundingBox(this_.position());
         AABB activeCollisionBox = ((IEEntity) this_).ip_getActiveCollisionBox(box);

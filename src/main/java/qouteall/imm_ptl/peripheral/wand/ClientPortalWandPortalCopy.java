@@ -6,11 +6,11 @@ import com.mojang.datafixers.util.Pair;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.player.PlayerLocal;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.world.World;
 import net.minecraft.core.util.phys.BlockHitResult;
 import net.minecraft.core.util.phys.HitResult;
@@ -106,7 +106,7 @@ public class ClientPortalWandPortalCopy {
 
     public static void updateDisplay() {
         Minecraft minecraft = Minecraft.getMinecraft();
-        LocalPlayer player = minecraft.player;
+        PlayerLocal player = minecraft.player;
 
         if (player == null) {
             return;
@@ -287,7 +287,7 @@ public class ClientPortalWandPortalCopy {
         MultiBufferSource.BufferSource bufferSource,
         double camX, double camY, double camZ
     ) {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        PlayerLocal player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -297,7 +297,7 @@ public class ClientPortalWandPortalCopy {
             return;
         }
 
-        ResourceKey<World> currDim = player.level().dimension();
+        BtaResourceKey<World> currDim = player.level().dimension();
         Vector3d cameraPos = new Vector3d(camX, camY, camZ);
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
 

@@ -5,9 +5,9 @@ import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
 import net.minecraft.core.TickRateManager;
 import net.minecraft.core.entity.Entity;
 import net.minecraft.core.world.chunk.EmptyLevelChunk;
@@ -62,7 +62,7 @@ public abstract class MixinClientLevel implements IEClientWorld {
     @Mutable
     @Shadow
     @Final
-    private LevelRenderer levelRenderer;
+    private WorldRenderer WorldRenderer;
 
     @Shadow
     @Final
@@ -100,8 +100,8 @@ public abstract class MixinClientLevel implements IEClientWorld {
     )
     void onConstructed(
         ClientPacketListener clientPacketListener, World.ClientLevelData clientLevelData,
-        ResourceKey resourceKey, Holder holder, int loadDistance, int j, Supplier supplier,
-        LevelRenderer levelRenderer, boolean bl, long l, CallbackInfo ci
+        BtaResourceKey resourceKey, Holder holder, int loadDistance, int j, Supplier supplier,
+        WorldRenderer WorldRenderer, boolean bl, long l, CallbackInfo ci
     ) {
         World clientWorld = (World) (Object) this;
         ClientChunkCache myClientChunkManager =
@@ -127,7 +127,7 @@ public abstract class MixinClientLevel implements IEClientWorld {
     /**
      * If the player goes into a portal when the other side chunk is not yet loaded
      * freeze the player so the player won't drop
-     * {@link net.minecraft.client.player.LocalPlayer#tick()}
+     * {@link net.minecraft.client.player.PlayerLocal#tick()}
      */
     @Inject(
         method = "Lnet/minecraft/client/multiplayer/World;hasChunk(II)Z",
@@ -161,7 +161,7 @@ public abstract class MixinClientLevel implements IEClientWorld {
 
     @Override
     public void ip_resetWorldRendererRef() {
-        levelRenderer = null;
+        WorldRenderer = null;
     }
 
     @Override

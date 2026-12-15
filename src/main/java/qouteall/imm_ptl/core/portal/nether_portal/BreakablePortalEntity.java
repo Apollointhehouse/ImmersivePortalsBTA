@@ -4,8 +4,8 @@ import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.TilePos;
+import qouteall.imm_ptl.core.compat.bta.BtaRegistries;
 import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.NbtUtils;
 import net.minecraft.server.level.World;
@@ -83,7 +83,7 @@ public abstract class BreakablePortalEntity extends Portal {
 
         if (compoundTag.contains("overlayBlockState")) {
             BlockState overlayBlockState = NbtUtils.readBlockState(
-                level().holderLookup(Registries.BLOCK),
+                level().holderLookup(BtaRegistries.BLOCK),
                 compoundTag.getCompound("overlayBlockState")
             );
             if (overlayBlockState.isAir()) {
@@ -126,10 +126,10 @@ public abstract class BreakablePortalEntity extends Portal {
 
     private void breakPortalOnThisSide() {
         blockPortalShape.area.forEach(
-            blockPos -> {
-                if (level().getBlockState(blockPos).getBlock() == PortalPlaceholderBlock.instance) {
+            TilePos -> {
+                if (level().getBlockState(TilePos).getBlock() == PortalPlaceholderBlock.instance) {
                     level().setBlockAndUpdate(
-                        blockPos, Blocks.AIR.defaultBlockState()
+                        TilePos, Blocks.AIR.defaultBlockState()
                     );
                 }
             }
@@ -272,7 +272,7 @@ public abstract class BreakablePortalEntity extends Portal {
         List<T> revs = McHelper.findEntitiesByBox(
             (Class<T>) portal.getClass(),
             portal.getDestinationWorld(),
-            new AABB(BlockPos.containing(portal.getDestPos())),
+            new AABB(TilePos.containing(portal.getDestPos())),
             10,
             e -> (e.getOriginPos().distanceToSqr(portal.getDestPos()) < 0.1) &&
                 e.getContentDirection().dot(portal.getNormal()) > 0.6

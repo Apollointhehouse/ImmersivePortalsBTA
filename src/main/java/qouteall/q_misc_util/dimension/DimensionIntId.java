@@ -3,9 +3,9 @@ package qouteall.q_misc_util.dimension;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.event.Event;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import turniplabs.halplibe.event.Event;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceKey;
+import qouteall.imm_ptl.core.compat.bta.BtaResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +23,7 @@ import java.util.HashSet;
 
 public class DimensionIntId {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final ResourceLocation DYNAMIC_UPDATE_EVENT_EARLY_PHASE =
+    public static final BtaResourceLocation DYNAMIC_UPDATE_EVENT_EARLY_PHASE =
         McHelper.newResourceLocation("iportal:early_phase");
 
     public static DimIntIdMap clientRecord;
@@ -77,7 +77,7 @@ public class DimensionIntId {
         fillInVanillaDimIds(rec);
 
         for (World world : server.getAllLevels()) {
-            ResourceKey<World> dimId = world.dimension();
+            BtaResourceKey<World> dimId = world.dimension();
             if (!rec.containsDimId(dimId)) {
                 rec.add(dimId, rec.getNextIntegerId());
             }
@@ -103,13 +103,13 @@ public class DimensionIntId {
     public static void onServerDimensionChanged(MinecraftServer server) {
         DimIntIdMap map = getServerMap(server);
 
-        for (ResourceKey<World> levelKey : server.levelKeys()) {
+        for (BtaResourceKey<World> levelKey : server.levelKeys()) {
             if (!map.containsDimId(levelKey)) {
                 map.add(levelKey, map.getNextIntegerId());
             }
         }
 
-        HashSet<ResourceKey<World>> usedDimKeys = new HashSet<>(server.levelKeys());
+        HashSet<BtaResourceKey<World>> usedDimKeys = new HashSet<>(server.levelKeys());
 
         // avoid vanilla dimensions from being removed from mapping
         usedDimKeys.add(World.OVERWORLD);

@@ -5,8 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.ClientWorldLoader;
 import qouteall.imm_ptl.core.ducks.IECamera;
 
@@ -28,7 +28,7 @@ public class FogRendererContext {
 
     public static Consumer<FogRendererContext> copyContextFromObject;
     public static Consumer<FogRendererContext> copyContextToObject;
-    public static Supplier<Vec3> getCurrentFogColor;
+    public static Supplier<Vector3d> getCurrentFogColor;
 
     public static StaticFieldsSwappingManager<FogRendererContext> swappingManager;
 
@@ -62,10 +62,10 @@ public class FogRendererContext {
         }
     }
 
-    public static Vec3 getFogColorOf(
-        World destWorld, Vec3 pos
+    public static Vector3d getFogColorOf(
+        World destWorld, Vector3d pos
     ) {
-        Minecraft client = Minecraft.getInstance();
+        Minecraft client = Minecraft.getMinecraft();
 
         client.getProfiler().push("get_fog_color");
 
@@ -96,7 +96,7 @@ public class FogRendererContext {
                 client.gameRenderer.getDarkenWorldAmount(RenderStates.getPartialTick())
             );
 
-            Vec3 result = getCurrentFogColor.get();
+            Vector3d result = getCurrentFogColor.get();
 
             return result;
         }

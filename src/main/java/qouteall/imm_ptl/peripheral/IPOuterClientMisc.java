@@ -25,25 +25,25 @@ import java.io.IOException;
 @Environment(EnvType.CLIENT)
 public class IPOuterClientMisc {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static class OuterConfig {
         public boolean wikiInformed = false;
         public boolean portalHelperInformed = false;
         public boolean lagInformed = false;
-        
+
         // the dimension stack preset has been moved into IPConfig
         // this is still here for deserialization for upgrade
         @Nullable
         public DimStackInfo dimensionStackDefault = null;
-        
+
         public OuterConfig() {}
     }
-    
+
     private static OuterConfig readFromFile() {
         File storageFile = getStorageFile();
-        
+
         if (storageFile.exists()) {
-            
+
             OuterConfig result = null;
             try (FileReader fileReader = new FileReader(storageFile)) {
                 result = IPGlobal.gson.fromJson(fileReader, OuterConfig.class);
@@ -51,35 +51,35 @@ public class IPOuterClientMisc {
                 e.printStackTrace();
                 return new OuterConfig();
             }
-            
+
             if (result == null) {
                 return new OuterConfig();
             }
-            
+
             return result;
         }
-        
+
         return new OuterConfig();
     }
-    
+
     private static File getStorageFile() {
-        return new File(Minecraft.getInstance().gameDirectory, "imm_ptl_state.json");
+        return new File(Minecraft.getMinecraft().gameDirectory, "imm_ptl_state.json");
     }
-    
+
     private static void writeToFile(OuterConfig outerConfig) {
         try (FileWriter fileWriter = new FileWriter(getStorageFile())) {
-            
+
             IPGlobal.gson.toJson(outerConfig, fileWriter);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
-    
+
     private static OuterConfig outerConfig = new OuterConfig();
-    
+
     public static void initClient() {
         outerConfig = readFromFile();
-        
+
         // upgrade dimension stack preset
         DimStackInfo dimStackPreset = outerConfig.dimensionStackDefault;
         if (dimStackPreset != null) {
@@ -95,10 +95,10 @@ public class IPOuterClientMisc {
                 LOGGER.info("Failed to upgrade dimension stack preset", e);
             }
         }
-        
+
         Portal.CLIENT_PORTAL_SPAWN_EVENT.register(p -> {
-            LocalPlayer player = Minecraft.getInstance().player;
-            
+            LocalPlayer player = Minecraft.getMinecraft().player;
+
             if (!outerConfig.wikiInformed) {
                 if (player != null && player.isCreative()) {
                     outerConfig.wikiInformed = true;
@@ -109,10 +109,10 @@ public class IPOuterClientMisc {
                     );
                 }
             }
-            
+
         });
     }
-    
+
     private static void informWithURL(String link, MutableComponent text) {
         CHelper.printChat(
             text.append(

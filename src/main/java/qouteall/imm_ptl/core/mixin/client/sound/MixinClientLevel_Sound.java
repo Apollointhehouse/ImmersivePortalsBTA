@@ -6,7 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -47,7 +47,7 @@ public class MixinClientLevel_Sound {
         }
 
         World this_ = (World) (Object) this;
-        Vec3 soundPos = new Vec3(x, y, z);
+        Vector3d soundPos = new Vector3d(x, y, z);
 
         if (!portal_isPosNearPlayer(soundPos)) {
             SimpleSoundInstance crossPortalSound = CrossPortalSound.createCrossPortalSound(
@@ -75,7 +75,7 @@ public class MixinClientLevel_Sound {
         }
     }
 
-    private boolean portal_isPosNearPlayer(Vec3 pos) {
+    private boolean portal_isPosNearPlayer(Vector3d pos) {
         World this_ = (World) (Object) this;
 
         LocalPlayer player = minecraft.player;

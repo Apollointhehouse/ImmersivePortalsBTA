@@ -57,7 +57,7 @@ public class MixinParticleEngine implements IEParticleManager {
     // avoid generating the particle into the wrong dimension
     @Inject(method = "Lnet/minecraft/client/particle/ParticleEngine;tickParticle(Lnet/minecraft/client/particle/Particle;)V", at = @At("HEAD"), cancellable = true)
     private void onTickParticle(Particle particle, CallbackInfo ci) {
-        if (((IEParticle) particle).portal_getWorld() != Minecraft.getInstance().level) {
+        if (((IEParticle) particle).portal_getWorld() != Minecraft.getMinecraft().level) {
             ci.cancel();
         }
     }

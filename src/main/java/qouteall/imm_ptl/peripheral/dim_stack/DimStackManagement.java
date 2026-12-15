@@ -12,10 +12,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.world.chunk.ChunkAccess;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import qouteall.dimlib.api.DimensionAPI;
@@ -209,11 +209,11 @@ public class DimStackManagement {
                             "qouteall.imm_ptl.peripheral.dim_stack.DimStackManagement.RemoteCallables.serverRemoveDimStack"
                         );
                     }
-                    Minecraft.getInstance().setScreen(null);
+                    Minecraft.getMinecraft().setScreen(null);
                 }
             );
             controller.initializeAsDefault();
-            Minecraft.getInstance().setScreen(controller.view);
+            Minecraft.getMinecraft().setScreen(controller.view);
         }
 
         public static void serverSetupDimStack(

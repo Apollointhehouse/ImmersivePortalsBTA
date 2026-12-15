@@ -1,10 +1,10 @@
 package qouteall.imm_ptl.core.mixin.common;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.entity.LevelEntityGetter;
-import net.minecraft.world.level.storage.WritableLevelData;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.entity.LevelEntityGetter;
+import net.minecraft.core.world.storage.WritableLevelData;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common.interaction;
 
-import net.minecraft.world.level.ClipContext;
+import net.minecraft.core.world.ClipContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface IEClipContext {
     @Accessor("block")
     ClipContext.Block ip_getBlock();
-    
+
     @Accessor("fluid")
     ClipContext.Fluid ip_getFluid();
 }

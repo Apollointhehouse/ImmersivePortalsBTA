@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.entity.EntityType;
 import qouteall.imm_ptl.core.CHelper;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.IPMcHelper;
@@ -32,12 +32,12 @@ import qouteall.q_misc_util.my_util.MyTaskList;
 import java.util.Arrays;
 
 public class IPModEntryClient implements ClientModInitializer {
-    
-    
-    
+
+
+
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static void initPortalRenderers() {
-        
+
         Arrays.stream(new EntityType<?>[]{
             Portal.ENTITY_TYPE,
             NetherPortalEntity.ENTITY_TYPE,
@@ -54,27 +54,27 @@ public class IPModEntryClient implements ClientModInitializer {
                 (EntityRendererProvider) PortalEntityRenderer::new
             )
         );
-        
+
         EntityRendererRegistry.register(
             LoadingIndicatorEntity.entityType,
             LoadingIndicatorRenderer::new
         );
-        
+
     }
-    
+
     @Override
     public void onInitializeClient() {
         IPModMainClient.init();
-        
+
         initPortalRenderers();
-        
+
         boolean isSodiumPresent =
             FabricLoader.getInstance().isModLoaded("sodium");
         if (isSodiumPresent) {
             Helper.log("Sodium is present");
-            
+
             SodiumInterface.invoker = new SodiumInterface.OnSodiumPresent();
-            
+
             // Sodium compat is pretty ok now. No warning needed.
 //            IPGlobal.clientTaskList.addTask(MyTaskList.oneShotTask(() -> {
 //                if (IPGlobal.enableWarning) {
@@ -88,12 +88,12 @@ public class IPModEntryClient implements ClientModInitializer {
         else {
             Helper.log("Sodium is not present");
         }
-        
+
         if (FabricLoader.getInstance().isModLoaded("iris")) {
             Helper.log("Iris is present");
             IrisInterface.invoker = new IrisInterface.OnIrisPresent();
             ExperimentalIrisPortalRenderer.init();
-            
+
             IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.oneShotTask(() -> {
                 if (IPConfig.getConfig().shouldDisplayWarning("iris")) {
                     CHelper.printChat(
@@ -106,8 +106,8 @@ public class IPModEntryClient implements ClientModInitializer {
         else {
             Helper.log("Iris is not present");
         }
-        
+
         IPModInfoChecking.initClient();
     }
-    
+
 }

@@ -1,7 +1,7 @@
 package qouteall.q_misc_util.my_util;
 
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 
 public record RayTraceResult(
-    double t, Vec3 hitPos, Vec3 surfaceNormal
+    double t, Vector3d hitPos, Vector3d surfaceNormal
 ) {}

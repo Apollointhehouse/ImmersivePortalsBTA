@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.compat.mixin.sodium;
 import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
 import net.caffeinemc.mods.sodium.client.render.viewport.Viewport;
 import net.minecraft.client.Camera;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +21,7 @@ public class MixinSodiumWorldRenderer {
         Camera camera, Viewport viewport, boolean spectator, boolean updateChunksImmediately, CallbackInfo ci
     ) {
         SodiumInterface.frustumCuller = new FrustumCuller();
-        Vec3 cameraPos = camera.getPosition();
+        Vector3d cameraPos = camera.getPosition();
         SodiumInterface.frustumCuller.update(cameraPos.x, cameraPos.y, cameraPos.z);
     }
 }

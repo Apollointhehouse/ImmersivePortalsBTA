@@ -8,14 +8,14 @@ import qouteall.q_misc_util.Helper;
 //it will always be the same size as the main frame buffer
 public class SecondaryFrameBuffer {
     public TextureTarget fb;
-    
+
     public void prepare() {
-        RenderTarget mainFrameBuffer = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget mainFrameBuffer = Minecraft.getMinecraft().getMainRenderTarget();
         int width = mainFrameBuffer.viewWidth;
         int height = mainFrameBuffer.viewHeight;
         prepare(width, height);
     }
-    
+
     public void prepare(int width, int height) {
         if (fb == null) {
             fb = new TextureTarget(
@@ -36,6 +36,6 @@ public class SecondaryFrameBuffer {
             Helper.log("Secondary Framebuffer resized");
         }
     }
-    
-    
+
+
 }

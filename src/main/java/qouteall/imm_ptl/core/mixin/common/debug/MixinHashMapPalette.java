@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.common.debug;
 
 import net.minecraft.core.IdMap;
-import net.minecraft.world.level.chunk.HashMapPalette;
+import net.minecraft.core.world.chunk.HashMapPalette;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;

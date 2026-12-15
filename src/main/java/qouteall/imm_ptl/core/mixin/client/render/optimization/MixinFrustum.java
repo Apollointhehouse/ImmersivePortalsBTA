@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.client.render.optimization;
 
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,10 +22,10 @@ public class MixinFrustum implements IEFrustum {
     private double camY;
     @Shadow
     private double camZ;
-    
+
     @Shadow
     private Vector4f viewVector;
-    
+
     /**
      * In {@link Frustum#offsetToFullyIncludeCameraCube(int)}
      * the camX, camY, camZ may get changed.
@@ -36,9 +36,9 @@ public class MixinFrustum implements IEFrustum {
     private double portal_camX;
     private double portal_camY;
     private double portal_camZ;
-    
+
     private FrustumCuller portal_frustumCuller;
-    
+
     // copy the extra fields when copying frustum
     @Inject(
         method = "<init>(Lnet/minecraft/client/renderer/culling/Frustum;)V",
@@ -53,7 +53,7 @@ public class MixinFrustum implements IEFrustum {
             portal_frustumCuller = otherFrustum.portal_frustumCuller;
         }
     }
-    
+
     @Inject(
         method = "Lnet/minecraft/client/renderer/culling/Frustum;prepare(DDD)V",
         at = @At("TAIL")
@@ -62,17 +62,17 @@ public class MixinFrustum implements IEFrustum {
         if (IrisInterface.invoker.isRenderingShadowMap()) {
             return;
         }
-        
+
         if (portal_frustumCuller == null) {
             portal_frustumCuller = new FrustumCuller();
         }
         portal_frustumCuller.update(camX, camY, camZ);
-        
+
         portal_camX = camX;
         portal_camY = camY;
         portal_camZ = camZ;
     }
-    
+
     @Inject(
         method = "cubeInFrustum",
         at = @At("HEAD"),
@@ -93,7 +93,7 @@ public class MixinFrustum implements IEFrustum {
             cir.setReturnValue(false);
         }
     }
-    
+
     // with scaling transformation, the view vector may be not unit-len
     @Inject(
         method = "calculateFrustum",
@@ -104,7 +104,7 @@ public class MixinFrustum implements IEFrustum {
     ) {
         viewVector.normalize();
     }
-    
+
     @Override
     public boolean ip_canDetermineInvisibleWithCamCoord(
         float minX, float minY, float minZ, float maxX, float maxY, float maxZ
@@ -113,10 +113,10 @@ public class MixinFrustum implements IEFrustum {
             minX, minY, minZ, maxX, maxY, maxZ
         );
     }
-    
+
     @Override
-    public Vec3 ip_getViewVec3() {
-        return new Vec3(
+    public Vector3d ip_getViewVec3() {
+        return new Vector3d(
             viewVector.x(),
             viewVector.y(),
             viewVector.z()

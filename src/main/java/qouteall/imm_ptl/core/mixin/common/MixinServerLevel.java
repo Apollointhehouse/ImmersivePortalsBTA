@@ -2,10 +2,10 @@ package qouteall.imm_ptl.core.mixin.common;
 
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.entity.PersistentEntitySectionManager;
-import net.minecraft.world.level.storage.DimensionDataStorage;
-import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.entity.PersistentEntitySectionManager;
+import net.minecraft.core.world.storage.DimensionDataStorage;
+import net.minecraft.core.world.storage.ServerLevelData;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

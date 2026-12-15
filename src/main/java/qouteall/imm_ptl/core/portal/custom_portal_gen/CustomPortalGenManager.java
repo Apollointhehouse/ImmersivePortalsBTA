@@ -12,11 +12,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.InteractionResult;
+import net.minecraft.core.entity.item.ItemEntity;
+import net.minecraft.core.item.Item;
+import net.minecraft.core.item.context.UseOnContext;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.IPGlobal;
@@ -38,7 +38,7 @@ public class CustomPortalGenManager {
     private final Multimap<Item, CustomPortalGeneration> throwItemGen = HashMultimap.create();
 
     private final ArrayList<CustomPortalGeneration> convGen = new ArrayList<>();
-    private final Map<UUID, WithDim<Vec3>> playerPosBeforeTravel = new HashMap<>();
+    private final Map<UUID, WithDim<Vector3d>> playerPosBeforeTravel = new HashMap<>();
 
     public static void init() {
         DynamicRegistries.register(
@@ -233,7 +233,7 @@ public class CustomPortalGenManager {
     ) {
         UUID uuid = player.getUUID();
         if (playerPosBeforeTravel.containsKey(uuid)) {
-            WithDim<Vec3> startCoord = playerPosBeforeTravel.get(uuid);
+            WithDim<Vector3d> startCoord = playerPosBeforeTravel.get(uuid);
 
             World startWorld = player.server.getLevel(startCoord.dimension());
             if (startWorld == null) {

@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
+import net.minecraft.core.world.World;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -56,7 +56,7 @@ public class SelectDimensionScreen extends Screen {
                     if (selected == null) {
                         return;
                     }
-                    Minecraft.getInstance().setScreen(parent);
+                    Minecraft.getMinecraft().setScreen(parent);
                     outerCallback.accept(selected.dimension);
                 }
             )

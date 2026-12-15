@@ -1,11 +1,11 @@
 package qouteall.imm_ptl.core.ducks;
 
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 
 public interface IEFrustum {
     boolean ip_canDetermineInvisibleWithCamCoord(
         float minX, float minY, float minZ, float maxX, float maxY, float maxZ
     );
-    
-    Vec3 ip_getViewVec3();
+
+    Vector3d ip_getViewVec3();
 }

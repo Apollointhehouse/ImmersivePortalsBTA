@@ -3,9 +3,9 @@ package qouteall.imm_ptl.core.portal;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import qouteall.q_misc_util.Helper;
@@ -22,23 +22,23 @@ public interface PortalLike {
 
     AABB getThinBoundingBox();
 
-    Vec3 transformPoint(Vec3 pos);
+    Vector3d transformPoint(Vector3d pos);
 
-    Vec3 transformLocalVec(Vec3 localVec);
+    Vector3d transformLocalVec(Vector3d localVec);
 
-    Vec3 transformLocalVecNonScale(Vec3 localVec);
+    Vector3d transformLocalVecNonScale(Vector3d localVec);
 
-    Vec3 inverseTransformLocalVec(Vec3 localVec);
+    Vector3d inverseTransformLocalVec(Vector3d localVec);
 
-    Vec3 inverseTransformPoint(Vec3 point);
+    Vector3d inverseTransformPoint(Vector3d point);
 
-    double getDistanceToNearestPointInPortal(Vec3 point);
+    double getDistanceToNearestPointInPortal(Vector3d point);
 
     double getDestAreaRadiusEstimation();
 
-    Vec3 getOriginPos();
+    Vector3d getOriginPos();
 
-    Vec3 getDestPos();
+    Vector3d getDestPos();
 
     World getOriginWorld();
 
@@ -47,7 +47,7 @@ public interface PortalLike {
     ResourceKey<World> getDestDim();
 
     @Environment(EnvType.CLIENT)
-    boolean isRoughlyVisibleTo(Vec3 cameraPos);
+    boolean isRoughlyVisibleTo(Vector3d cameraPos);
 
     @Nullable
     Plane getInnerClipping();
@@ -63,7 +63,7 @@ public interface PortalLike {
 
     // used for super advanced frustum culling
     @Nullable
-    Vec3[] getOuterFrustumCullingVertices();
+    Vector3d[] getOuterFrustumCullingVertices();
 
     // Scaling does not interfere camera transformation
     @Nullable
@@ -88,7 +88,7 @@ public interface PortalLike {
         return getOriginWorld().dimension();
     }
 
-    default boolean isOnDestinationSide(Vec3 entityPos, double valve) {
+    default boolean isOnDestinationSide(Vector3d entityPos, double valve) {
         Plane innerClipping = getInnerClipping();
 
         if (innerClipping == null) {
@@ -100,7 +100,7 @@ public interface PortalLike {
     }
 
     default double getSizeEstimation() {
-        final Vec3 boxSize = Helper.getBoxSize(getThinBoundingBox());
+        final Vector3d boxSize = Helper.getBoxSize(getThinBoundingBox());
         final double maxDimension = Math.max(Math.max(boxSize.x, boxSize.y), boxSize.z);
         return maxDimension;
     }

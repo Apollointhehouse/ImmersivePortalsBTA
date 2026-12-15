@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.common.debug;
 
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.core.entity.Entity;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

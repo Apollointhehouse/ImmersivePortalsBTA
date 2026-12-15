@@ -9,15 +9,15 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.RelativeMovement;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.RelativeMovement;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.LevelReader;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.BooleanOp;
+import net.minecraft.core.util.phys.shapes.Shapes;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.slf4j.Logger;
@@ -48,7 +48,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
     @Shadow
     public ServerPlayer player;
     @Shadow
-    private Vec3 awaitingPositionFromClient;
+    private Vector3d awaitingPositionFromClient;
     @Shadow
     private int awaitingTeleport;
     @Shadow
@@ -205,7 +205,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
         float yRotBase = relativeAttrs.contains(RelativeMovement.Y_ROT) ? this.player.getYRot() : 0.0f;
         float xRotBase = relativeAttrs.contains(RelativeMovement.X_ROT) ? this.player.getXRot() : 0.0f;
 
-        this.awaitingPositionFromClient = new Vec3(x, y, z);
+        this.awaitingPositionFromClient = new Vector3d(x, y, z);
         this.ip_dimOfAwaitingPosition = player.level().dimension();
         if (++this.awaitingTeleport == Integer.MAX_VALUE) {
             this.awaitingTeleport = 0;
@@ -325,7 +325,7 @@ public abstract class MixinServerGamePacketListenerImpl implements IEServerPlayN
         method = "handlePlayerCommand",
         at = @At(
             value = "FIELD",
-            target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;awaitingPositionFromClient:Lnet/minecraft/world/phys/Vec3;",
+            target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;awaitingPositionFromClient:Lnet/minecraft/world/phys/Vector3d;",
             opcode = Opcodes.PUTFIELD
         )
     )

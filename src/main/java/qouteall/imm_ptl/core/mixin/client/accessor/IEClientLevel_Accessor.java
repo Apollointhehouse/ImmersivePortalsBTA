@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.client.accessor;
 
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.core.world.saveddata.maps.MapItemSavedData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;

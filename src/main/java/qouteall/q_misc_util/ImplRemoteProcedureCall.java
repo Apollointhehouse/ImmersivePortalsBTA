@@ -31,13 +31,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.item.Item;
+import net.minecraft.core.item.ItemStack;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.biome.Biome;
+import net.minecraft.core.world.block.Block;
+import net.minecraft.core.world.block.state.BlockState;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -76,8 +76,8 @@ public class ImplRemoteProcedureCall {
             .put(ResourceLocation.class, (buf, o) -> buf.writeResourceLocation(((ResourceLocation) o)))
             .put(ResourceKey.class, (buf, o) -> buf.writeResourceLocation(((ResourceKey) o).location()))
             .put(BlockPos.class, (buf, o) -> buf.writeBlockPos(((BlockPos) o)))
-            .put(Vec3.class, (buf, o) -> {
-                Vec3 vec = (Vec3) o;
+            .put(Vector3d.class, (buf, o) -> {
+                Vector3d vec = (Vector3d) o;
                 buf.writeDouble(vec.x);
                 buf.writeDouble(vec.y);
                 buf.writeDouble(vec.z);
@@ -116,8 +116,8 @@ public class ImplRemoteProcedureCall {
                 )
             )
             .put(BlockPos.class, buf -> buf.readBlockPos())
-            .put(Vec3.class, buf ->
-                new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble())
+            .put(Vector3d.class, buf ->
+                new Vector3d(buf.readDouble(), buf.readDouble(), buf.readDouble())
             )
             .put(UUID.class, buf -> buf.readUUID())
             .put(Block.class, buf -> deserializeByCodec(buf, BuiltInRegistries.BLOCK.byNameCodec()))
@@ -407,7 +407,7 @@ public class ImplRemoteProcedureCall {
 
     @Environment(EnvType.CLIENT)
     private static void clientTellFailure() {
-        Minecraft.getInstance().gui.getChat().addMessage(Component.literal(
+        Minecraft.getMinecraft().gui.getChat().addMessage(Component.literal(
             "The client failed to process a packet from server. See the log for details."
         ).withStyle(ChatFormatting.RED));
     }

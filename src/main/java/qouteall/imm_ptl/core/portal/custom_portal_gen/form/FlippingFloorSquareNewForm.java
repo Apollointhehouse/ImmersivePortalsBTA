@@ -6,8 +6,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.custom_portal_gen.PortalGenInfo;
@@ -79,7 +79,7 @@ public class FlippingFloorSquareNewForm extends HeterogeneousForm {
             fromWorld.dimension(), toWorld.dimension(),
             fromShape, placedShape,
             DQuaternion.rotationByDegrees(
-                new Vec3(1, 0, 0),
+                new Vector3d(1, 0, 0),
                 180
             ), 1.0
         );

@@ -9,11 +9,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.GameType;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.CHelper;
@@ -45,8 +45,8 @@ public class RenderStates {
     public static int frameIndex = 0;
 
     public static ResourceKey<World> originalPlayerDimension;
-    public static Vec3 originalPlayerPos = Vec3.ZERO;
-    public static Vec3 originalPlayerLastTickPos = Vec3.ZERO;
+    public static Vector3d originalPlayerPos = Vector3d.ZERO;
+    public static Vector3d originalPlayerLastTickPos = Vector3d.ZERO;
     public static GameType originalGameMode;
     public static AABB originalPlayerBoundingBox;
 
@@ -61,8 +61,8 @@ public class RenderStates {
     public static List<List<WeakReference<Portal>>> portalRenderInfos = new ArrayList<>();
     public static int portalsRenderedThisFrame = 0;// mixins to sodium use that
 
-    public static Vec3 lastCameraPos = Vec3.ZERO;
-    public static Vec3 cameraPosDelta = Vec3.ZERO;
+    public static Vector3d lastCameraPos = Vector3d.ZERO;
+    public static Vector3d cameraPosDelta = Vector3d.ZERO;
 
     public static boolean shouldForceDisableCull = false;
 
@@ -125,7 +125,7 @@ public class RenderStates {
 
         QueryManager.queryStallCounter = 0;
 
-        Vec3 velocity = McHelper.getWorldVelocity(cameraEntity);
+        Vector3d velocity = McHelper.getWorldVelocity(cameraEntity);
         originalPlayerBoundingBox = cameraEntity.getBoundingBox().expandTowards(
             -velocity.x, -velocity.y, -velocity.z
         );
@@ -164,7 +164,7 @@ public class RenderStates {
 //            }
 //        }
 
-        Vec3 cameraPosVec = cameraEntity.getEyePosition(getPartialTick());
+        Vector3d cameraPosVec = cameraEntity.getEyePosition(getPartialTick());
         double minPortalDistance = CHelper.getClientNearbyPortals(16)
             .map(portal -> portal.getDistanceToNearestPointInPortal(cameraPosVec))
             .min(Double::compareTo).orElse(100.0);
@@ -205,15 +205,15 @@ public class RenderStates {
     }
 
     public static void onTotalRenderEnd() {
-        Minecraft client = Minecraft.getInstance();
-        IEGameRenderer gameRenderer = (IEGameRenderer) Minecraft.getInstance().gameRenderer;
+        Minecraft client = Minecraft.getMinecraft();
+        IEGameRenderer gameRenderer = (IEGameRenderer) Minecraft.getMinecraft().gameRenderer;
         gameRenderer.ip_setLightmapTextureManager(ClientWorldLoader
             .getDimensionRenderHelper(client.level.dimension()).lightmapTexture);
 
-        Vec3 currCameraPos = client.gameRenderer.getMainCamera().getPosition();
+        Vector3d currCameraPos = client.gameRenderer.getMainCamera().getPosition();
         cameraPosDelta = currCameraPos.subtract(lastCameraPos);
         if (cameraPosDelta.lengthSqr() > 1) {
-            cameraPosDelta = Vec3.ZERO;
+            cameraPosDelta = Vector3d.ZERO;
         }
         lastCameraPos = currCameraPos;
 
@@ -232,12 +232,12 @@ public class RenderStates {
     }
 
     public static boolean shouldRenderParticle(Particle particle) {
-        if (((IEParticle) particle).portal_getWorld() != Minecraft.getInstance().level) {
+        if (((IEParticle) particle).portal_getWorld() != Minecraft.getMinecraft().level) {
             return false;
         }
         if (PortalRendering.isRendering()) {
             Portal renderingPortal = PortalRendering.getRenderingPortal();
-            Vec3 particlePos = particle.getBoundingBox().getCenter();
+            Vector3d particlePos = particle.getBoundingBox().getCenter();
             return renderingPortal.isOnDestinationSide(particlePos, 0.5);
         }
         return true;
@@ -259,7 +259,7 @@ public class RenderStates {
         List<String> result = new ArrayList<>();
         result.add("Rendered Portals: " + lastPortalRenderInfos.size());
 
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
         if (player != null) {
             Portal collidingPortal = ((IEEntity) player).ip_getCollidingPortal();
             if (collidingPortal != null) {

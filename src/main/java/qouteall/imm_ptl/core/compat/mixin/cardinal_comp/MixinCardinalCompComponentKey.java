@@ -6,8 +6,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,7 +32,7 @@ public class MixinCardinalCompComponentKey {
         Operation<Packet<?>> operation
     ) {
         Packet<?> packet = operation.call(instance, key, writer, recipient);
-        
+
         if (instance instanceof Entity entity) {
             var redirected = PacketRedirection.createRedirectedMessage(
                 entity.getServer(),
@@ -49,7 +49,7 @@ public class MixinCardinalCompComponentKey {
             );
             packet = redirected;
         }
-        
+
         return (ClientboundCustomPayloadPacket) packet;
     }
 }

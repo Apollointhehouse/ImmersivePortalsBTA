@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common.interaction;
 
-import net.minecraft.world.item.Item;
+import net.minecraft.core.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Item.class)
@@ -16,8 +16,8 @@ public class MixinItem_Interaction {
 //        World instance, ClipContext clipContext,
 //        @Local Player player
 //    ) {
-//        Vec3 delta = clipContext.getTo().subtract(clipContext.getFrom());
-//        Vec3 direction = delta.normalize();
+//        Vector3d delta = clipContext.getTo().subtract(clipContext.getFrom());
+//        Vector3d direction = delta.normalize();
 //        PortalUtils.PortalAwareRaytraceResult rtResult = PortalUtils.portalAwareRayTraceFull(
 //            instance, clipContext.getFrom(),
 //            direction, delta.length(),

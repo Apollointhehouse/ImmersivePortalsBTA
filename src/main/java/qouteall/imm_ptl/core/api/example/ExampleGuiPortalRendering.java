@@ -12,9 +12,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.joml.Matrix4f;
 import qouteall.imm_ptl.core.CHelper;
 import qouteall.imm_ptl.core.ClientWorldLoader;
@@ -76,7 +76,7 @@ public class ExampleGuiPortalRendering {
         }
     }
 
-    public static void onCommandExecuted(ServerPlayer player, World world, Vec3 pos) {
+    public static void onCommandExecuted(ServerPlayer player, World world, Vector3d pos) {
         removeChunkLoaderFor(player);
 
         ChunkLoader chunkLoader = new ChunkLoader(
@@ -97,14 +97,14 @@ public class ExampleGuiPortalRendering {
             world.dimension(),
             pos
         );
-        /**{@link RemoteCallables#clientActivateExampleGuiPortal(ResourceKey, Vec3)}*/
+        /**{@link RemoteCallables#clientActivateExampleGuiPortal(ResourceKey, Vector3d)}*/
     }
 
     public static class RemoteCallables {
         @Environment(EnvType.CLIENT)
         public static void clientActivateExampleGuiPortal(
             ResourceKey<World> dimension,
-            Vec3 position
+            Vector3d position
         ) {
             if (frameBuffer == null) {
                 // the framebuffer size doesn't matter here
@@ -112,7 +112,7 @@ public class ExampleGuiPortalRendering {
                 frameBuffer = new TextureTarget(2, 2, true, true);
             }
 
-            Minecraft.getInstance().setScreen(new GuiPortalScreen(dimension, position));
+            Minecraft.getMinecraft().setScreen(new GuiPortalScreen(dimension, position));
         }
 
         public static void serverRemoveChunkLoader(ServerPlayer player) {
@@ -125,9 +125,9 @@ public class ExampleGuiPortalRendering {
 
         private final ResourceKey<World> viewingDimension;
 
-        private final Vec3 viewingPosition;
+        private final Vector3d viewingPosition;
 
-        public GuiPortalScreen(ResourceKey<World> viewingDimension, Vec3 viewingPosition) {
+        public GuiPortalScreen(ResourceKey<World> viewingDimension, Vector3d viewingPosition) {
             super(Component.literal("GUI Portal Example"));
             this.viewingDimension = viewingDimension;
             this.viewingPosition = viewingPosition;
@@ -155,14 +155,14 @@ public class ExampleGuiPortalRendering {
             cameraTransformation.identity();
             cameraTransformation.mul(
                 DQuaternion.rotationByDegrees(
-                    new Vec3(1, 1, 1).normalize(),
+                    new Vector3d(1, 1, 1).normalize(),
                     t1 * 360
                 ).toMatrix()
             );
 
             // Determine the camera position
-            Vec3 cameraPosition = this.viewingPosition.add(
-                new Vec3(Math.cos(t2 * 2 * Math.PI), 0, Math.sin(t2 * 2 * Math.PI)).scale(30)
+            Vector3d cameraPosition = this.viewingPosition.add(
+                new Vector3d(Math.cos(t2 * 2 * Math.PI), 0, Math.sin(t2 * 2 * Math.PI)).scale(30)
             );
 
             // Create the world render info

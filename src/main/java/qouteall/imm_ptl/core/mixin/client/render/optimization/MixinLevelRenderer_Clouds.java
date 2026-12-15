@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -77,7 +77,7 @@ public abstract class MixinLevelRenderer_Clouds {
     }
 
     private void portal_yieldCloudContext(CloudContext context) {
-        Vec3 cloudsColor = this.level.getCloudColor(RenderStates.getPartialTick());
+        Vector3d cloudsColor = this.level.getCloudColor(RenderStates.getPartialTick());
 
         context.lastCloudsBlockX = prevCloudX;
         context.lastCloudsBlockY = prevCloudY;
@@ -121,7 +121,7 @@ public abstract class MixinLevelRenderer_Clouds {
         float l = (float) (i - (double) Mth.floor(i));
         float m = (float) (j / 4.0D - (double) Mth.floor(j / 4.0D)) * 4.0F;
         float n = (float) (k - (double) Mth.floor(k));
-        Vec3 cloudsColor = this.level.getCloudColor(partialTick);
+        Vector3d cloudsColor = this.level.getCloudColor(partialTick);
         int kx = (int) Math.floor(i);
         int ky = (int) Math.floor(j / 4.0D);
         int kz = (int) Math.floor(k);

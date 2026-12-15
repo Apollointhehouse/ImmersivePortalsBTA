@@ -1,7 +1,7 @@
 package qouteall.q_misc_util.dimension;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
+import net.minecraft.core.world.World;
 import qouteall.q_misc_util.MiscHelper;
 
 /**

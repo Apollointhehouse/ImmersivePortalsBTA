@@ -16,7 +16,7 @@ public class MixinClientLevelData_CVB {
         cancellable = true
     )
     private void onGetSkyDarknessHeight(CallbackInfoReturnable<Double> cir) {
-        World world = Minecraft.getInstance().level;
+        World world = Minecraft.getMinecraft().level;
         assert world != null;
         boolean isAlternateDimension =
             AlternateDimensions.isAlternateDimension(world);

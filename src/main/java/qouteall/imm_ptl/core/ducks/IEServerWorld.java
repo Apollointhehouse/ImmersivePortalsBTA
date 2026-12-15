@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.ducks;
 
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.entity.PersistentEntitySectionManager;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.entity.PersistentEntitySectionManager;
 
 public interface IEServerWorld {
     PersistentEntitySectionManager<Entity> ip_getEntityManager();

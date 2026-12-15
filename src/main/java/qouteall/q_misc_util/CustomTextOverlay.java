@@ -19,19 +19,19 @@ import java.util.TreeMap;
  */
 @Environment(EnvType.CLIENT)
 public class CustomTextOverlay {
-    
+
     public static record Entry(
         Component component,
         long clearingTime
     ) {}
-    
+
     private static final TreeMap<String, Entry> ENTRIES = new TreeMap<>();
-    
+
     private static final boolean renderAtBottomCenter = true;
-    
+
     @Nullable
     private static MultiLineLabel multiLineLabelCache;
-    
+
     public static void putText(Component component, double durationSeconds, String key) {
         ENTRIES.put(
             key,
@@ -42,39 +42,39 @@ public class CustomTextOverlay {
         );
         multiLineLabelCache = null;
     }
-    
+
     public static void putText(Component component, double durationSeconds) {
         putText(component, durationSeconds, "5_defaultKey");
     }
-    
+
     public static void putText(Component component, String key) {
         putText(component, 0.2, key);
     }
-    
+
     public static void putText(Component component) {
         putText(component, 0.2, "5_defaultKey");
     }
-    
+
     public static boolean remove(String key) {
         return ENTRIES.remove(key) != null;
     }
-    
+
     /**
      * {@link Gui#render(GuiGraphics, float)}
      * {@link net.minecraft.client.gui.screens.AlertScreen}
      */
     public static void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         long currTime = System.nanoTime();
-        
+
         boolean removes = ENTRIES.entrySet().removeIf(e -> e.getValue().clearingTime < currTime);
         if (removes) {
             multiLineLabelCache = null;
         }
-        
+
         if (ENTRIES.isEmpty()) {
             return;
         }
-        
+
         if (multiLineLabelCache == null) {
             // don't make the first component the base component
             // to avoid style override
@@ -89,24 +89,24 @@ public class CustomTextOverlay {
                 }
                 component.append(entry.component());
             }
-            
+
             multiLineLabelCache = MultiLineLabel.create(
-                Minecraft.getInstance().font,
+                Minecraft.getMinecraft().font,
                 component,
-                (Minecraft.getInstance().getWindow().getGuiScaledWidth() - 20)
+                (Minecraft.getMinecraft().getWindow().getGuiScaledWidth() - 20)
             );
             assert multiLineLabelCache != null;
         }
-        
-        Minecraft minecraft = Minecraft.getInstance();
-        
+
+        Minecraft minecraft = Minecraft.getMinecraft();
+
         guiGraphics.pose().pushPose();
-        
+
         int guiScaledWidth = minecraft.getWindow().getGuiScaledWidth();
         int guiScaledHeight = minecraft.getWindow().getGuiScaledHeight();
-        
+
         Font font = minecraft.gui.getFont();
-        
+
         minecraft.getProfiler().push("imm_ptl_custom_overlay");
         if (renderAtBottomCenter) {
             // Note: the parchment names are incorrect
@@ -125,9 +125,9 @@ public class CustomTextOverlay {
                 0xffffffff // color
             );
         }
-        
+
         guiGraphics.pose().popPose();
-        
+
         minecraft.getProfiler().pop();
     }
 }

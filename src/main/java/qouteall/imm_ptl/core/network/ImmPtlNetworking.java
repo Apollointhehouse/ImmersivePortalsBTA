@@ -19,10 +19,10 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -43,7 +43,7 @@ public class ImmPtlNetworking {
 
     // client to server
     public static record TeleportPacket(
-        int dimensionId, Vec3 eyePosBeforeTeleportation, UUID portalId
+        int dimensionId, Vector3d eyePosBeforeTeleportation, UUID portalId
     ) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<TeleportPacket> TYPE =
             new CustomPacketPayload.Type<>(
@@ -56,7 +56,7 @@ public class ImmPtlNetworking {
 
         public static TeleportPacket read(FriendlyByteBuf buf) {
             int dimId = buf.readVarInt();
-            Vec3 pos = new Vec3(
+            Vector3d pos = new Vector3d(
                 buf.readDouble(),
                 buf.readDouble(),
                 buf.readDouble()
@@ -199,7 +199,7 @@ public class ImmPtlNetworking {
                     return;
                 }
 
-                existingPortal.acceptDataSync(new Vec3(x, y, z), extraData);
+                existingPortal.acceptDataSync(new Vector3d(x, y, z), extraData);
             }
             else {
                 // spawn new portal

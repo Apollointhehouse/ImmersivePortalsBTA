@@ -2,9 +2,9 @@ package qouteall.imm_ptl.core.portal.global_portals;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.imm_ptl.core.portal.PortalExtension;
@@ -105,13 +105,13 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
         switch (connectorType) {
             case floor:
                 verticalConnectingPortal.setPos(0, fromWorldMinY, 0);
-                verticalConnectingPortal.setAxisW(new Vec3(0, 0, 1));
-                verticalConnectingPortal.setAxisH(new Vec3(1, 0, 0));
+                verticalConnectingPortal.setAxisW(new Vector3d(0, 0, 1));
+                verticalConnectingPortal.setAxisH(new Vector3d(1, 0, 0));
                 break;
             case ceil:
                 verticalConnectingPortal.setPos(0, fromWorldMaxY, 0);
-                verticalConnectingPortal.setAxisW(new Vec3(1, 0, 0));
-                verticalConnectingPortal.setAxisH(new Vec3(0, 0, 1));
+                verticalConnectingPortal.setAxisW(new Vector3d(1, 0, 0));
+                verticalConnectingPortal.setAxisH(new Vector3d(0, 0, 1));
                 break;
         }
 
@@ -119,28 +119,28 @@ public class VerticalConnectingPortal extends GlobalTrackedPortal {
         if (!inverted) {
             switch (connectorType) {
                 case floor:
-                    verticalConnectingPortal.setDestination(new Vec3(0, toWorldMaxY, 0));
+                    verticalConnectingPortal.setDestination(new Vector3d(0, toWorldMaxY, 0));
                     break;
                 case ceil:
-                    verticalConnectingPortal.setDestination(new Vec3(0, toWorldMinY, 0));
+                    verticalConnectingPortal.setDestination(new Vector3d(0, toWorldMinY, 0));
                     break;
             }
         }
         else {
             switch (connectorType) {
                 case floor:
-                    verticalConnectingPortal.setDestination(new Vec3(0, toWorldMinY, 0));
+                    verticalConnectingPortal.setDestination(new Vector3d(0, toWorldMinY, 0));
                     break;
                 case ceil:
-                    verticalConnectingPortal.setDestination(new Vec3(0, toWorldMaxY, 0));
+                    verticalConnectingPortal.setDestination(new Vector3d(0, toWorldMaxY, 0));
                     break;
             }
         }
 
         DQuaternion inversionRotation = inverted ?
-            DQuaternion.rotationByDegrees(new Vec3(1, 0, 0), 180) : null;
+            DQuaternion.rotationByDegrees(new Vector3d(1, 0, 0), 180) : null;
         DQuaternion additionalRotation = rotationAlongYDegrees != 0 ?
-            DQuaternion.rotationByDegrees(new Vec3(0, 1, 0), rotationAlongYDegrees) : null;
+            DQuaternion.rotationByDegrees(new Vector3d(0, 1, 0), rotationAlongYDegrees) : null;
         DQuaternion rotation = Helper.combineNullable(
             inversionRotation, additionalRotation, DQuaternion::hamiltonProduct
         );

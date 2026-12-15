@@ -8,7 +8,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.IPMcHelper;
@@ -32,12 +32,12 @@ public class CrossPortalSound {
         World soundWorld,
         SoundEvent soundEvent,
         SoundSource soundSource,
-        Vec3 soundPos,
+        Vector3d soundPos,
         float soundVol,
         float soundPitch,
         long seed
     ) {
-        Minecraft client = Minecraft.getInstance();
+        Minecraft client = Minecraft.getMinecraft();
 
         if (client.player == null) {
             return null;
@@ -46,7 +46,7 @@ public class CrossPortalSound {
         soundWorld.getProfiler().push("cross_portal_sound");
 
         double soundRadius = Math.min(64, Math.max(VOLUME_RADIUS_MULT * soundVol, MIN_SOUND_RADIUS));
-        Vec3 playerCameraPos = RenderStates.originalPlayerPos.add(
+        Vector3d playerCameraPos = RenderStates.originalPlayerPos.add(
             McHelper.getEyeOffset(client.player)
         );
 
@@ -61,8 +61,8 @@ public class CrossPortalSound {
         ).map(
             portal -> {
                 // set sound position to the point the sound would exit the portal
-                Vec3 soundEnterPortalPoint = portal.getNearestPointInPortal(soundPos);
-                Vec3 soundExitPortalPoint = portal.transformPoint(soundEnterPortalPoint);
+                Vector3d soundEnterPortalPoint = portal.getNearestPointInPortal(soundPos);
+                Vector3d soundExitPortalPoint = portal.transformPoint(soundEnterPortalPoint);
 
                 // reduce volume based on distance from the sound source to the portal entry point
                 float volumeToEnterPortal =
@@ -92,14 +92,14 @@ public class CrossPortalSound {
     }
 
     private static boolean isPlayerInRange(
-        Portal portal, Vec3 soundPos, double soundRadius, Vec3 playerCameraPos
+        Portal portal, Vector3d soundPos, double soundRadius, Vector3d playerCameraPos
     ) {
-        Vec3 soundExitPoint = portal.transformPoint(portal.getNearestPointInPortal(soundPos));
+        Vector3d soundExitPoint = portal.transformPoint(portal.getNearestPointInPortal(soundPos));
         return soundExitPoint.closerThan(playerCameraPos, soundRadius);
     }
 
-    private static double getPortalDistance(Portal portal, Vec3 soundPos) {
-        Vec3 soundEnterPortalPoint = portal.getNearestPointInPortal(soundPos);
+    private static double getPortalDistance(Portal portal, Vector3d soundPos) {
+        Vector3d soundEnterPortalPoint = portal.getNearestPointInPortal(soundPos);
         return soundEnterPortalPoint.distanceToSqr(soundPos);
     }
 }

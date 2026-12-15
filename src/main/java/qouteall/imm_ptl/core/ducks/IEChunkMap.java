@@ -6,7 +6,7 @@ import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.core.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
 public interface IEChunkMap {

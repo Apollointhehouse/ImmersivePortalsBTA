@@ -4,8 +4,8 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3d;
@@ -27,7 +27,7 @@ import java.util.Comparator;
  */
 public record UnilateralPortalState(
     ResourceKey<World> dimension,
-    Vec3 position,
+    Vector3d position,
 
     // the orientation rotation rotates portal from "local orientation" to world orientation
     // in the local orientation, the flat portal is facing positive Z
@@ -42,7 +42,7 @@ public record UnilateralPortalState(
 ) {
     public UnilateralPortalState(
         ResourceKey<World> dimension,
-        Vec3 position, DQuaternion orientation,
+        Vector3d position, DQuaternion orientation,
         double width, double height
     ) {
         this(
@@ -53,7 +53,7 @@ public record UnilateralPortalState(
 
     public UnilateralPortalState(
         ResourceKey<World> dimension,
-        Vec3 position, DQuaternion orientation,
+        Vector3d position, DQuaternion orientation,
         double width, double height, double thickness
     ) {
         this(
@@ -150,7 +150,7 @@ public record UnilateralPortalState(
 
     public static UnilateralPortalState fromTag(CompoundTag tag) {
         ResourceKey<World> dimension = Helper.dimIdToKey(tag.getString("dimension"));
-        Vec3 point = Helper.getVec3d(tag, "position");
+        Vector3d point = Helper.getVec3d(tag, "position");
         DQuaternion orientation = DQuaternion.fromTag(tag.getCompound("orientation"));
         double width = tag.getDouble("width");
         double height = tag.getDouble("height");
@@ -170,27 +170,27 @@ public record UnilateralPortalState(
         return new Builder().from(this).apply(thisSideDelta).build();
     }
 
-    public Vec3 getAxisW() {
+    public Vector3d getAxisW() {
         // same as multiplying (1, 0, 0) to matrix
-        return new Vec3(
+        return new Vector3d(
             orientationMatrix.m00(),
             orientationMatrix.m01(),
             orientationMatrix.m02()
         );
     }
 
-    public Vec3 getAxisH() {
+    public Vector3d getAxisH() {
         // same as multiplying (0, 1, 0) to matrix
-        return new Vec3(
+        return new Vector3d(
             orientationMatrix.m10(),
             orientationMatrix.m11(),
             orientationMatrix.m12()
         );
     }
 
-    public Vec3 getNormal() {
+    public Vector3d getNormal() {
         // same as multiplying (0, 0, 1) to matrix
-        return new Vec3(
+        return new Vector3d(
             orientationMatrix.m20(),
             orientationMatrix.m21(),
             orientationMatrix.m22()
@@ -198,42 +198,42 @@ public record UnilateralPortalState(
     }
 
     // Note only works with flat portal shape
-    public Vec3 pointOnPlane(double x, double y) {
+    public Vector3d pointOnPlane(double x, double y) {
         return transformLocalToGlobal(x, y, 0);
     }
 
-    public Vec3 transformLocalToGlobal(double x, double y, double z) {
+    public Vector3d transformLocalToGlobal(double x, double y, double z) {
         Vector3d v = new Vector3d(x, y, z);
         orientationMatrix.transform(v);
         v.add(position.x(), position.y(), position.z());
-        return new Vec3(v.x, v.y, v.z);
+        return new Vector3d(v.x, v.y, v.z);
     }
 
-    public Vec3 transformLocalToGlobal(Vec3 vec3) {
+    public Vector3d transformLocalToGlobal(Vector3d vec3) {
         return transformLocalToGlobal(vec3.x, vec3.y, vec3.z);
     }
 
-    public Vec3 transformGlobalToLocal(double x, double y, double z) {
+    public Vector3d transformGlobalToLocal(double x, double y, double z) {
         Vector3d v = new Vector3d(x, y, z);
         v.sub(position.x(), position.y(), position.z());
         orientationMatrixReverse.transform(v);
-        return new Vec3(v.x, v.y, v.z);
+        return new Vector3d(v.x, v.y, v.z);
     }
 
-    public Vec3 transformGlobalToLocal(Vec3 vec3) {
+    public Vector3d transformGlobalToLocal(Vector3d vec3) {
         return transformGlobalToLocal(vec3.x, vec3.y, vec3.z);
     }
 
-    public Vec3 transformVecLocalToGlobal(Vec3 vec3) {
+    public Vector3d transformVecLocalToGlobal(Vector3d vec3) {
         Vector3d v = new Vector3d(vec3.x, vec3.y, vec3.z);
         orientationMatrix.transform(v);
-        return new Vec3(v.x, v.y, v.z);
+        return new Vector3d(v.x, v.y, v.z);
     }
 
-    public Vec3 transformVecGlobalToLocal(Vec3 vec3) {
+    public Vector3d transformVecGlobalToLocal(Vector3d vec3) {
         Vector3d v = new Vector3d(vec3.x, vec3.y, vec3.z);
         orientationMatrixReverse.transform(v);
-        return new Vec3(v.x, v.y, v.z);
+        return new Vector3d(v.x, v.y, v.z);
     }
 
     /**
@@ -242,7 +242,7 @@ public record UnilateralPortalState(
      */
     public static class Builder {
         public ResourceKey<World> dimension;
-        public Vec3 position;
+        public Vector3d position;
         public DQuaternion orientation;
         public double width;
         public double height;
@@ -264,7 +264,7 @@ public record UnilateralPortalState(
             return this;
         }
 
-        public Builder position(Vec3 point) {
+        public Builder position(Vector3d point) {
             this.position = point;
             return this;
         }
@@ -300,7 +300,7 @@ public record UnilateralPortalState(
             return this;
         }
 
-        public Builder offset(Vec3 offset) {
+        public Builder offset(Vector3d offset) {
             this.position = this.position.add(offset);
             return this;
         }
@@ -354,49 +354,49 @@ public record UnilateralPortalState(
                 case ROTATE_90 -> new UnilateralPortalState(
                     state.dimension, state.position,
                     state.orientation.hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(0, 0, 1), 90
+                        new Vector3d(0, 0, 1), 90
                     )), state.height, state.width
                 );
                 case ROTATE_180 -> new UnilateralPortalState(
                     state.dimension, state.position,
                     state.orientation.hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(0, 0, 1), 180
+                        new Vector3d(0, 0, 1), 180
                     )), state.width, state.height
                 );
                 case ROTATE_270 -> new UnilateralPortalState(
                     state.dimension, state.position,
                     state.orientation.hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(0, 0, 1), 270
+                        new Vector3d(0, 0, 1), 270
                     )), state.height, state.width
                 );
                 case FLIP_X -> new UnilateralPortalState(
                     state.dimension, state.position,
                     state.orientation.hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(1, 0, 0), 180
+                        new Vector3d(1, 0, 0), 180
                     )), state.width, state.height
                 );
                 case FLIP_X_ROTATE_90 -> new UnilateralPortalState(
                     state.dimension, state.position,
                     state.orientation.hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(0, 0, 1), 90
+                        new Vector3d(0, 0, 1), 90
                     )).hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(1, 0, 0), 180
+                        new Vector3d(1, 0, 0), 180
                     )), state.height, state.width
                 );
                 case FLIP_X_ROTATE_180 -> new UnilateralPortalState(
                     state.dimension, state.position,
                     state.orientation.hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(0, 0, 1), 180
+                        new Vector3d(0, 0, 1), 180
                     )).hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(1, 0, 0), 180
+                        new Vector3d(1, 0, 0), 180
                     )), state.width, state.height
                 );
                 case FLIP_X_ROTATE_270 -> new UnilateralPortalState(
                     state.dimension, state.position,
                     state.orientation.hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(0, 0, 1), 270
+                        new Vector3d(0, 0, 1), 270
                     )).hamiltonProduct(DQuaternion.rotationByDegrees(
-                        new Vec3(1, 0, 0), 180
+                        new Vector3d(1, 0, 0), 180
                     )), state.height, state.width
                 );
             };

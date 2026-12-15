@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -19,14 +19,14 @@ import qouteall.imm_ptl.core.render.context_management.PortalRendering;
 import qouteall.q_misc_util.my_util.Plane;
 
 public class FrontClipping {
-    private static final Minecraft client = Minecraft.getInstance();
+    private static final Minecraft client = Minecraft.getMinecraft();
     private static double[] activeClipPlaneEquationBeforeModelView;
     private static double[] activeClipPlaneAfterModelView;
-    
+
     public static boolean isClippingEnabled = false;
-    
+
     public static final double ADJUSTMENT = 0.01;
-    
+
     public static void disableClipping() {
         if (IPGlobal.enableClippingMechanism) {
             if (isClippingEnabled) {
@@ -35,7 +35,7 @@ public class FrontClipping {
             }
         }
     }
-    
+
     private static void enableClipping() {
         if (IPGlobal.enableClippingMechanism) {
             if (!isClippingEnabled) {
@@ -44,12 +44,12 @@ public class FrontClipping {
             }
         }
     }
-    
+
     public static void updateInnerClipping(PoseStack matrixStack) {
         Matrix4f modelView = matrixStack.last().pose();
         updateInnerClipping(modelView);
     }
-    
+
     public static void updateInnerClipping(Matrix4f modelView) {
         if (PortalRendering.isRendering()) {
             setupInnerClipping(
@@ -61,7 +61,7 @@ public class FrontClipping {
             disableClipping();
         }
     }
-    
+
     // NOTE the actual clipping plane is related to current model view matrix
     public static void setupInnerClipping(
         Plane clipping, Matrix4f modelView, double adjustment
@@ -69,15 +69,15 @@ public class FrontClipping {
         if (!IPCGlobal.useFrontClipping) {
             return;
         }
-        
+
         // Note: the normal of plane points to the non-clipped side
-        
+
         if (clipping != null) {
             activeClipPlaneEquationBeforeModelView =
                 getClipEquationInner(clipping.pos(), clipping.normal(), adjustment);
             activeClipPlaneAfterModelView =
                 transformClipEquation(activeClipPlaneEquationBeforeModelView, modelView);
-            
+
             enableClipping();
         }
         else {
@@ -85,7 +85,7 @@ public class FrontClipping {
             disableClipping();
         }
     }
-    
+
     private static double[] transformClipEquation(
         double[] equation, Matrix4f modelView
     ) {
@@ -97,34 +97,34 @@ public class FrontClipping {
         m.transform(eq);
         return new double[]{eq.x(), eq.y(), eq.z(), eq.w()};
     }
-    
+
     private static double[] getClipEquationInner(
-        Vec3 clippingPoint, Vec3 clippingDirection, double correction
+        Vector3d clippingPoint, Vector3d clippingDirection, double correction
     ) {
-        Vec3 cameraPos = CHelper.getCurrentCameraPos();
-        
-        Vec3 planeNormal = clippingDirection;
-        
-        Vec3 portalPos = clippingPoint
+        Vector3d cameraPos = CHelper.getCurrentCameraPos();
+
+        Vector3d planeNormal = clippingDirection;
+
+        Vector3d portalPos = clippingPoint
             .add(planeNormal.scale(correction))
             .subtract(cameraPos);
-        
+
         //equation: planeNormal * p + c > 0
         //-planeNormal * portalCenter = c
         double c = planeNormal.scale(-1).dot(portalPos);
-        
+
         return new double[]{
             planeNormal.x, planeNormal.y, planeNormal.z, c
         };
     }
-    
+
     public static void setupOuterClipping(PoseStack matrixStack, Portal portal) {
         if (!IPCGlobal.useFrontClipping) {
             return;
         }
-        
+
         double[] clipEquationOuter = getClipEquationOuter(portal);
-        
+
         if (clipEquationOuter != null) {
             activeClipPlaneEquationBeforeModelView = clipEquationOuter;
             activeClipPlaneAfterModelView = transformClipEquation(
@@ -137,53 +137,53 @@ public class FrontClipping {
             disableClipping();
         }
     }
-    
+
     // "double @Nullable []" is weird...
     private static double @Nullable [] getClipEquationOuter(Portal portal) {
         @Nullable Plane outerClipping = portal.getPortalShape()
             .getOuterClipping(portal.getThisSideState());
-        
+
         if (outerClipping == null) {
             return null;
         }
-        
-        Vec3 planeNormal = outerClipping.normal();
-        
-        Vec3 cameraPos = client.gameRenderer.getMainCamera().getPosition();
-        
-        Vec3 portalPos = outerClipping.pos()
+
+        Vector3d planeNormal = outerClipping.normal();
+
+        Vector3d cameraPos = client.gameRenderer.getMainCamera().getPosition();
+
+        Vector3d portalPos = outerClipping.pos()
             .subtract(cameraPos);
-        
+
         //equation: planeNormal * p + c > 0
         //-planeNormal * portalCenter = c
         double c = planeNormal.scale(-1).dot(portalPos);
-        
+
         return new double[]{
             planeNormal.x, planeNormal.y, planeNormal.z, c
         };
     }
-    
+
     public static double[] getActiveClipPlaneEquationBeforeModelView() {
         return activeClipPlaneEquationBeforeModelView;
     }
-    
+
     public static double[] getActiveClipPlaneEquationAfterModelView() {
         return activeClipPlaneAfterModelView;
     }
-    
+
     public static void updateClippingEquationUniformForCurrentShader(
         boolean isRenderingEntities
     ) {
         if (!IPGlobal.enableClippingMechanism) {
             return;
         }
-        
+
         ShaderInstance shader = RenderSystem.getShader();
-        
+
         if (shader == null) {
             return;
         }
-        
+
         Uniform clippingEquationUniform = ((IEShader) shader).ip_getClippingEquationUniform();
         if (clippingEquationUniform != null) {
             if (isClippingEnabled) {
@@ -199,18 +199,18 @@ public class FrontClipping {
             }
         }
     }
-    
+
     public static void unsetClippingUniform() {
         if (!IPGlobal.enableClippingMechanism) {
             return;
         }
-        
+
         ShaderInstance shader = RenderSystem.getShader();
-        
+
         if (shader == null) {
             return;
         }
-        
+
         Uniform clippingEquationUniform = ((IEShader) shader).ip_getClippingEquationUniform();
         if (clippingEquationUniform != null) {
             clippingEquationUniform.set(0f, 0f, 0f, 1f);

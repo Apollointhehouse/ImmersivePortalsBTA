@@ -8,9 +8,9 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.levelgen.WorldDimensions;
-import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.levelgen.WorldDimensions;
+import net.minecraft.core.world.levelgen.presets.WorldPreset;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
@@ -75,13 +75,13 @@ public abstract class MixinCreateWorldScreen_CVB extends Screen implements IECre
                 () -> portal_getDimensionList(),
                 info -> {
                     DimStackManagement.dimStackToApply = info;
-                    Minecraft.getInstance().setScreen(this_);
+                    Minecraft.getMinecraft().setScreen(this_);
                 }
             );
             ip_dimStackController.initializeAsDefault();
         }
 
-        Minecraft.getInstance().setScreen(ip_dimStackController.view);
+        Minecraft.getMinecraft().setScreen(ip_dimStackController.view);
     }
 
     private List<ResourceKey<World>> portal_getDimensionList() {

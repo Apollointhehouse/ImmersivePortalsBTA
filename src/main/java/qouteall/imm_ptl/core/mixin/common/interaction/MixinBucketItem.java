@@ -4,12 +4,12 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.item.BucketItem;
+import net.minecraft.core.world.ClipContext;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.BlockHitResult;
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -31,8 +31,8 @@ public class MixinBucketItem {
         @Local(argsOnly = true) LocalRef<World> worldRef
     ) {
         double distance = 5.0;
-        Vec3 eyePos = player.getEyePosition();
-        Vec3 viewVector = player.getViewVector(1);
+        Vector3d eyePos = player.getEyePosition();
+        Vector3d viewVector = player.getViewVector(1);
         PortalUtils.PortalAwareRaytraceResult r = PortalUtils.portalAwareRayTraceFull(
             player.level(),
             eyePos,
@@ -49,7 +49,7 @@ public class MixinBucketItem {
             return r.hitResult();
         }
         else {
-            Vec3 dest = eyePos.add(viewVector.scale(distance));
+            Vector3d dest = eyePos.add(viewVector.scale(distance));
             return BlockHitResult.miss(
                 dest,
                 Direction.getNearest(viewVector.x, viewVector.y, viewVector.z),

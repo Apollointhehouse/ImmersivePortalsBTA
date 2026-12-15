@@ -6,16 +6,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Tuple;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.world.BlockGetter;
+import net.minecraft.core.world.ClipContext;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.world.material.FluidState;
+import net.minecraft.core.util.phys.BlockHitResult;
+import net.minecraft.core.util.phys.HitResult;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.ClientWorldLoader;
@@ -26,7 +26,7 @@ import qouteall.imm_ptl.core.portal.PortalUtils;
 import java.util.function.Supplier;
 
 public class BlockManipulationClient {
-    private static final Minecraft client = Minecraft.getInstance();
+    private static final Minecraft client = Minecraft.getMinecraft();
 
     public static ResourceKey<World> remotePointedDim;
     public static HitResult remoteHitResult;
@@ -43,8 +43,8 @@ public class BlockManipulationClient {
         return ClientWorldLoader.getWorld(BlockManipulationClient.remotePointedDim);
     }
 
-    private static BlockHitResult createMissedHitResult(Vec3 from, Vec3 to) {
-        Vec3 dir = to.subtract(from).normalize();
+    private static BlockHitResult createMissedHitResult(Vector3d from, Vector3d to) {
+        Vector3d dir = to.subtract(from).normalize();
 
         return BlockHitResult.miss(to, Direction.getNearest(dir.x, dir.y, dir.z), BlockPos.containing(to));
     }
@@ -65,13 +65,13 @@ public class BlockManipulationClient {
             return;
         }
 
-        Vec3 cameraPos = client.gameRenderer.getMainCamera().getPosition();
+        Vector3d cameraPos = client.gameRenderer.getMainCamera().getPosition();
 
         double reachDistance = client.player.blockInteractionRange();
 
         PortalUtils.raytracePortalFromEntityView(client.player, partialTick, reachDistance, true, portal1 -> portal1.isInteractableBy(client.player)).ifPresent(pair -> {
             Portal portal = pair.getFirst();
-            Vec3 hitPos = pair.getSecond().hitPos();
+            Vector3d hitPos = pair.getSecond().hitPos();
             double distanceToPortalPointing = hitPos.distanceTo(cameraPos);
             if (distanceToPortalPointing < getCurrentTargetDistance() + 0.2) {
                 client.hitResult = createMissedHitResult(cameraPos, hitPos);
@@ -89,7 +89,7 @@ public class BlockManipulationClient {
     }
 
     private static double getCurrentTargetDistance() {
-        Vec3 cameraPos = client.gameRenderer.getMainCamera().getPosition();
+        Vector3d cameraPos = client.gameRenderer.getMainCamera().getPosition();
 
         if (hitResultIsMissedOrNull(client.hitResult)) {
             return 23333;
@@ -106,18 +106,18 @@ public class BlockManipulationClient {
     }
 
     private static void updateTargetedBlockThroughPortal(
-        Vec3 cameraPos,
-        Vec3 viewVector,
+        Vector3d cameraPos,
+        Vector3d viewVector,
         ResourceKey<World> playerDimension,
         double beginDistance,
         double endDistance,
         Portal portal
     ) {
 
-        Vec3 from = portal.transformPoint(
+        Vector3d from = portal.transformPoint(
             cameraPos.add(viewVector.scale(beginDistance))
         );
-        Vec3 to = portal.transformPoint(
+        Vector3d to = portal.transformPoint(
             cameraPos.add(viewVector.scale(endDistance))
         );
 
@@ -145,11 +145,11 @@ public class BlockManipulationClient {
                 }
 
                 FluidState fluidState = world.getFluidState(blockPos);
-                Vec3 start = rayTraceContext.getFrom();
-                Vec3 end = rayTraceContext.getTo();
+                Vector3d start = rayTraceContext.getFrom();
+                Vector3d end = rayTraceContext.getTo();
 
                 //correct the start pos to avoid being considered inside block
-                Vec3 correctedStart = start.subtract(end.subtract(start).scale(0.0015));
+                Vector3d correctedStart = start.subtract(end.subtract(start).scale(0.0015));
 //                Vec3d correctedStart = start;
                 VoxelShape solidShape = rayTraceContext.getBlockShape(blockState, world, blockPos);
                 BlockHitResult blockHitResult = world.clipWithInteractionOverride(
@@ -164,7 +164,7 @@ public class BlockManipulationClient {
                 return d <= e ? blockHitResult : fluidHitResult;
             },
             (rayTraceContext) -> {
-                Vec3 vec3d = rayTraceContext.getFrom().subtract(rayTraceContext.getTo());
+                Vector3d vec3d = rayTraceContext.getFrom().subtract(rayTraceContext.getTo());
                 return BlockHitResult.miss(
                     rayTraceContext.getTo(),
                     Direction.getNearest(vec3d.x, vec3d.y, vec3d.z),

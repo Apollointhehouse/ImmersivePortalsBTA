@@ -2,10 +2,10 @@ package qouteall.imm_ptl.core.mixin.client.render;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.material.FogType;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.BlockGetter;
+import net.minecraft.core.world.material.FogType;
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,7 +22,7 @@ public abstract class MixinCamera implements IECamera {
 //    private static float lastClipSpaceResult = 1;
 
     @Shadow
-    private Vec3 position;
+    private Vector3d position;
     @Shadow
     private BlockGetter level;
     @Shadow
@@ -33,7 +33,7 @@ public abstract class MixinCamera implements IECamera {
     private float eyeHeightOld;
 
     @Shadow
-    protected abstract void setPosition(Vec3 vec3d_1);
+    protected abstract void setPosition(Vector3d vec3d_1);
 
     @Shadow
     public abstract Entity getEntity();
@@ -85,7 +85,7 @@ public abstract class MixinCamera implements IECamera {
     }
 
     @Override
-    public void ip_resetState(Vec3 pos, World currWorld) {
+    public void ip_resetState(Vector3d pos, World currWorld) {
         setPosition(pos);
         level = currWorld;
     }
@@ -107,7 +107,7 @@ public abstract class MixinCamera implements IECamera {
     }
 
     @Override
-    public void portal_setPos(Vec3 pos) {
+    public void portal_setPos(Vector3d pos) {
         setPosition(pos);
     }
 

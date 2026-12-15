@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.entity.Mob;
+import net.minecraft.core.entity.player.Player;
 import org.apache.commons.lang3.Validate;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.teleportation.ClientTeleportationManager;
@@ -65,7 +65,7 @@ public class RequiemCompat {
             return;
         }
 
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
         Mob possessedEntity = getPossessedEntity(player);
         if (possessedEntity != null) {
             if (possessedEntity.level() != player.level()) {

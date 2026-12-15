@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -34,7 +34,7 @@ public class WorldRenderInfo {
     /**
      * Camera position
      */
-    public final Vec3 cameraPos;
+    public final Vector3d cameraPos;
 
     public final boolean overwriteCameraTransformation;
 
@@ -76,7 +76,7 @@ public class WorldRenderInfo {
 
     // should use the builder
     private WorldRenderInfo(
-        World world, Vec3 cameraPos,
+        World world, Vector3d cameraPos,
         @Nullable Matrix4f cameraTransformation,
         boolean overwriteCameraTransformation,
         @Nullable UUID description,
@@ -163,7 +163,7 @@ public class WorldRenderInfo {
 
     public static int getRenderDistance() {
         if (renderInfoStack.isEmpty()) {
-            return Minecraft.getInstance().options.getEffectiveRenderDistance();
+            return Minecraft.getMinecraft().options.getEffectiveRenderDistance();
         }
 
         return getTopRenderInfo().renderDistance;
@@ -173,7 +173,7 @@ public class WorldRenderInfo {
         return renderInfoStack.peek();
     }
 
-    public static Vec3 getCameraPos() {
+    public static Vector3d getCameraPos() {
         Validate.isTrue(!renderInfoStack.isEmpty());
         return getTopRenderInfo().cameraPos;
     }
@@ -196,11 +196,11 @@ public class WorldRenderInfo {
 
     public static class Builder {
         private World world;
-        private Vec3 cameraPos;
+        private Vector3d cameraPos;
         private Matrix4f cameraTransformation = null;
         private boolean overwriteCameraTransformation = true;
         private UUID description = null;
-        private int renderDistance = Minecraft.getInstance().options.getEffectiveRenderDistance();
+        private int renderDistance = Minecraft.getMinecraft().options.getEffectiveRenderDistance();
         private boolean doRenderHand = false;
         private boolean enableViewBobbing = true;
         private boolean doRenderSky = true;
@@ -215,7 +215,7 @@ public class WorldRenderInfo {
             return this;
         }
 
-        public Builder setCameraPos(Vec3 cameraPos) {
+        public Builder setCameraPos(Vector3d cameraPos) {
             this.cameraPos = cameraPos;
             return this;
         }

@@ -10,14 +10,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.border.WorldBorder;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.BooleanOp;
+import net.minecraft.core.util.phys.shapes.Shapes;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.CHelper;
 import qouteall.imm_ptl.core.ClientWorldLoader;
@@ -46,17 +46,17 @@ public class CollisionHelper {
      * the facing that normal points to will be remained.
      * return null for empty box.
      */
-    public static @Nullable AABB clipBox(AABB box, Vec3 planePos, Vec3 planeNormal) {
+    public static @Nullable AABB clipBox(AABB box, Vector3d planePos, Vector3d planeNormal) {
         boolean xForward = planeNormal.x > 0;
         boolean yForward = planeNormal.y > 0;
         boolean zForward = planeNormal.z > 0;
 
-        Vec3 pushedPos = new Vec3(
+        Vector3d pushedPos = new Vector3d(
             xForward ? box.minX : box.maxX,
             yForward ? box.minY : box.maxY,
             zForward ? box.minZ : box.maxZ
         );
-        Vec3 staticPos = new Vec3(
+        Vector3d staticPos = new Vector3d(
             xForward ? box.maxX : box.minX,
             yForward ? box.maxY : box.minY,
             zForward ? box.maxZ : box.minZ
@@ -77,17 +77,17 @@ public class CollisionHelper {
         }
 
         //the plane cut the box halfly
-        Vec3 afterBeingPushed = pushedPos.add(planeNormal.scale(tOfPushedPos));
+        Vector3d afterBeingPushed = pushedPos.add(planeNormal.scale(tOfPushedPos));
         return new AABB(afterBeingPushed, staticPos);
     }
 
 
-    public static boolean isBoxFullyBehindPlane(Vec3 planePos, Vec3 planeNormal, AABB box) {
+    public static boolean isBoxFullyBehindPlane(Vector3d planePos, Vector3d planeNormal, AABB box) {
         boolean xForward = planeNormal.x > 0;
         boolean yForward = planeNormal.y > 0;
         boolean zForward = planeNormal.z > 0;
 
-        Vec3 testingPos = new Vec3(
+        Vector3d testingPos = new Vector3d(
             xForward ? box.maxX : box.minX,
             yForward ? box.maxY : box.minY,
             zForward ? box.maxZ : box.minZ
@@ -108,7 +108,7 @@ public class CollisionHelper {
 
     public static boolean mayEntityCollideWithPortal(
         Entity entity, Portal portal,
-        Vec3 entityEyePos, AABB entityBoundingBox
+        Vector3d entityEyePos, AABB entityBoundingBox
     ) {
         if (!portal.canCollideWithEntity(entity)) {
             return false;
@@ -145,7 +145,7 @@ public class CollisionHelper {
      * The things behind the plane (the opposite side of normal) will be clipped.
      */
     @Nullable
-    public static VoxelShape clipVoxelShape(VoxelShape shape, Vec3 clippingPlanePos, Vec3 clippingPlaneNormal) {
+    public static VoxelShape clipVoxelShape(VoxelShape shape, Vector3d clippingPlanePos, Vector3d clippingPlaneNormal) {
         if (shape.isEmpty()) {
             return null;
         }
@@ -186,16 +186,16 @@ public class CollisionHelper {
     }
 
     // only for reference
-    private static Vec3 refHandleCollisionWithShapeProcessor(Entity entity, Vec3 attemptedMove, Function<VoxelShape, VoxelShape> filter) {
+    private static Vector3d refHandleCollisionWithShapeProcessor(Entity entity, Vector3d attemptedMove, Function<VoxelShape, VoxelShape> filter) {
         AABB boundingBox = entity.getBoundingBox();
         List<VoxelShape> entityCollisions = entity.level().getEntityCollisions(entity, boundingBox.expandTowards(attemptedMove));
 
         // introduce a helper func to reduce argument count
-        BiFunction<Vec3, AABB, Vec3> collisionFunc = (attempt, bb) ->
+        BiFunction<Vector3d, AABB, Vector3d> collisionFunc = (attempt, bb) ->
             collideBoundingBox(entity, attempt, bb, entity.level(), entityCollisions, filter);
 
         // firstly do a normal collision regardless of stepping
-        Vec3 collidedMovement = attemptedMove.lengthSqr() == 0.0D ? attemptedMove :
+        Vector3d collidedMovement = attemptedMove.lengthSqr() == 0.0D ? attemptedMove :
             collisionFunc.apply(attemptedMove, boundingBox);
         boolean collideX = attemptedMove.x != collidedMovement.x;
         boolean collideY = attemptedMove.y != collidedMovement.y;
@@ -207,19 +207,19 @@ public class CollisionHelper {
         if (maxUpStep > 0.0F && touchGround && collidesHorizontally) {
             // the entity is touching ground and has horizontal collision now
             // try to directly move to stepped position, make it approach the stair
-            Vec3 stepping = collisionFunc.apply(
-                new Vec3(attemptedMove.x, (double) maxUpStep, attemptedMove.z),
+            Vector3d stepping = collisionFunc.apply(
+                new Vector3d(attemptedMove.x, (double) maxUpStep, attemptedMove.z),
                 boundingBox
             );
             // try to move up in step height with expanded box
-            Vec3 verticalStep = collisionFunc.apply(
-                new Vec3(0.0D, (double) maxUpStep, 0.0D),
+            Vector3d verticalStep = collisionFunc.apply(
+                new Vector3d(0.0D, (double) maxUpStep, 0.0D),
                 boundingBox.expandTowards(attemptedMove.x, 0.0D, attemptedMove.z)
             );
             if (verticalStep.y < (double) maxUpStep) {
                 // try to move horizontally after moving up
-                Vec3 horizontalMoveAfterVerticalStepping = collisionFunc.apply(
-                    new Vec3(attemptedMove.x, 0.0D, attemptedMove.z),
+                Vector3d horizontalMoveAfterVerticalStepping = collisionFunc.apply(
+                    new Vector3d(attemptedMove.x, 0.0D, attemptedMove.z),
                     boundingBox.move(verticalStep)
                 ).add(verticalStep);
                 // if it's further than directly stepping, use that as the stepped movement
@@ -230,8 +230,8 @@ public class CollisionHelper {
 
             if (stepping.horizontalDistanceSqr() > collidedMovement.horizontalDistanceSqr()) {
                 // in the stepped position, move down (because the max step height may be higher than slab height)
-                Vec3 movingDown = collisionFunc.apply(
-                    new Vec3(0.0D, -stepping.y + attemptedMove.y, 0.0D),
+                Vector3d movingDown = collisionFunc.apply(
+                    new Vector3d(0.0D, -stepping.y + attemptedMove.y, 0.0D),
                     boundingBox.move(stepping)
                 );
                 return stepping.add(movingDown);
@@ -242,15 +242,15 @@ public class CollisionHelper {
     }
 
     /**
-     * Vanilla copy {@link Entity#collide(Vec3)}
+     * Vanilla copy {@link Entity#collide(Vector3d)}
      * But filters collisions behind the clipping plane and handles stepping with rotated gravity.
      */
     @SuppressWarnings("JavadocReference")
     @IPVanillaCopy
-    public static Vec3 handleCollisionWithShapeProcessor(
+    public static Vector3d handleCollisionWithShapeProcessor(
         Entity entity,
         AABB boundingBox, World world,
-        Vec3 attemptedMove, Function<VoxelShape, VoxelShape> filter,
+        Vector3d attemptedMove, Function<VoxelShape, VoxelShape> filter,
         Direction gravity, double steppingScale
     ) {
         Direction jumpDirection = gravity.getOpposite();
@@ -259,13 +259,13 @@ public class CollisionHelper {
         List<VoxelShape> entityCollisions = world.getEntityCollisions(entity, boundingBox.expandTowards(attemptedMove));
 
         // introduce a helper func to reduce argument count
-        BiFunction<Vec3, AABB, Vec3> collisionFunc = (attempt, bb) ->
+        BiFunction<Vector3d, AABB, Vector3d> collisionFunc = (attempt, bb) ->
             collideBoundingBox(entity, attempt, bb, world, entityCollisions, filter);
 
         // firstly do a normal collision regardless of stepping
-        Vec3 collidedMovement = attemptedMove.lengthSqr() == 0.0D ? attemptedMove :
+        Vector3d collidedMovement = attemptedMove.lengthSqr() == 0.0D ? attemptedMove :
             collisionFunc.apply(attemptedMove, boundingBox);
-        Vec3 collisionDelta = attemptedMove.subtract(collidedMovement);
+        Vector3d collisionDelta = attemptedMove.subtract(collidedMovement);
         boolean collidesOnGravityAxis = Helper.getCoordinate(collisionDelta, gravityAxis) != 0;
         boolean attemptToMoveAlongGravity = Helper.getSignedCoordinate(attemptedMove, gravity) > 0;
         boolean collidesWithFloor = collidesOnGravityAxis && attemptToMoveAlongGravity;
@@ -278,20 +278,20 @@ public class CollisionHelper {
         if (maxUpStep > 0.0F && touchGround && collidesHorizontally) {
             // the entity is touching ground and has horizontal collision now
             // try to directly move to stepped position, make it approach the stair
-            Vec3 stepping = collisionFunc.apply(
+            Vector3d stepping = collisionFunc.apply(
                 Helper.putSignedCoordinate(attemptedMove, jumpDirection, maxUpStep),
                 boundingBox
             );
             // try to move up in step height with expanded box
-            Vec3 expandVec = Helper.putSignedCoordinate(attemptedMove, gravity, 0);
-            Vec3 verticalStep = collisionFunc.apply(
-                Helper.putSignedCoordinate(Vec3.ZERO, jumpDirection, maxUpStep),
+            Vector3d expandVec = Helper.putSignedCoordinate(attemptedMove, gravity, 0);
+            Vector3d verticalStep = collisionFunc.apply(
+                Helper.putSignedCoordinate(Vector3d.ZERO, jumpDirection, maxUpStep),
                 boundingBox.expandTowards(expandVec)
             );
             // add 0.001 because of floating point error
             if (Helper.getSignedCoordinate(verticalStep, jumpDirection) < (double) maxUpStep + 0.001) {
                 // try to move horizontally after moving up
-                Vec3 horizontalMoveAfterVerticalStepping = collisionFunc.apply(
+                Vector3d horizontalMoveAfterVerticalStepping = collisionFunc.apply(
                     expandVec,
                     boundingBox.move(verticalStep)
                 ).add(verticalStep);
@@ -310,9 +310,9 @@ public class CollisionHelper {
                 double attemptMoveVerticalLen = Helper.getSignedCoordinate(attemptedMove, jumpDirection);
 
                 // in the stepped position, move down (because the max step height may be higher than slab height)
-                Vec3 movingDown = collisionFunc.apply(
+                Vector3d movingDown = collisionFunc.apply(
                     Helper.putSignedCoordinate(
-                        Vec3.ZERO, jumpDirection,
+                        Vector3d.ZERO, jumpDirection,
                         -steppingVerticalLen + attemptMoveVerticalLen
                     ),
                     boundingBox.move(stepping)
@@ -324,7 +324,7 @@ public class CollisionHelper {
         return collidedMovement;
     }
 
-    public static boolean movesOnNonGravityAxis(Vec3 vec, Direction.Axis gravityAxis) {
+    public static boolean movesOnNonGravityAxis(Vector3d vec, Direction.Axis gravityAxis) {
         return switch (gravityAxis) {
             case X -> vec.y != 0 || vec.z != 0;
             case Y -> vec.x != 0 || vec.z != 0;
@@ -333,12 +333,12 @@ public class CollisionHelper {
     }
 
     /**
-     * Vanilla copy {@link Entity#collideBoundingBox(Entity, Vec3, AABB, World, List)}
+     * Vanilla copy {@link Entity#collideBoundingBox(Entity, Vector3d, AABB, World, List)}
      * But filters collisions behind the clipping plane
      */
     @IPVanillaCopy
-    public static Vec3 collideBoundingBox(
-        Entity entity, Vec3 vec,
+    public static Vector3d collideBoundingBox(
+        Entity entity, Vector3d vec,
         AABB collisionBox, World level,
         List<VoxelShape> potentialHits,
         Function<VoxelShape, VoxelShape> shapeProcessor
@@ -355,7 +355,7 @@ public class CollisionHelper {
 
         WorldBorder worldBorder = level.getWorldBorder();
 
-        Vec3 boundingBoxCenter = collisionBox.getCenter();
+        Vector3d boundingBoxCenter = collisionBox.getCenter();
 
         boolean addWorldBorderCollision =
             worldBorder.isWithinBounds(boundingBoxCenter.x, boundingBoxCenter.z)
@@ -496,8 +496,8 @@ public class CollisionHelper {
         // normal colliding portal update lags 1 tick before collision calculation
         // the velocity updates later after updating colliding portal
         // expand the velocity to avoid not collide with portal in time
-        Vec3 backwardExpand = McHelper.lastTickPosOf(entity).subtract(entity.position());
-        Vec3 forwardExpand = McHelper.getWorldVelocity(entity);
+        Vector3d backwardExpand = McHelper.lastTickPosOf(entity).subtract(entity.position());
+        Vector3d forwardExpand = McHelper.getWorldVelocity(entity);
         AABB box = entity.getBoundingBox()
             .expandTowards(forwardExpand.scale(1.2))
             .expandTowards(backwardExpand);
@@ -523,13 +523,13 @@ public class CollisionHelper {
     @Environment(EnvType.CLIENT)
     private static void updateClientStagnateStatus() {
         if (thisTickStagnate && lastTickStagnate) {
-            Minecraft.getInstance().gui.setOverlayMessage(
+            Minecraft.getMinecraft().gui.setOverlayMessage(
                 Component.translatable("imm_ptl.stagnate_movement"),
                 false
             );
         }
         else if (!thisTickStagnate && lastTickStagnate) {
-            Minecraft.getInstance().gui.setOverlayMessage(
+            Minecraft.getMinecraft().gui.setOverlayMessage(
                 Component.literal(""),
                 false
             );

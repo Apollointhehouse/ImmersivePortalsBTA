@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -58,7 +58,7 @@ public abstract class PortalRenderer {
             }
         );
 
-    public static final Minecraft client = Minecraft.getInstance();
+    public static final Minecraft client = Minecraft.getMinecraft();
 
     public abstract void onBeforeTranslucentRendering(Matrix4f modelView);
 
@@ -90,7 +90,7 @@ public abstract class PortalRenderer {
                 RenderSystem.getProjectionMatrix()
             );
 
-            Vec3 cameraPos = client.gameRenderer.getMainCamera().getPosition();
+            Vector3d cameraPos = client.gameRenderer.getMainCamera().getPosition();
             frustum.prepare(cameraPos.x, cameraPos.y, cameraPos.z);
 
             return frustum;
@@ -115,7 +115,7 @@ public abstract class PortalRenderer {
             }
         });
 
-        Vec3 cameraPos = CHelper.getCurrentCameraPos();
+        Vector3d cameraPos = CHelper.getCurrentCameraPos();
         renderables.sort(Comparator.comparingDouble(
             e -> e.getDistanceToNearestPointInPortal(cameraPos)
         ));
@@ -136,7 +136,7 @@ public abstract class PortalRenderer {
             return true;
         }
 
-        Vec3 cameraPos = TransformationManager.getIsometricAdjustedCameraPos();
+        Vector3d cameraPos = TransformationManager.getIsometricAdjustedCameraPos();
 
         if (!portal.isRoughlyVisibleTo(cameraPos)) {
             return true;
@@ -315,7 +315,7 @@ public abstract class PortalRenderer {
             return;
         }
 
-        if (Minecraft.getInstance().options.graphicsMode().get() == GraphicsStatus.FABULOUS) {
+        if (Minecraft.getMinecraft().options.graphicsMode().get() == GraphicsStatus.FABULOUS) {
             if (!fabulousWarned) {
                 fabulousWarned = true;
                 CHelper.printChat(Component.translatable("imm_ptl.fabulous_warning"));

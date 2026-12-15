@@ -10,10 +10,10 @@ import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -110,7 +110,7 @@ public class MixinPlayerList {
         double x, double y, double z, double distance,
         ResourceKey<World> dimension, Packet<?> packet
     ) {
-        ChunkPos chunkPos = new ChunkPos(BlockPos.containing(new Vec3(x, y, z)));
+        ChunkPos chunkPos = new ChunkPos(BlockPos.containing(new Vector3d(x, y, z)));
 
         var recs =
             ImmPtlChunkTracking.getWatchRecordForChunk(dimension, chunkPos.x, chunkPos.z);

@@ -5,15 +5,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.World;
 import net.minecraft.util.Tuple;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.StainedGlassBlock;
-import net.minecraft.world.level.block.StainedGlassPaneBlock;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.Block;
+import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.world.block.StainedGlassBlock;
+import net.minecraft.core.world.block.StainedGlassPaneBlock;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.McHelper;
@@ -181,13 +181,13 @@ public class BreakableMirror extends Mirror {
             return null;
         }
 
-        Vec3 pos = Helper.getBoxSurfaceInversed(wallBox, facing.getOpposite()).getCenter();
+        Vector3d pos = Helper.getBoxSurfaceInversed(wallBox, facing.getOpposite()).getCenter();
         pos = Helper.putCoordinate(
             //getWallBox is incorrect with corner glass pane so correct the coordinate on the normal axis
             pos, facing.getAxis(),
             Helper.getCoordinate(
                 shape.innerAreaBox.getCenterVec().add(
-                    Vec3.atLowerCornerOf(facing.getNormal()).scale(distanceToCenter)
+                    Vector3d.atLowerCornerOf(facing.getNormal()).scale(distanceToCenter)
                 ),
                 facing.getAxis()
             )
@@ -201,8 +201,8 @@ public class BreakableMirror extends Mirror {
         Direction hDirection = perpendicularDirections.getB();
         breakableMirror.setWidth(Helper.getCoordinate(Helper.getBoxSize(wallBox), wDirection.getAxis()));
         breakableMirror.setHeight(Helper.getCoordinate(Helper.getBoxSize(wallBox), hDirection.getAxis()));
-        breakableMirror.setAxisW(Vec3.atLowerCornerOf(wDirection.getNormal()));
-        breakableMirror.setAxisH(Vec3.atLowerCornerOf(hDirection.getNormal()));
+        breakableMirror.setAxisW(Vector3d.atLowerCornerOf(wDirection.getNormal()));
+        breakableMirror.setAxisH(Vector3d.atLowerCornerOf(hDirection.getNormal()));
 
         initializeMirrorGeometryShape(breakableMirror, facing, shape);
 
@@ -223,19 +223,19 @@ public class BreakableMirror extends Mirror {
             return;
         }
 
-        Vec3 center = breakableMirror.getOriginPos();
+        Vector3d center = breakableMirror.getOriginPos();
         World world = breakableMirror.level();
-        Vec3 axisW = breakableMirror.getAxisW();
-        Vec3 axisH = breakableMirror.getAxisH();
+        Vector3d axisW = breakableMirror.getAxisW();
+        Vector3d axisH = breakableMirror.getAxisH();
 
         Mesh2D mesh2D = new Mesh2D();
         for (BlockPos blockPos : shape.area) {
             VoxelShape collisionShape = world.getBlockState(blockPos).getCollisionShape(world, blockPos);
 
             if (!collisionShape.isEmpty()) {
-                AABB bounds = collisionShape.bounds().move(Vec3.atLowerCornerOf(blockPos));
-                Vec3 p1 = new Vec3(bounds.minX, bounds.minY, bounds.minZ);
-                Vec3 p2 = new Vec3(bounds.maxX, bounds.maxY, bounds.maxZ);
+                AABB bounds = collisionShape.bounds().move(Vector3d.atLowerCornerOf(blockPos));
+                Vector3d p1 = new Vector3d(bounds.minX, bounds.minY, bounds.minZ);
+                Vector3d p2 = new Vector3d(bounds.maxX, bounds.maxY, bounds.maxZ);
                 double p1LocalX = p1.subtract(center).dot(axisW);
                 double p1LocalY = p1.subtract(center).dot(axisH);
                 double p2LocalX = p2.subtract(center).dot(axisW);

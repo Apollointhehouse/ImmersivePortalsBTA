@@ -17,10 +17,10 @@ import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.chunk.LevelChunk;
+import org.joml.Vector3d;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -103,7 +103,7 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
 
         ResourceKey<World> packetDim = ((IEPlayerPositionLookS2CPacket) packet).ip_getPlayerDimension();
 
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
         assert player != null;
         World playerWorld = player.level();
 
@@ -116,7 +116,7 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
 
             ClientTeleportationManager.forceTeleportPlayer(
                 packetDim,
-                new Vec3(packet.getX(), packet.getY(), packet.getZ())
+                new Vector3d(packet.getX(), packet.getY(), packet.getZ())
             );
 
 //            ClientTeleportationManager.disableTeleportFor(2);
@@ -183,7 +183,7 @@ public abstract class MixinClientPacketListener implements IEClientPlayNetworkHa
     )
     private void onSetTime(ClientboundSetTimePacket packet, CallbackInfo ci) {
         if (ClientWorldLoader.getIsInitialized()) {
-            World currentWorld = Minecraft.getInstance().level;
+            World currentWorld = Minecraft.getMinecraft().level;
             for (World clientWorld : ClientWorldLoader.getClientWorlds()) {
                 if (clientWorld != currentWorld) {
                     clientWorld.setGameTime(packet.getGameTime());

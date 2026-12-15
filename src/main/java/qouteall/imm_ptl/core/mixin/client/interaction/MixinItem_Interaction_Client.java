@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.client.interaction;
 
-import net.minecraft.world.item.Item;
+import net.minecraft.core.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Item.class)

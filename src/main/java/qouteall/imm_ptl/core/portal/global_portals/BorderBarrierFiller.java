@@ -7,9 +7,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.world.chunk.ChunkAccess;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.q_misc_util.my_util.IntBox;
 
@@ -27,7 +27,7 @@ public class BorderBarrierFiller {
         ServerPlayer player
     ) {
         World world = (World) player.level();
-        Vec3 playerPos = player.position();
+        Vector3d playerPos = player.position();
 
         List<WorldWrappingPortal.WrappingZone> wrappingZones =
             WorldWrappingPortal.getWrappingZones(world);

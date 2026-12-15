@@ -8,9 +8,9 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.LinearCongruentialGenerator;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Climate;
+import net.minecraft.core.world.biome.Biome;
+import net.minecraft.core.world.biome.BiomeSource;
+import net.minecraft.core.world.biome.Climate;
 import org.jetbrains.annotations.NotNull;
 import qouteall.imm_ptl.core.McHelper;
 
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public class ChaosBiomeSource extends BiomeSource {
-    
+
     public static final String[] vanillaBiomes = new String[]{
         "minecraft:savanna_plateau",
         "minecraft:taiga",
@@ -84,7 +84,7 @@ public class ChaosBiomeSource extends BiomeSource {
         "minecraft:windswept_savanna",
         "minecraft:wooded_badlands"
     };
-    
+
     public static final MapCodec<ChaosBiomeSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Biome.LIST_CODEC.fieldOf("biomes")
@@ -93,49 +93,49 @@ public class ChaosBiomeSource extends BiomeSource {
             .apply(instance, ChaosBiomeSource::new)
     );
     private final HolderSet<Biome> allowedBiomes;
-    
+
     public ChaosBiomeSource(HolderSet<Biome> holderSet) {
         super();
         this.allowedBiomes = holderSet;
     }
-    
+
     @NotNull
     public static ChaosBiomeSource createChaosBiomeSource(HolderGetter<Biome> biomeHolderGetter) {
         List<Holder<Biome>> holders = new ArrayList<>();
-    
+
         for (String vanillaBiomeId : vanillaBiomes) {
             biomeHolderGetter.get(ResourceKey.create(
                 Registries.BIOME,
                 McHelper.newResourceLocation(vanillaBiomeId)
             )).ifPresent(holders::add);
         }
-        
+
         ChaosBiomeSource chaosBiomeSource = new ChaosBiomeSource(
             HolderSet.direct(holders)
         );
         return chaosBiomeSource;
     }
-    
+
     private Holder<Biome> getRandomBiome(int x, int z) {
         int biomeNum = allowedBiomes.size();
-        
+
         int index = (Math.abs((int) LinearCongruentialGenerator.next(x / 5, z / 5))) % biomeNum;
         return allowedBiomes.get(index);
     }
-    
+
     @Override
     protected MapCodec<? extends BiomeSource> codec() {
         return MAP_CODEC;
     }
-    
+
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
         return allowedBiomes.stream();
     }
-    
+
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
         return getRandomBiome(x, z);
     }
-    
+
 }

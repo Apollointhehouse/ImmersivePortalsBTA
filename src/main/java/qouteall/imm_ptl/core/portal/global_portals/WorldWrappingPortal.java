@@ -6,10 +6,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.World;
 import net.minecraft.util.Tuple;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.q_misc_util.Helper;
@@ -75,20 +75,20 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
         boolean isInward,
         Portal portal
     ) {
-        Vec3 areaSize = Helper.getBoxSize(area);
+        Vector3d areaSize = Helper.getBoxSize(area);
 
         Tuple<Direction, Direction> axises = Helper.getPerpendicularDirections(
             isInward ? direction : direction.getOpposite()
         );
         AABB boxSurface = Helper.getBoxSurfaceInversed(area, direction);
-        Vec3 center = boxSurface.getCenter();
+        Vector3d center = boxSurface.getCenter();
         AABB oppositeSurface = Helper.getBoxSurfaceInversed(area, direction.getOpposite());
-        Vec3 destination = oppositeSurface.getCenter();
+        Vector3d destination = oppositeSurface.getCenter();
         portal.setPos(center.x, center.y, center.z);
         portal.setDestination(destination);
 
-        portal.setAxisW(Vec3.atLowerCornerOf(axises.getA().getNormal()));
-        portal.setAxisH(Vec3.atLowerCornerOf(axises.getB().getNormal()));
+        portal.setAxisW(Vector3d.atLowerCornerOf(axises.getA().getNormal()));
+        portal.setAxisH(Vector3d.atLowerCornerOf(axises.getB().getNormal()));
         portal.setWidth(Helper.getCoordinate(areaSize, axises.getA().getAxis()));
         portal.setHeight(Helper.getCoordinate(areaSize, axises.getB().getAxis()));
 
@@ -262,7 +262,7 @@ public class WorldWrappingPortal extends GlobalTrackedPortal {
 
     public static void invokeRemoveWrappingZone(
         World world,
-        Vec3 playerPos,
+        Vector3d playerPos,
         Consumer<Component> feedbackSender
     ) {
         List<WrappingZone> wrappingZones = getWrappingZones(world);

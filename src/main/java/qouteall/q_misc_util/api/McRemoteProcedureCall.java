@@ -109,7 +109,7 @@ public class McRemoteProcedureCall {
         var packet = createPacketToSendToClient(methodPath, arguments);
         player.connection.send(packet);
     }
-    
+
     /**
      * Same as the above, but only creates packet and does not send.
      */
@@ -118,7 +118,7 @@ public class McRemoteProcedureCall {
     ) {
         return ImplRemoteProcedureCall.createS2CPacket(methodPath, arguments);
     }
-    
+
     /**
      * For example:
      * <pre>
@@ -148,9 +148,9 @@ public class McRemoteProcedureCall {
         String methodPath, Object... arguments
     ) {
         var packet = createPacketToSendToServer(methodPath, arguments);
-        Minecraft.getInstance().getConnection().send(packet);
+        Minecraft.getMinecraft().getConnection().send(packet);
     }
-    
+
     public static Packet<ServerCommonPacketListener> createPacketToSendToServer(
         String methodPath, Object... arguments
     ) {

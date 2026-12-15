@@ -6,7 +6,7 @@ import com.mojang.math.OctahedralGroup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.world.level.block.Rotation;
+import net.minecraft.core.world.block.Rotation;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,46 +19,46 @@ import java.util.Comparator;
  * Vanilla's {@link OctahedralGroup} contains the mirrored transformations. This only contain rotations.
  */
 public enum AARotation {
-    
+
     SOUTH_ROT0(Direction.SOUTH, Direction.EAST),
     SOUTH_ROT90(Direction.SOUTH, Direction.UP),
     SOUTH_ROT180(Direction.SOUTH, Direction.WEST),
     SOUTH_ROT270(Direction.SOUTH, Direction.DOWN),
-    
+
     NORTH_ROT0(Direction.NORTH, Direction.WEST),
     NORTH_ROT90(Direction.NORTH, Direction.UP),
     NORTH_ROT180(Direction.NORTH, Direction.EAST),
     NORTH_ROT270(Direction.NORTH, Direction.DOWN),
-    
+
     EAST_ROT0(Direction.EAST, Direction.NORTH),
     EAST_ROT90(Direction.EAST, Direction.UP),
     EAST_ROT180(Direction.EAST, Direction.SOUTH),
     EAST_ROT270(Direction.EAST, Direction.DOWN),
-    
+
     WEST_ROT0(Direction.WEST, Direction.SOUTH),
     WEST_ROT90(Direction.WEST, Direction.UP),
     WEST_ROT180(Direction.WEST, Direction.NORTH),
     WEST_ROT270(Direction.WEST, Direction.DOWN),
-    
+
     UP_ROT0(Direction.UP, Direction.NORTH),
     UP_ROT90(Direction.UP, Direction.WEST),
     UP_ROT180(Direction.UP, Direction.SOUTH),
     UP_ROT270(Direction.UP, Direction.EAST),
-    
+
     DOWN_ROT0(Direction.DOWN, Direction.SOUTH),
     DOWN_ROT90(Direction.DOWN, Direction.WEST),
     DOWN_ROT180(Direction.DOWN, Direction.NORTH),
     DOWN_ROT270(Direction.DOWN, Direction.EAST);
-    
+
     public static final AARotation IDENTITY = SOUTH_ROT0;
-    
+
     public final Direction transformedX;
     public final Direction transformedY;
     public final Direction transformedZ;
     public final IntMatrix3 matrix;
     public final DQuaternion quaternion;
-    
-    
+
+
     AARotation(Direction transformedZ, Direction transformedX) {
         this.transformedZ = transformedZ;
         this.transformedX = transformedX;
@@ -70,11 +70,11 @@ public enum AARotation {
         );
         quaternion = matrix.toQuaternion();
     }
-    
+
     public BlockPos transform(Vec3i vec) {
         return matrix.transform(vec);
     }
-    
+
     public Direction transformDirection(Direction direction) {
         BlockPos transformedVec = transform(direction.getNormal());
         return Direction.fromDelta(
@@ -83,7 +83,7 @@ public enum AARotation {
             transformedVec.getZ()
         );
     }
-    
+
     @NotNull
     public static Direction dirCrossProduct(Direction a, Direction b) {
         Validate.isTrue(a.getAxis() != b.getAxis());
@@ -95,16 +95,16 @@ public enum AARotation {
         Validate.notNull(result);
         return result;
     }
-    
+
     public static Direction rotateDir90DegreesAlong(Direction direction, Direction axis) {
         if (direction.getAxis() == axis.getAxis()) {
             return direction;
         }
         return dirCrossProduct(axis, direction);
     }
-    
+
     private static final AARotation[][] multiplicationCache = new AARotation[24][24];
-    
+
     static {
         for (AARotation a : values()) {
             for (AARotation b : values()) {
@@ -112,12 +112,12 @@ public enum AARotation {
             }
         }
     }
-    
+
     // firstly apply other, then apply this
     public AARotation multiply(AARotation other) {
         return multiplicationCache[this.ordinal()][other.ordinal()];
     }
-    
+
     // firstly apply other, then apply this
     private AARotation rawMultiply(AARotation other) {
         return getAARotationFromZX(
@@ -125,7 +125,7 @@ public enum AARotation {
             transformDirection(other.transformedX)
         );
     }
-    
+
     public static AARotation getAARotationFromZX(Direction transformedZ, Direction transformedX) {
         for (AARotation value : values()) {
             if (value.transformedZ == transformedZ && value.transformedX == transformedX) {
@@ -134,7 +134,7 @@ public enum AARotation {
         }
         throw new IllegalArgumentException();
     }
-    
+
     public static AARotation getAARotationFromYZ(Direction transformedY, Direction transformedZ) {
         for (AARotation value : values()) {
             if (value.transformedY == transformedY && value.transformedZ == transformedZ) {
@@ -143,7 +143,7 @@ public enum AARotation {
         }
         throw new IllegalArgumentException();
     }
-    
+
     public static AARotation getAARotationFromXY(Direction transformedX, Direction transformedY) {
         for (AARotation value : values()) {
             if (value.transformedX == transformedX && value.transformedY == transformedY) {
@@ -152,9 +152,9 @@ public enum AARotation {
         }
         throw new IllegalArgumentException();
     }
-    
+
     private static final AARotation[] inverseCache = new AARotation[24];
-    
+
     static {
         AARotation[] values = values();
         for (int i = 0; i < values.length; i++) {
@@ -165,32 +165,32 @@ public enum AARotation {
             inverseCache[i] = inverse;
         }
     }
-    
+
     public AARotation getInverse() {
         return inverseCache[this.ordinal()];
     }
-    
+
     public static AARotation get90DegreesRotationAlong(Direction direction) {
         Direction defaultX = Direction.EAST;
         Direction defaultY = Direction.UP;
-        
+
         Direction newX = rotateDir90DegreesAlong(defaultX, direction);
         Direction newY = rotateDir90DegreesAlong(defaultY, direction);
-        
+
         return AARotation.getAARotationFromXY(newX, newY);
     }
-    
+
     public @Nullable Rotation toVanillaRotation() {
         return switch (this) {
             case SOUTH_ROT0 -> Rotation.NONE;
             case EAST_ROT0 -> Rotation.COUNTERCLOCKWISE_90;
             case NORTH_ROT0 -> Rotation.CLOCKWISE_180;
             case WEST_ROT0 -> Rotation.CLOCKWISE_90;
-            
+
             default -> null;
         };
     }
-    
+
     public static AARotation fromVanillaRotation(Rotation vanillaRotation) {
         return switch (vanillaRotation) {
             case NONE -> SOUTH_ROT0;
@@ -199,9 +199,9 @@ public enum AARotation {
             case COUNTERCLOCKWISE_90 -> EAST_ROT0;
         };
     }
-    
+
     public static final ImmutableList<AARotation> rotationsSortedByAngle;
-    
+
     static {
         AARotation[] array = Arrays.copyOf(values(), 24);
         // this is a stable sort

@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal.custom_portal_gen.form;
 
 import net.minecraft.server.level.World;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.world.block.state.BlockState;
 import qouteall.imm_ptl.core.portal.custom_portal_gen.PortalGenInfo;
 import qouteall.imm_ptl.core.portal.nether_portal.BlockPortalShape;
 import qouteall.imm_ptl.core.portal.nether_portal.FastBlockPortalShape;

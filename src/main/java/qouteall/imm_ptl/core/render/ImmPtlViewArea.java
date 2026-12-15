@@ -13,8 +13,8 @@ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.ClientWorldLoader;
@@ -138,7 +138,7 @@ public class ImmPtlViewArea extends ViewArea {
      */
     @Override
     public void repositionCamera(double playerX, double playerZ) {
-        Minecraft.getInstance().getProfiler().push("built_section_storage");
+        Minecraft.getMinecraft().getProfiler().push("built_section_storage");
 
         int cameraBlockX = Mth.floor(playerX);
         int cameraBlockZ = Mth.floor(playerZ);
@@ -160,7 +160,7 @@ public class ImmPtlViewArea extends ViewArea {
         this.sections = preset.data;
         this.currentPreset = preset;
 
-        Minecraft.getInstance().getProfiler().pop();
+        Minecraft.getMinecraft().getProfiler().pop();
     }
 
     @Override
@@ -273,7 +273,7 @@ public class ImmPtlViewArea extends ViewArea {
             return;
         }
 
-        World worldClient = Minecraft.getInstance().level;
+        World worldClient = Minecraft.getMinecraft().level;
         if (worldClient != null) {
             if (GcMonitor.isMemoryNotEnough()) {
                 if (worldClient.getGameTime() % 3 == 0) {
@@ -289,7 +289,7 @@ public class ImmPtlViewArea extends ViewArea {
     }
 
     private void purge() {
-        Minecraft.getInstance().getProfiler().push("my_built_section_storage_purge");
+        Minecraft.getMinecraft().getProfiler().push("my_built_section_storage_purge");
 
         long dropTime = Helper.secondToNano(GcMonitor.isMemoryNotEnough() ? 3 : 20);
 
@@ -348,7 +348,7 @@ public class ImmPtlViewArea extends ViewArea {
             });
         }
 
-        Minecraft.getInstance().getProfiler().pop();
+        Minecraft.getMinecraft().getProfiler().pop();
     }
 
     private boolean shouldDropPreset(long dropTime, long currentTime, Preset preset) {

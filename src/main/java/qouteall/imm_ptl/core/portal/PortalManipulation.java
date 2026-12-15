@@ -5,13 +5,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.World;
 import net.minecraft.util.Tuple;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.ClipContext;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import net.minecraft.core.util.phys.BlockHitResult;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.IPMcHelper;
@@ -34,13 +34,13 @@ import java.util.function.Predicate;
 public class PortalManipulation {
     // its inverse is itself
     public static final DQuaternion flipAxisW = DQuaternion.rotationByDegrees(
-        new Vec3(0, 1, 0), 180
+        new Vector3d(0, 1, 0), 180
     ).fixFloatingPointErrorAccumulation();
 
     public static void setPortalTransformation(
         Portal portal,
         ResourceKey<World> destDim,
-        Vec3 destPos,
+        Vector3d destPos,
         @Nullable DQuaternion rotation,
         double scale
     ) {
@@ -218,8 +218,8 @@ public class PortalManipulation {
 
     public static void removeOverlappedPortals(
         World world,
-        Vec3 pos,
-        Vec3 normal,
+        Vector3d pos,
+        Vector3d normal,
         Predicate<Portal> predicate,
         Consumer<Portal> informer
     ) {
@@ -231,8 +231,8 @@ public class PortalManipulation {
 
     public static List<Portal> getPortalCluster(
         World world,
-        Vec3 pos,
-        Vec3 normal,
+        Vector3d pos,
+        Vector3d normal,
         Predicate<Portal> predicate
     ) {
         return McHelper.findEntitiesByBox(
@@ -251,7 +251,7 @@ public class PortalManipulation {
         EntityType<T> entityType,
         World fromWorld, World toWorld,
         Direction facing, AABB portalArea,
-        Vec3 destination
+        Vector3d destination
     ) {
         T portal = entityType.create(fromWorld);
 
@@ -292,7 +292,7 @@ public class PortalManipulation {
     @Deprecated
     public static void createScaledBoxView(
         World areaWorld, AABB area,
-        World boxWorld, Vec3 boxBottomCenter,
+        World boxWorld, Vector3d boxBottomCenter,
         double scale,
         boolean biWay,
         boolean teleportChangesScale,
@@ -301,7 +301,7 @@ public class PortalManipulation {
         boolean innerRenderingMergable,
         boolean hasCrossPortalCollision
     ) {
-        Vec3 viewBoxSize = Helper.getBoxSize(area).scale(1.0 / scale);
+        Vector3d viewBoxSize = Helper.getBoxSize(area).scale(1.0 / scale);
         AABB viewBox = Helper.getBoxByBottomPosAndSize(boxBottomCenter, viewBoxSize);
         for (Direction direction : Direction.values()) {
             Portal portal = createOrthodoxPortal(
@@ -341,7 +341,7 @@ public class PortalManipulation {
      * @author LoganDark
      */
     public static Portal placePortal(double width, double height, Entity entity) {
-        Vec3 playerLook = entity.getLookAngle();
+        Vector3d playerLook = entity.getLookAngle();
 
         Tuple<BlockHitResult, List<Portal>> rayTrace =
             IPMcHelper.rayTrace(
@@ -377,9 +377,9 @@ public class PortalManipulation {
             return null;
         }
 
-        Vec3 axisH = Vec3.atLowerCornerOf(hitResult.getDirection().getNormal());
-        Vec3 axisW = axisH.cross(Vec3.atLowerCornerOf(lookingDirection.getOpposite().getNormal()));
-        Vec3 pos = Vec3.atCenterOf(hitResult.getBlockPos())
+        Vector3d axisH = Vector3d.atLowerCornerOf(hitResult.getDirection().getNormal());
+        Vector3d axisW = axisH.cross(Vector3d.atLowerCornerOf(lookingDirection.getOpposite().getNormal()));
+        Vector3d pos = Vector3d.atCenterOf(hitResult.getBlockPos())
             .add(axisH.scale(0.5 + height / 2));
 
         World world = hitPortals.isEmpty()
@@ -400,9 +400,9 @@ public class PortalManipulation {
     }
 
     public static DQuaternion getPortalOrientationQuaternion(
-        Vec3 axisW, Vec3 axisH
+        Vector3d axisW, Vector3d axisH
     ) {
-        Vec3 normal = axisW.cross(axisH);
+        Vector3d normal = axisW.cross(axisH);
 
         return DQuaternion.matrixToQuaternion(axisW, axisH, normal);
     }
@@ -478,11 +478,11 @@ public class PortalManipulation {
     }
 
     /**
-     * Use {@link PortalUtils#raytracePortals(World, Vec3, Vec3, boolean, Predicate)}
+     * Use {@link PortalUtils#raytracePortals(World, Vector3d, Vector3d, boolean, Predicate)}
      */
     @Deprecated
-    public static Optional<Pair<Portal, Vec3>> raytracePortals(
-        World world, Vec3 from, Vec3 to, boolean includeGlobalPortal
+    public static Optional<Pair<Portal, Vector3d>> raytracePortals(
+        World world, Vector3d from, Vector3d to, boolean includeGlobalPortal
     ) {
         return PortalCommand.raytracePortals(world, from, to, includeGlobalPortal);
     }

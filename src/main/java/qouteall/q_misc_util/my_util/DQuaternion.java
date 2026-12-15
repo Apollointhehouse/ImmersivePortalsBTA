@@ -4,7 +4,7 @@ package qouteall.q_misc_util.my_util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.Tuple;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
@@ -23,22 +23,22 @@ import java.util.Objects;
  */
 public class DQuaternion {
     private static final Logger logger = LogManager.getLogger(DQuaternion.class);
-    
+
     public final double x;
     public final double y;
     public final double z;
     public final double w;
-    
+
     // represents no rotation
     public static final DQuaternion identity = new DQuaternion(0, 0, 0, 1);
-    
+
     public DQuaternion(double x, double y, double z, double w) {
         this.x = x;
         this.y = y;
         this.z = z;
         this.w = w;
     }
-    
+
     /**
      * Converts from Minecraft's mutable quaternion to immutable DQuaternion
      */
@@ -47,28 +47,28 @@ public class DQuaternion {
             quaternion.x(), quaternion.y(), quaternion.z(), quaternion.w()
         );
     }
-    
+
     public static DQuaternion fromMcQuaternion(Quaterniond quaternion) {
         return new DQuaternion(
             quaternion.x(), quaternion.y(), quaternion.z(), quaternion.w()
         );
     }
-    
+
     /**
      * @return the axis that the rotation is being performed along
      */
-    public Vec3 getRotatingAxis() {
-        return new Vec3(x, y, z).normalize();
+    public Vector3d getRotatingAxis() {
+        return new Vector3d(x, y, z).normalize();
     }
-    
+
     public double getRotatingAngleRadians() {
         return Math.acos(w) * 2;
     }
-    
+
     public double getRotatingAngleDegrees() {
         return Math.toDegrees(getRotatingAngleRadians());
     }
-    
+
     /**
      * @return Converts to Minecraft's quaternion
      */
@@ -77,11 +77,11 @@ public class DQuaternion {
             (float) x, (float) y, (float) z, (float) w
         );
     }
-    
+
     public Matrix4f toMatrix() {
         return new Matrix4f().set(toMcQuaternion());
     }
-    
+
     /**
      * Create a new quaternion.
      *
@@ -90,14 +90,14 @@ public class DQuaternion {
      * @return the result
      */
     public static DQuaternion rotationByDegrees(
-        Vec3 rotatingAxis,
+        Vector3d rotatingAxis,
         double degrees
     ) {
         return rotationByRadians(
             rotatingAxis, Math.toRadians(degrees)
         );
     }
-    
+
     /**
      * Create a new quaternion.
      *
@@ -106,11 +106,11 @@ public class DQuaternion {
      * @return the result
      */
     public static DQuaternion rotationByRadians(
-        Vec3 axis,
+        Vector3d axis,
         double rotationAngle
     ) {
         double s = Math.sin(rotationAngle / 2.0F);
-        Vec3 normalizedAxis = axis.normalize();
+        Vector3d normalizedAxis = axis.normalize();
         return new DQuaternion(
             normalizedAxis.x() * s,
             normalizedAxis.y() * s,
@@ -118,33 +118,33 @@ public class DQuaternion {
             Math.cos(rotationAngle / 2.0F)
         );
     }
-    
+
     /**
      * Perform the rotation onto an immutable vector
      */
-    public Vec3 rotate(Vec3 vec) {
+    public Vector3d rotate(Vector3d vec) {
         DQuaternion result = this.hamiltonProduct(new DQuaternion(vec.x, vec.y, vec.z, 0))
             .hamiltonProduct(getConjugated());
-        
-        return new Vec3(result.x, result.y, result.z);
+
+        return new Vector3d(result.x, result.y, result.z);
     }
-    
+
     public double getX() {
         return x;
     }
-    
+
     public double getY() {
         return y;
     }
-    
+
     public double getZ() {
         return z;
     }
-    
+
     public double getW() {
         return w;
     }
-    
+
     /**
      * @return the hamilton product of "this" and "other".
      * Equivalent to firstly do "other" rotation and then do "this" rotation
@@ -165,12 +165,12 @@ public class DQuaternion {
             w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2
         );
     }
-    
+
     // firstly apply "this" and then "other"
     public DQuaternion combine(DQuaternion other) {
         return other.hamiltonProduct(this);
     }
-    
+
     /**
      * @return the inverse rotation transformation
      */
@@ -179,7 +179,7 @@ public class DQuaternion {
             -x, -y, -z, w
         );
     }
-    
+
     /**
      * vector multiplication
      */
@@ -188,7 +188,7 @@ public class DQuaternion {
             x * val, y * val, z * val, w * val
         );
     }
-    
+
     /**
      * vector add
      */
@@ -197,7 +197,7 @@ public class DQuaternion {
             x + q.x, y + q.y, z + q.z, w + q.w
         );
     }
-    
+
     /**
      * vector dot product
      */
@@ -207,7 +207,7 @@ public class DQuaternion {
             getZ() * q.getZ() +
             getW() * q.getW();
     }
-    
+
     /**
      * quaternions are normalized 4D vectors
      */
@@ -223,7 +223,7 @@ public class DQuaternion {
             return DQuaternion.identity;
         }
     }
-    
+
     /**
      * @param pitch same as xRot
      * @param yaw same as yRot
@@ -232,12 +232,12 @@ public class DQuaternion {
      * Its inverse is the rotation applied to entity head.
      */
     public static DQuaternion getCameraRotation(double pitch, double yaw) {
-        DQuaternion r1 = rotationByDegrees(new Vec3(1, 0, 0), pitch);
-        DQuaternion r2 = rotationByDegrees(new Vec3(0, 1, 0), yaw + 180);
+        DQuaternion r1 = rotationByDegrees(new Vector3d(1, 0, 0), pitch);
+        DQuaternion r2 = rotationByDegrees(new Vector3d(0, 1, 0), yaw + 180);
         DQuaternion result = r1.hamiltonProduct(r2);
         return result;
     }
-    
+
     // should be the same as the above
     public static DQuaternion getCameraRotation1(double pitch, double yaw) {
         double p = Math.toRadians(pitch) / 2;
@@ -249,34 +249,34 @@ public class DQuaternion {
             -Math.cos(p) * Math.sin(y)
         );
     }
-    
+
     /**
      * Is two quaternions roughly the same
      */
     public static boolean isClose(DQuaternion a, DQuaternion b, double valve) {
         return distanceSq(a, b) < valve;
     }
-    
+
     public static boolean isClose(DQuaternion a, DQuaternion b) {
         return isClose(a, b, 1e-8);
     }
-    
+
     public static double distanceSq(DQuaternion a, DQuaternion b) {
         double da1 = a.getX() - b.getX();
         double db1 = a.getY() - b.getY();
         double dc1 = a.getZ() - b.getZ();
         double dd1 = a.getW() - b.getW();
         double v1 = da1 * da1 + db1 * db1 + dc1 * dc1 + dd1 * dd1;
-        
+
         double da2 = a.getX() + b.getX();
         double db2 = a.getY() + b.getY();
         double dc2 = a.getZ() + b.getZ();
         double dd2 = a.getW() + b.getW();
         double v2 = da2 * da2 + db2 * db2 + dc2 * dc2 + dd2 * dd2;
-        
+
         return Math.min(v1, v2);
     }
-    
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -287,20 +287,20 @@ public class DQuaternion {
             Double.compare(that.z, z) == 0 &&
             Double.compare(that.w, w) == 0;
     }
-    
+
     @Override
     public int hashCode() {
         return Objects.hash(x, y, z, w);
     }
-    
+
     @Override
     public String toString() {
-        Vec3 rotatingAxis = getRotatingAxis();
+        Vector3d rotatingAxis = getRotatingAxis();
         return String.format("Rotates %.3f degrees along (%.3f %.3f %.3f) Quaternion:(%.3f %.3f %.3f %.3f)",
             getRotatingAngleDegrees(), rotatingAxis.x, rotatingAxis.y, rotatingAxis.z, x, y, z, w
         );
     }
-    
+
     /**
      * Interpolate the quaternion. It's the same as interpolating along a line in the 4D sphere surface
      */
@@ -309,33 +309,33 @@ public class DQuaternion {
         DQuaternion b,
         double t
     ) {
-        
+
         double dot = a.dotProduct(b);
-        
+
         if (dot < 0.0f) {
             a = a.multiply(-1);
             dot = -dot;
         }
-        
+
         double DOT_THRESHOLD = 0.9995;
         if (dot > DOT_THRESHOLD) {
             // If the inputs are too close for comfort, linearly interpolate
             // and normalize the result.
-            
+
             return a.multiply(1 - t).add(b.multiply(t)).getNormalized();
         }
-        
+
         double theta_0 = Math.acos(dot);
         double theta = theta_0 * t;
         double sin_theta = Math.sin(theta);
         double sin_theta_0 = Math.sin(theta_0);
-        
+
         double s0 = Math.cos(theta) - dot * sin_theta / sin_theta_0;
         double s1 = sin_theta / sin_theta_0;
-        
+
         return a.multiply(s0).add(b.multiply(s1));
     }
-    
+
     /**
      * The inverse of {@link DQuaternion#getCameraRotation1(double, double)}
      * Also roughly works for non-camera transformation
@@ -345,42 +345,42 @@ public class DQuaternion {
         double y = quaternion.getY();
         double z = quaternion.getZ();
         double w = quaternion.getW();
-        
+
         double cosYaw = 2 * (y * y + z * z) - 1;
         double sinYaw = -(x * z + y * w) * 2;
-        
+
         double cosPitch = 1 - 2 * (x * x + z * z);
         double sinPitch = (x * w + y * z) * 2;
-        
+
         return new Tuple<>(
             Math.toDegrees(Math.atan2(sinPitch, cosPitch)),
             Math.toDegrees(Math.atan2(sinYaw, cosYaw))
         );
     }
-    
+
     // x, y, z are the 3 rows of the matrix
     // http://www.euclideanspace.com/maths/geometry/rotations/conversions/matrixToQuaternion/
     // only works if the matrix is rotation only
     public static DQuaternion matrixToQuaternion(
-        Vec3 x, Vec3 y, Vec3 z
+        Vector3d x, Vector3d y, Vector3d z
     ) {
         double m00 = x.x();
         double m11 = y.y();
         double m22 = z.z();
-        
+
         double m12 = z.y();
         double m21 = y.z();
-        
+
         double m20 = x.z();
         double m02 = z.x();
-        
+
         double m01 = y.x();
         double m10 = x.y();
-        
+
         double tr = m00 + m11 + m22;
-        
+
         double qx, qy, qz, qw;
-        
+
         if (tr > 0) {
             double S = Math.sqrt(tr + 1.0) * 2; // S=4*qw
             qw = 0.25 * S;
@@ -409,30 +409,30 @@ public class DQuaternion {
             qy = (m12 + m21) / S;
             qz = 0.25 * S;
         }
-        
+
         return new DQuaternion(qx, qy, qz, qw);
     }
-    
+
     public static DQuaternion fromFacingVecs(
-        Vec3 axisW, Vec3 axisH
+        Vector3d axisW, Vector3d axisH
     ) {
         return matrixToQuaternion(
             axisW, axisH, axisW.cross(axisH)
         );
     }
-    
+
     /**
      * Note: doesn't work when from and to are collinear
      */
-    public static DQuaternion getRotationBetween(Vec3 from, Vec3 to) {
+    public static DQuaternion getRotationBetween(Vector3d from, Vector3d to) {
         from = from.normalize();
         to = to.normalize();
-        Vec3 axis = from.cross(to).normalize();
+        Vector3d axis = from.cross(to).normalize();
         double cos = from.dot(to);
         double angle = Math.acos(cos);
         return DQuaternion.rotationByRadians(axis, angle);
     }
-    
+
     public Tag toTag() {
         CompoundTag tag = new CompoundTag();
         tag.putDouble("x", x);
@@ -441,7 +441,7 @@ public class DQuaternion {
         tag.putDouble("w", w);
         return tag;
     }
-    
+
     public static DQuaternion fromTag(Tag tag) {
         if (!(tag instanceof CompoundTag compoundTag)) {
             return DQuaternion.identity;
@@ -456,7 +456,7 @@ public class DQuaternion {
             compoundTag.getDouble("w")
         );
     }
-    
+
     /**
      * By doing operations to the portal, the portal's quaternion's floating point error will accumulate.
      * The floating point error will cause teleportation and collision to malfunction.
@@ -469,42 +469,42 @@ public class DQuaternion {
             fixCoordinateFloatingPointError(getZ()),
             fixCoordinateFloatingPointError(getW())
         );
-        
+
         return quaternion.getNormalized();
     }
-    
+
     private static double fixCoordinateFloatingPointError(double num) {
         final double threshold = 0.0000001;
         if (Math.abs(num) < threshold) {
             return 0;
         }
-        
+
         if (Math.abs(num - 1) < threshold) {
             return 1;
         }
-        
+
         if (Math.abs(num - (-1)) < threshold) {
             return -1;
         }
-        
+
         return num;
     }
-    
+
     public boolean isAxisAligned() {
         return isCoordinateZeroOrOneOrNegativeOne(getX())
             && isCoordinateZeroOrOneOrNegativeOne(getY())
             && isCoordinateZeroOrOneOrNegativeOne(getZ())
             && isCoordinateZeroOrOneOrNegativeOne(getW());
     }
-    
+
     private static boolean isCoordinateZeroOrOneOrNegativeOne(double coord) {
         return coord == 0 || coord == 1 || coord == -1;
     }
-    
+
     /**
      * @param eulerAngle in pitch, yaw, roll, in degrees
      */
-    public static DQuaternion fromEulerAngle(Vec3 eulerAngle) {
+    public static DQuaternion fromEulerAngle(Vector3d eulerAngle) {
         return fromMcQuaternion(
             new Quaternionf()
                 .rotateZ((float) Math.toRadians(eulerAngle.z))
@@ -512,13 +512,13 @@ public class DQuaternion {
                 .rotateX((float) Math.toRadians(eulerAngle.x))
         );
     }
-    
-    public Vec3 toEulerAngle() {
+
+    public Vector3d toEulerAngle() {
         Quaternionf q = toMcQuaternion();
         Vector3f result = q.getEulerAnglesZYX(new Vector3f());
-        return new Vec3(Math.toDegrees(result.x), Math.toDegrees(-result.y), Math.toDegrees(result.z));
+        return new Vector3d(Math.toDegrees(result.x), Math.toDegrees(-result.y), Math.toDegrees(result.z));
     }
-    
+
     @NotNull
     public static DQuaternion fromNullable(@Nullable DQuaternion q) {
         if (q == null) {
@@ -526,19 +526,19 @@ public class DQuaternion {
         }
         return q;
     }
-    
-    public Vec3 getAxisW() {
-        return this.rotate(new Vec3(1, 0, 0));
+
+    public Vector3d getAxisW() {
+        return this.rotate(new Vector3d(1, 0, 0));
     }
-    
-    public Vec3 getAxisH() {
-        return this.rotate(new Vec3(0, 1, 0));
+
+    public Vector3d getAxisH() {
+        return this.rotate(new Vector3d(0, 1, 0));
     }
-    
-    public Vec3 getNormal() {
-        return this.rotate(new Vec3(0, 0, 1));
+
+    public Vector3d getNormal() {
+        return this.rotate(new Vector3d(0, 0, 1));
     }
-    
+
     public boolean isValid() {
         return Math.abs(this.dotProduct(this)) > 0.9;
     }

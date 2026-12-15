@@ -7,11 +7,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.state.BlockState;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.McHelper;
@@ -126,7 +126,7 @@ public class NetherPortalGeneration {
 
         MinecraftServer server = fromWorld.getServer();
 
-        Vec3 indicatorPos = fromShape.innerAreaBox.getCenterVec();
+        Vector3d indicatorPos = fromShape.innerAreaBox.getCenterVec();
 
         LoadingIndicatorEntity indicatorEntity =
             LoadingIndicatorEntity.entityType.create(fromWorld);
@@ -233,7 +233,7 @@ public class NetherPortalGeneration {
         });
     }
 
-    public static boolean isOtherGenerationRunning(World fromWorld, Vec3 indicatorPos) {
+    public static boolean isOtherGenerationRunning(World fromWorld, Vector3d indicatorPos) {
 
         boolean isOtherGenerationRunning = McHelper.getEntitiesNearby(
             fromWorld, indicatorPos, LoadingIndicatorEntity.class, 1

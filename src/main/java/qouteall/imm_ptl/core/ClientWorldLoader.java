@@ -16,11 +16,11 @@ import net.minecraft.client.Minecraft;
 //import net.minecraft.core.registries.Registries;
 //import net.minecraft.resources.ResourceKey;
 //import net.minecraft.resources.ResourceLocation;
-//import net.minecraft.world.level.World;
-//import net.minecraft.world.level.biome.Biome;
-//import net.minecraft.world.level.dimension.DimensionType;
-//import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-//import net.minecraft.world.phys.Vec3;
+//import net.minecraft.core.world.World;
+//import net.minecraft.core.world.biome.Biome;
+//import net.minecraft.core.world.dimension.DimensionType;
+//import net.minecraft.core.world.saveddata.maps.MapItemSavedData;
+//import org.joml.Vector3d;
 //import org.apache.commons.lang3.Validate;
 import net.minecraft.core.world.World;
 import org.jetbrains.annotations.NotNull;
@@ -72,7 +72,7 @@ public class ClientWorldLoader {
 
     public static @Nullable Map<ResourceKey<World>, ResourceKey<DimensionType>> dimIdToDimTypeId;
 
-    private static final Minecraft CLIENT = Minecraft.getInstance();
+    private static final Minecraft CLIENT = Minecraft.getMinecraft();
 
     private static boolean isInitialized = false;
 
@@ -183,11 +183,11 @@ public class ClientWorldLoader {
             portal -> portal.getDestDim() == newWorld.dimension()
         ).findFirst().ifPresent(portal -> {
             assert CLIENT.player != null;
-            Vec3 playerPos = CLIENT.player.position();
-            Vec3 center = portal.transformPoint(playerPos);
+            Vector3d playerPos = CLIENT.player.position();
+            Vector3d center = portal.transformPoint(playerPos);
 
             Camera camera = CLIENT.gameRenderer.getMainCamera();
-            Vec3 oldCameraPos = camera.getPosition();
+            Vector3d oldCameraPos = camera.getPosition();
 
             ((IECamera) camera).portal_setPos(center);
 
@@ -611,7 +611,7 @@ public class ClientWorldLoader {
         public static void checkBiomeRegistry(
             Map<String, Integer> idMap
         ) {
-            LocalPlayer player = Minecraft.getInstance().player;
+            LocalPlayer player = Minecraft.getMinecraft().player;
             assert player != null;
             RegistryAccess registryAccess = player.connection.registryAccess();
             Registry<Biome> biomes = registryAccess.registryOrThrow(Registries.BIOME);

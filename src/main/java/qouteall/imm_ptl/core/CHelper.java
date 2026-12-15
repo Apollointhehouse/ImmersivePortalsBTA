@@ -13,10 +13,11 @@ import net.minecraft.client.Minecraft;
 //import net.minecraft.resources.ResourceKey;
 //import net.minecraft.resources.ResourceLocation;
 //import net.minecraft.server.packs.resources.Resource;
-//import net.minecraft.world.entity.Entity;
-//import net.minecraft.world.level.World;
-//import net.minecraft.world.phys.Vec3;
+//import net.minecraft.core.entity.Entity;
+//import net.minecraft.core.world.World;
+//import org.joml.Vector3d;
 import net.minecraft.core.net.PlayerProfile;
+import net.minecraft.core.world.World;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL32;
@@ -64,7 +65,7 @@ public class CHelper {
     }
 
     public static Stream<Portal> getClientNearbyPortals(double range) {
-        return IPMcHelper.getNearbyPortals(Minecraft.getInstance().player, range);
+        return IPMcHelper.getNearbyPortals(Minecraft.getMinecraft().thePlayer, range);
     }
 
     public static void checkGlError() {
@@ -92,14 +93,14 @@ public class CHelper {
     }
 
     public static void printChat(Component text) {
-        Minecraft.getInstance().gui.getChat().addMessage(text);
+        Minecraft.getMinecraft().gui.getChat().addMessage(text);
     }
 
     public static void openLinkConfirmScreen(
         Screen parent,
         String link
     ) {
-        Minecraft client = Minecraft.getInstance();
+        Minecraft client = Minecraft.getMinecraft();
         client.setScreen(new ConfirmLinkScreen(
             (result) -> {
                 if (result) {
@@ -116,8 +117,8 @@ public class CHelper {
         ));
     }
 
-    public static Vec3 getCurrentCameraPos() {
-        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+    public static Vector3d getCurrentCameraPos() {
+        return Minecraft.getMinecraft().gameRenderer.getMainCamera().getPosition();
     }
 
     public static Iterable<Entity> getWorldEntityList(World world) {
@@ -162,7 +163,7 @@ public class CHelper {
             "textures/dimension/" + dimensionId.getPath() + ".png"
         );
 
-        Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(dimIconPath);
+        Optional<Resource> resource = Minecraft.getMinecraft().getResourceManager().getResource(dimIconPath);
 
         if (resource.isEmpty()) {
             LOGGER.info("Cannot load texture {}", dimIconPath);
@@ -178,7 +179,7 @@ public class CHelper {
                 modIconLocation.getPath()
             );
 
-            Optional<Resource> modIconResource = Minecraft.getInstance().getResourceManager().getResource(modIconPath);
+            Optional<Resource> modIconResource = Minecraft.getMinecraft().getResourceManager().getResource(modIconPath);
 
             if (modIconResource.isEmpty()) {
                 LOGGER.info("Cannot load texture {}", modIconPath);

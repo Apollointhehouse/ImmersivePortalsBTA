@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.alternate_dimension;
 
 import net.minecraft.util.LinearCongruentialGenerator;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.world.block.state.BlockState;
 
 import java.util.Arrays;
 import java.util.Random;
@@ -18,7 +18,7 @@ public class RegionErrorTerrainGenerator {
             int worldZ
         );
     }
-    
+
     private int regionX;
     private int regionZ;
     private FormulaGenerator.TriNumFunction expression;
@@ -26,7 +26,7 @@ public class RegionErrorTerrainGenerator {
     private double upMiddle;
     private double downMiddle;
     Composition composition;
-    
+
     public RegionErrorTerrainGenerator(
         int regionX_,
         int regionZ_,
@@ -34,14 +34,14 @@ public class RegionErrorTerrainGenerator {
     ) {
         regionX = regionX_;
         regionZ = regionZ_;
-        
+
         initExpression(seed);
-        
+
         middle = calcMiddle(0.4, 0.5);
         upMiddle = calcMiddle(1.0, 1.0);
         downMiddle = calcMiddle(0.0, 0);
     }
-    
+
     private void initExpression(long seed) {
         long realSeed = LinearCongruentialGenerator.next(
             seed, LinearCongruentialGenerator.next(
@@ -50,10 +50,10 @@ public class RegionErrorTerrainGenerator {
         );
         Random random = new Random(realSeed);
         expression = FormulaGenerator.newGetRandomTriCompositeExpression(random, 3);
-        
+
         composition = ErrorTerrainComposition.selector.select(random);
     }
-    
+
     private double calcMiddle(double lowerHeight, double upperHeight) {
         double[] arr = new double[8];
         double zero = 0.2;
@@ -67,13 +67,13 @@ public class RegionErrorTerrainGenerator {
         arr[6] = expression.eval(one, upperHeight, zero);
         arr[7] = expression.eval(one, upperHeight, one);
         Arrays.sort(arr);
-        
+
         return arr[4];
     }
-    
+
     private double calc(int worldX, int worldY, int worldZ) {
         int a = ErrorTerrainGenerator.regionChunkNum * 16;
-        
+
         int regionStartX = regionX * a;
         int regionStartZ = regionZ * a;
         return expression.eval(
@@ -82,7 +82,7 @@ public class RegionErrorTerrainGenerator {
             (worldZ - regionStartZ) / ((double) a)
         );
     }
-    
+
     public BlockState getBlockComposition(
         int worldX,
         int worldY,
@@ -91,14 +91,14 @@ public class RegionErrorTerrainGenerator {
         if (worldY >= ErrorTerrainGenerator.maxY) {
             return ErrorTerrainComposition.air;
         }
-        
+
         double currValue = calc(worldX, worldY, worldZ);
-        
+
         return composition.generate(
             worldY, currValue,
             middle, upMiddle, downMiddle,
             worldX, worldZ
         );
     }
-    
+
 }

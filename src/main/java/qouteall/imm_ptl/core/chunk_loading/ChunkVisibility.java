@@ -3,9 +3,9 @@ package qouteall.imm_ptl.core.chunk_loading;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.Portal;
@@ -66,7 +66,7 @@ public class ChunkVisibility {
     }
 
     public static List<Portal> getNearbyPortals(
-        World world, Vec3 pos, Predicate<Portal> predicate,
+        World world, Vector3d pos, Predicate<Portal> predicate,
         int radiusChunks, int radiusChunksForGlobalPortals
     ) {
         List<Portal> result = McHelper.findEntitiesRough(
@@ -144,7 +144,7 @@ public class ChunkVisibility {
 
     private static ChunkLoader getGeneralPortalIndirectLoader(
         ServerPlayer player,
-        Vec3 transformedPos,
+        Vector3d transformedPos,
         Portal portal
     ) {
         int loadDistance = McHelper.getPlayerLoadDistance(player);
@@ -204,7 +204,7 @@ public class ChunkVisibility {
                 continue;
             }
 
-            Vec3 transformedPlayerPos = portal.transformPoint(player.position());
+            Vector3d transformedPlayerPos = portal.transformPoint(player.position());
 
             func.accept(getGeneralDirectPortalLoader(player, portal));
 

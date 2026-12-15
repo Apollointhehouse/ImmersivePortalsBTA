@@ -14,12 +14,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.EntityDimensions;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.entity.MobCategory;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import qouteall.q_misc_util.my_util.IntBox;
 
 public class LoadingIndicatorEntity extends Entity {
@@ -67,7 +67,7 @@ public class LoadingIndicatorEntity extends Entity {
         addParticles();
 
         if (tickCount > 40) {
-            LocalPlayer player = Minecraft.getInstance().player;
+            LocalPlayer player = Minecraft.getMinecraft().player;
 
             if (player != null &&
                 player.level() == level() &&
@@ -87,9 +87,9 @@ public class LoadingIndicatorEntity extends Entity {
         RandomSource random = level().getRandom();
 
         for (int i = 0; i < num; i++) {
-            Vec3 p = new Vec3(
+            Vector3d p = new Vector3d(
                 random.nextDouble(), random.nextDouble(), random.nextDouble()
-            ).multiply(Vec3.atLowerCornerOf(size)).add(Vec3.atLowerCornerOf(box.l));
+            ).multiply(Vector3d.atLowerCornerOf(size)).add(Vector3d.atLowerCornerOf(box.l));
 
             double speedMultiplier = 20;
 
@@ -148,7 +148,7 @@ public class LoadingIndicatorEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     private void showMessageClient() {
-        Gui inGameHud = Minecraft.getInstance().gui;
+        Gui inGameHud = Minecraft.getMinecraft().gui;
         inGameHud.setOverlayMessage(
             getText(), false
         );

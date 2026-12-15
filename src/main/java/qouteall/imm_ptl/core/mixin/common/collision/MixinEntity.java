@@ -4,13 +4,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
@@ -45,7 +45,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
     private World level;
 
     @Shadow
-    protected abstract Vec3 collide(Vec3 vec3d_1);
+    protected abstract Vector3d collide(Vector3d vec3d_1);
 
     @Shadow
     public abstract Component getName();
@@ -67,7 +67,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
     protected abstract void unsetRemoved();
 
     @Shadow
-    private Vec3 position;
+    private Vector3d position;
 
     @Shadow
     private BlockPos blockPosition;
@@ -81,20 +81,20 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
     private static final CountDownInt IMM_PTL_LOG_COUNTER = new CountDownInt(20);
 
     @Redirect(
-        method = "Lnet/minecraft/world/entity/Entity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V",
+        method = "Lnet/minecraft/world/entity/Entity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vector3d;)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/Entity;collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"
+            target = "Lnet/minecraft/world/entity/Entity;collide(Lnet/minecraft/world/phys/Vector3d;)Lnet/minecraft/world/phys/Vector3d;"
         )
     )
-    private Vec3 redirectHandleCollisions(Entity entity, Vec3 attemptedMove) {
+    private Vector3d redirectHandleCollisions(Entity entity, Vector3d attemptedMove) {
         if (!IPGlobal.enableServerCollision) {
             if (!entity.level().isClientSide()) {
                 if (entity instanceof Player) {
                     return attemptedMove;
                 }
                 else {
-                    return Vec3.ZERO;
+                    return Vector3d.ZERO;
                 }
             }
         }
@@ -109,18 +109,18 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
                 );
             }
 
-            return Vec3.ZERO;
+            return Vector3d.ZERO;
         }
 
         if (!IPGlobal.crossPortalCollision
             || ip_portalCollisionHandler == null
             || !ip_portalCollisionHandler.hasCollisionEntry()
         ) {
-            Vec3 normalCollisionResult = collide(attemptedMove);
+            Vector3d normalCollisionResult = collide(attemptedMove);
             return normalCollisionResult;
         }
 
-        Vec3 result = ip_portalCollisionHandler.handleCollision(
+        Vector3d result = ip_portalCollisionHandler.handleCollision(
             (Entity) (Object) this, attemptedMove
         );
 
@@ -131,7 +131,7 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
                     this, attemptedMove, result
                 );
             }
-            return Vec3.ZERO;
+            return Vector3d.ZERO;
         }
 
         return result;
@@ -240,10 +240,10 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
 
 //    // IDEA's conditional breakpoint hurts performance
 //    @Inject(
-//        method = "setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V",
+//        method = "setDeltaMovement(Lnet/minecraft/world/phys/Vector3d;)V",
 //        at = @At("HEAD")
 //    )
-//    private void debug_onSetDeltaMovement(Vec3 deltaMovement, CallbackInfo ci) {
+//    private void debug_onSetDeltaMovement(Vector3d deltaMovement, CallbackInfo ci) {
 //        Entity this_ = (Entity) (Object) this;
 //        if (this_ instanceof Player && this_.level().isClientSide()) {
 //            int i = 0;
@@ -314,13 +314,13 @@ public abstract class MixinEntity implements IEEntity, ImmPtlEntityExtension {
      */
     @IPVanillaCopy
     @Override
-    public void ip_setPositionWithoutTriggeringCallback(Vec3 newPos) {
+    public void ip_setPositionWithoutTriggeringCallback(Vector3d newPos) {
         double x = newPos.x;
         double y = newPos.y;
         double z = newPos.z;
 
         if (this.position.x != x || this.position.y != y || this.position.z != z) {
-            this.position = new Vec3(x, y, z);
+            this.position = new Vector3d(x, y, z);
             int bx = Mth.floor(x);
             int by = Mth.floor(y);
             int bz = Mth.floor(z);

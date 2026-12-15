@@ -11,11 +11,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -62,13 +62,13 @@ import java.util.function.Function;
 public class ClientTeleportationManager {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static final Minecraft client = Minecraft.getInstance();
+    public static final Minecraft client = Minecraft.getMinecraft();
 
     public static long tickTimeForTeleportation = 0;
     private static long lastTeleportGameTime = 0;
     private static long teleportTickTimeLimit = 0;
 
-    private static Vec3 lastPlayerEyePos = null;
+    private static Vector3d lastPlayerEyePos = null;
     private static long lastRecordStableTickTime = 0;
     private static float lastRecordStablePartialTicks = 0;
 
@@ -101,7 +101,7 @@ public class ClientTeleportationManager {
 
     public static void acceptSynchronizationDataFromServer(
         ResourceKey<World> dimension,
-        Vec3 pos,
+        Vector3d pos,
         boolean forceAccept
     ) {
         if (!forceAccept) {
@@ -172,7 +172,7 @@ public class ClientTeleportationManager {
                             // we should reject combo teleportation of too many layers
                             // if not, the player can escape a fractal scale box from the portal that overlaps its two sides
                             LOGGER.info("Combo teleport out of limit. Reject teleportation!");
-                            Vec3 oldPos =
+                            Vector3d oldPos =
                                 lastPlayerEyePos.subtract(McHelper.getEyeOffset(client.player));
                             forceTeleportPlayer(
                                 originalDim,
@@ -203,7 +203,7 @@ public class ClientTeleportationManager {
     }
 
     private static record TeleportationRec(
-        Portal portal, Vec2d portalLocalXY, Vec3 collisionPos
+        Portal portal, Vec2d portalLocalXY, Vector3d collisionPos
     ) {}
 
     // return null if failed
@@ -212,7 +212,7 @@ public class ClientTeleportationManager {
         LocalPlayer player = client.player;
         assert player != null;
 
-        Vec3 thisFrameEyePos = getPlayerEyePos(partialTicks);
+        Vector3d thisFrameEyePos = getPlayerEyePos(partialTicks);
 
         if (lastPlayerEyePos.distanceToSqr(thisFrameEyePos) > 1600) {
             // when the player is moving too fast, don't do teleportation
@@ -222,8 +222,8 @@ public class ClientTeleportationManager {
         assert client.level != null;
         long currentGameTime = client.level.getGameTime();
 
-        Vec3 lastTickEyePos = McHelper.getLastTickEyePos(player);
-        Vec3 thisTickEyePos = McHelper.getEyePos(player);
+        Vector3d lastTickEyePos = McHelper.getLastTickEyePos(player);
+        Vector3d thisTickEyePos = McHelper.getEyePos(player);
 
         ArrayList<TeleportationUtil.Teleportation> teleportationCandidates = new ArrayList<>();
         IPMcHelper.traverseNearbyPortals(
@@ -289,7 +289,7 @@ public class ClientTeleportationManager {
 
         if (teleportation != null) {
             Portal portal = teleportation.portal();
-            Vec3 collidingPos = teleportation.worldCollisionPoint();
+            Vector3d collidingPos = teleportation.worldCollisionPoint();
 
             client.getProfiler().push("portal_teleport");
             teleportPlayer(teleportation, partialTicks);
@@ -300,7 +300,7 @@ public class ClientTeleportationManager {
             // avoid teleporting through parallel portal due to floating point inaccuracy
             double adjustment = allowOverlappedTeleport ? -0.001 : 0.001;
 
-            Vec3 newDelta = teleportation.newThisTickEyePos()
+            Vector3d newDelta = teleportation.newThisTickEyePos()
                 .subtract(teleportation.newLastTickEyePos());
 
             lastPlayerEyePos = teleportation.teleportationCheckpoint()
@@ -313,7 +313,7 @@ public class ClientTeleportationManager {
         }
     }
 
-    public static Vec3 getPlayerEyePos(float partialTick) {
+    public static Vector3d getPlayerEyePos(float partialTick) {
         return client.player.getEyePosition(partialTick);
     }
 
@@ -336,13 +336,13 @@ public class ClientTeleportationManager {
         float partialTick = RenderStates.getPartialTick();
 
         Entity vehicle = player.getVehicle();
-        Vec3 oldVehiclePos = vehicle != null ? vehicle.position() : null;
+        Vector3d oldVehiclePos = vehicle != null ? vehicle.position() : null;
 
-        Vec3 thisTickEyePos = McHelper.getEyePos(player);
-        Vec3 lastTickEyePos = McHelper.getLastTickEyePos(player);
+        Vector3d thisTickEyePos = McHelper.getEyePos(player);
+        Vector3d lastTickEyePos = McHelper.getLastTickEyePos(player);
 
-        Vec3 newThisTickEyePos = teleportation.newThisTickEyePos();
-        Vec3 newLastTickEyePos = teleportation.newLastTickEyePos();
+        Vector3d newThisTickEyePos = teleportation.newThisTickEyePos();
+        Vector3d newLastTickEyePos = teleportation.newLastTickEyePos();
 
         World fromWorld = client.level;
         ResourceKey<World> fromDimension = fromWorld.dimension();
@@ -356,7 +356,7 @@ public class ClientTeleportationManager {
         McHelper.setEyePos(player, newThisTickEyePos, newLastTickEyePos);
         McHelper.updateBoundingBox(player);
 
-        Vec3 oldRealVelocity = McHelper.getWorldVelocity(player);
+        Vector3d oldRealVelocity = McHelper.getWorldVelocity(player);
         TransformationManager.managePlayerRotationAndChangeGravity(portal);
         McHelper.setWorldVelocity(player, oldRealVelocity); // reset velocity change
 
@@ -429,7 +429,7 @@ public class ClientTeleportationManager {
             (tickTimeForTeleportation <= teleportTickTimeLimit);
     }
 
-    public static void forceTeleportPlayer(ResourceKey<World> toDimension, Vec3 destination) {
+    public static void forceTeleportPlayer(ResourceKey<World> toDimension, Vector3d destination) {
         LOGGER.info("client player force teleported {} {}", toDimension.location(), destination);
 
         World fromWorld = client.level;
@@ -439,7 +439,7 @@ public class ClientTeleportationManager {
         assert player != null;
         if (fromDimension != toDimension) {
             World toWorld = ClientWorldLoader.getWorld(toDimension);
-            Vec3 eyeOffset = McHelper.getEyeOffset(player);
+            Vector3d eyeOffset = McHelper.getEyeOffset(player);
             changePlayerDimension(player, fromWorld, toWorld, destination.add(eyeOffset));
         }
 
@@ -456,7 +456,7 @@ public class ClientTeleportationManager {
      * {@link ClientPacketListener#handleRespawn(ClientboundRespawnPacket)}
      */
     public static void changePlayerDimension(
-        LocalPlayer player, World fromWorld, World toWorld, Vec3 newEyePos
+        LocalPlayer player, World fromWorld, World toWorld, Vector3d newEyePos
     ) {
         Validate.isTrue(!WorldRenderInfo.isRendering());
         Validate.isTrue(!FrontClipping.isClippingEnabled);
@@ -482,7 +482,7 @@ public class ClientTeleportationManager {
         toWorld.addEntity(player);
         ((IEAbstractClientPlayer) player).ip_setClientLevel(toWorld);
 
-        IEGameRenderer gameRenderer = (IEGameRenderer) Minecraft.getInstance().gameRenderer;
+        IEGameRenderer gameRenderer = (IEGameRenderer) Minecraft.getMinecraft().gameRenderer;
         gameRenderer.ip_setLightmapTextureManager(ClientWorldLoader
             .getDimensionRenderHelper(toDimension).lightmapTexture);
 
@@ -499,8 +499,8 @@ public class ClientTeleportationManager {
         client.getBlockEntityRenderDispatcher().setLevel(toWorld);
 
         if (vehicle != null) {
-            Vec3 offset = McHelper.getVehicleOffsetFromPassenger(vehicle, player);
-            Vec3 vehiclePos = player.position().add(offset);
+            Vector3d offset = McHelper.getVehicleOffsetFromPassenger(vehicle, player);
+            Vector3d vehiclePos = player.position().add(offset);
             moveClientEntityAcrossDimension(
                 vehicle, toWorld,
                 vehiclePos
@@ -544,7 +544,7 @@ public class ClientTeleportationManager {
     }
 
     private static void changeMotion(Entity player, Portal portal) {
-        Vec3 velocity = player.getDeltaMovement();
+        Vector3d velocity = player.getDeltaMovement();
         player.setDeltaMovement(velocity.scale(1 + PortalExtension.get(portal).motionAffinity));
     }
 
@@ -552,7 +552,7 @@ public class ClientTeleportationManager {
     public static void moveClientEntityAcrossDimension(
         Entity entity,
         World newWorld,
-        Vec3 newPos
+        Vector3d newPos
     ) {
         World oldWorld = (World) entity.level();
         oldWorld.removeEntity(entity.getId(), Entity.RemovalReason.CHANGED_DIMENSION);
@@ -583,7 +583,7 @@ public class ClientTeleportationManager {
 
         Direction gravityDir = GravityChangerInterface.invoker.getGravityDirection(player);
         Direction levitationDir = gravityDir.getOpposite();
-        Vec3 eyeOffset = GravityChangerInterface.invoker.getEyeOffset(player);
+        Vector3d eyeOffset = GravityChangerInterface.invoker.getEyeOffset(player);
 
         AABB bottomHalfBox = playerBoundingBox.contract(eyeOffset.x / 2, eyeOffset.y / 2, eyeOffset.z / 2);
         Function<VoxelShape, VoxelShape> shapeFilter = c -> {
@@ -613,7 +613,7 @@ public class ClientTeleportationManager {
             return;
         }
 
-        Vec3 anchor = player.position();
+        Vector3d anchor = player.position();
         AABB collisionUnionLocal = Helper.transformBox(
             collisionUnion, v -> GravityChangerInterface.invoker.transformWorldToPlayer(
                 gravityDir, v.subtract(anchor)
@@ -634,9 +634,9 @@ public class ClientTeleportationManager {
             return;
         }
 
-        Vec3 levitationVec = Vec3.atLowerCornerOf(levitationDir.getNormal());
+        Vector3d levitationVec = Vector3d.atLowerCornerOf(levitationDir.getNormal());
 
-        Vec3 offset = levitationVec.scale(delta);
+        Vector3d offset = levitationVec.scale(delta);
 
         final int ticks = 5;
 
@@ -667,16 +667,16 @@ public class ClientTeleportationManager {
             double progress = ((double) counter[0]) / ticks;
             progress = TransformationManager.mapProgress(progress);
 
-            Vec3 expectedPos = anchor.add(offset.scale(progress));
+            Vector3d expectedPos = anchor.add(offset.scale(progress));
 
-            Vec3 newPos = Helper.putCoordinate(player.position(), levitationDir.getAxis(),
+            Vector3d newPos = Helper.putCoordinate(player.position(), levitationDir.getAxis(),
                 Helper.getCoordinate(expectedPos, levitationDir.getAxis())
             );
 
             Portal currentCollidingPortal = ((IEEntity) player).ip_getCollidingPortal();
             if (currentCollidingPortal != null) {
-                Vec3 eyePos = McHelper.getEyePos(player);
-                Vec3 newEyePos = newPos.add(McHelper.getEyeOffset(player));
+                Vector3d eyePos = McHelper.getEyePos(player);
+                Vector3d newEyePos = newPos.add(McHelper.getEyeOffset(player));
                 if (currentCollidingPortal.rayTrace(eyePos, newEyePos) != null) {
                     return true; // avoid going back into the portal
                 }
@@ -697,7 +697,7 @@ public class ClientTeleportationManager {
         public static void updateEntityPos(
             ResourceKey<World> dim,
             int entityId,
-            Vec3 pos
+            Vector3d pos
         ) {
             World world = ClientWorldLoader.getWorld(dim);
 

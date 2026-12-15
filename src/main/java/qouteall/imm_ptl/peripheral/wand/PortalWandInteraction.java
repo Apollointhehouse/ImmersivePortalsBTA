@@ -8,12 +8,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.item.ItemStack;
+import net.minecraft.core.world.GameType;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -65,7 +65,7 @@ public class PortalWandInteraction {
         public static void requestApplyDrag(
             ServerPlayer player,
             UUID portalId,
-            Vec3 cursorPos,
+            Vector3d cursorPos,
             DraggingInfo draggingInfo
         ) {
             if (!checkPermission(player)) return;
@@ -104,7 +104,7 @@ public class PortalWandInteraction {
             handleCopyCutPortal(player, portalId, isCut);
         }
 
-        public static void confirmCopyCut(ServerPlayer player, Vec3 origin, DQuaternion orientation) {
+        public static void confirmCopyCut(ServerPlayer player, Vector3d origin, DQuaternion orientation) {
             if (!checkPermission(player)) return;
 
             handleConfirmCopyCut(player, origin, orientation);
@@ -121,12 +121,12 @@ public class PortalWandInteraction {
         Validate.isTrue(protoPortal.firstSide != null);
         Validate.isTrue(protoPortal.secondSide != null);
 
-        Vec3 firstSideLeftBottom = protoPortal.firstSide.leftBottom;
-        Vec3 firstSideRightBottom = protoPortal.firstSide.rightBottom;
-        Vec3 firstSideLeftUp = protoPortal.firstSide.leftTop;
-        Vec3 secondSideLeftBottom = protoPortal.secondSide.leftBottom;
-        Vec3 secondSideRightBottom = protoPortal.secondSide.rightBottom;
-        Vec3 secondSideLeftUp = protoPortal.secondSide.leftTop;
+        Vector3d firstSideLeftBottom = protoPortal.firstSide.leftBottom;
+        Vector3d firstSideRightBottom = protoPortal.firstSide.rightBottom;
+        Vector3d firstSideLeftUp = protoPortal.firstSide.leftTop;
+        Vector3d secondSideLeftBottom = protoPortal.secondSide.leftBottom;
+        Vector3d secondSideRightBottom = protoPortal.secondSide.rightBottom;
+        Vector3d secondSideLeftUp = protoPortal.secondSide.leftTop;
 
         Validate.notNull(firstSideLeftBottom);
         Validate.notNull(firstSideRightBottom);
@@ -138,12 +138,12 @@ public class PortalWandInteraction {
         ResourceKey<World> firstSideDimension = protoPortal.firstSide.dimension;
         ResourceKey<World> secondSideDimension = protoPortal.secondSide.dimension;
 
-        Vec3 firstSideHorizontalAxis = firstSideRightBottom.subtract(firstSideLeftBottom);
-        Vec3 firstSideVerticalAxis = firstSideLeftUp.subtract(firstSideLeftBottom);
+        Vector3d firstSideHorizontalAxis = firstSideRightBottom.subtract(firstSideLeftBottom);
+        Vector3d firstSideVerticalAxis = firstSideLeftUp.subtract(firstSideLeftBottom);
         double firstSideWidth = firstSideHorizontalAxis.length();
         double firstSideHeight = firstSideVerticalAxis.length();
-        Vec3 firstSideHorizontalUnitAxis = firstSideHorizontalAxis.normalize();
-        Vec3 firstSideVerticalUnitAxis = firstSideVerticalAxis.normalize();
+        Vector3d firstSideHorizontalUnitAxis = firstSideHorizontalAxis.normalize();
+        Vector3d firstSideVerticalUnitAxis = firstSideVerticalAxis.normalize();
 
         if (Math.abs(firstSideWidth) < 0.001 || Math.abs(firstSideHeight) < 0.001) {
             player.sendSystemMessage(Component.literal("The first side is too small"));
@@ -163,12 +163,12 @@ public class PortalWandInteraction {
             return;
         }
 
-        Vec3 secondSideHorizontalAxis = secondSideRightBottom.subtract(secondSideLeftBottom);
-        Vec3 secondSideVerticalAxis = secondSideLeftUp.subtract(secondSideLeftBottom);
+        Vector3d secondSideHorizontalAxis = secondSideRightBottom.subtract(secondSideLeftBottom);
+        Vector3d secondSideVerticalAxis = secondSideLeftUp.subtract(secondSideLeftBottom);
         double secondSideWidth = secondSideHorizontalAxis.length();
         double secondSideHeight = secondSideVerticalAxis.length();
-        Vec3 secondSideHorizontalUnitAxis = secondSideHorizontalAxis.normalize();
-        Vec3 secondSideVerticalUnitAxis = secondSideVerticalAxis.normalize();
+        Vector3d secondSideHorizontalUnitAxis = secondSideHorizontalAxis.normalize();
+        Vector3d secondSideVerticalUnitAxis = secondSideVerticalAxis.normalize();
 
         if (Math.abs(secondSideWidth) < 0.001 || Math.abs(secondSideHeight) < 0.001) {
             player.sendSystemMessage(Component.literal("The second side is too small"));
@@ -196,8 +196,8 @@ public class PortalWandInteraction {
 
         boolean overlaps = false;
         if (firstSideDimension == secondSideDimension) {
-            Vec3 firstSideNormal = firstSideHorizontalUnitAxis.cross(firstSideVerticalUnitAxis);
-            Vec3 secondSideNormal = secondSideHorizontalUnitAxis.cross(secondSideVerticalUnitAxis);
+            Vector3d firstSideNormal = firstSideHorizontalUnitAxis.cross(firstSideVerticalUnitAxis);
+            Vector3d secondSideNormal = secondSideHorizontalUnitAxis.cross(secondSideVerticalUnitAxis);
 
             // check orientation overlap
             if (Math.abs(firstSideNormal.dot(secondSideNormal)) > 0.99) {
@@ -205,9 +205,9 @@ public class PortalWandInteraction {
                 if (Math.abs(firstSideLeftBottom.subtract(secondSideLeftBottom).dot(firstSideNormal)) < 0.001) {
                     // check portal area overlap
 
-                    Vec3 coordCenter = firstSideLeftBottom;
-                    Vec3 coordX = firstSideHorizontalAxis;
-                    Vec3 coordY = firstSideVerticalAxis;
+                    Vector3d coordCenter = firstSideLeftBottom;
+                    Vector3d coordX = firstSideHorizontalAxis;
+                    Vector3d coordY = firstSideVerticalAxis;
 
                     Range firstSideXRange = Range.createUnordered(
                         firstSideLeftBottom.subtract(coordCenter).dot(coordX),
@@ -345,14 +345,14 @@ public class PortalWandInteraction {
     public static final class DraggingInfo {
         public final @Nullable PortalLocalXYNormalized lockedAnchor;
         public final PortalLocalXYNormalized draggingAnchor;
-        public @Nullable Vec3 previousRotationAxis;
+        public @Nullable Vector3d previousRotationAxis;
         public final boolean lockWidth;
         public final boolean lockHeight;
 
         public DraggingInfo(
             @Nullable PortalLocalXYNormalized lockedAnchor,
             PortalLocalXYNormalized draggingAnchor,
-            @Nullable Vec3 previousRotationAxis,
+            @Nullable Vector3d previousRotationAxis,
             boolean lockWidth,
             boolean lockHeight
         ) {
@@ -382,12 +382,12 @@ public class PortalWandInteraction {
 
     @Nullable
     public static UnilateralPortalState applyDrag(
-        UnilateralPortalState originalState, Vec3 cursorPos, DraggingInfo info,
+        UnilateralPortalState originalState, Vector3d cursorPos, DraggingInfo info,
         boolean updateInternalState
     ) {
         if (info.lockedAnchor == null) {
-            Vec3 offset = info.draggingAnchor.getOffset(originalState);
-            Vec3 newPos = cursorPos.subtract(offset);
+            Vector3d offset = info.draggingAnchor.getOffset(originalState);
+            Vector3d newPos = cursorPos.subtract(offset);
 
             return new UnilateralPortalState.Builder()
                 .from(originalState)
@@ -448,7 +448,7 @@ public class PortalWandInteraction {
     }
 
     private static void handleDraggingRequest(
-        ServerPlayer player, UUID portalId, Vec3 cursorPos, DraggingInfo draggingInfo, Portal portal
+        ServerPlayer player, UUID portalId, Vector3d cursorPos, DraggingInfo draggingInfo, Portal portal
     ) {
         PortalWandInteraction portalWandInteraction = of(player.server);
 
@@ -551,14 +551,14 @@ public class PortalWandInteraction {
     public static PortalWandInteraction.OneLockDraggingResult performDragWithOneLockedAnchor(
         UnilateralPortalState originalState,
         PortalLocalXYNormalized lockedLocalPos,
-        PortalLocalXYNormalized draggingLocalPos, Vec3 draggedPos,
-        @Nullable Vec3 previousRotationAxis,
+        PortalLocalXYNormalized draggingLocalPos, Vector3d draggedPos,
+        @Nullable Vector3d previousRotationAxis,
         boolean lockWidth, boolean lockHeight
     ) {
-        Vec3 draggedPosOriginalPos = draggingLocalPos.getPos(originalState);
-        Vec3 lockedPos = lockedLocalPos.getPos(originalState);
-        Vec3 originalOffset = draggedPosOriginalPos.subtract(lockedPos);
-        Vec3 newOffset = draggedPos.subtract(lockedPos);
+        Vector3d draggedPosOriginalPos = draggingLocalPos.getPos(originalState);
+        Vector3d lockedPos = lockedLocalPos.getPos(originalState);
+        Vector3d originalOffset = draggedPosOriginalPos.subtract(lockedPos);
+        Vector3d newOffset = draggedPos.subtract(lockedPos);
 
         double newOffsetLen = newOffset.length();
         double originalOffsetLen = originalOffset.length();
@@ -567,8 +567,8 @@ public class PortalWandInteraction {
             return null;
         }
 
-        Vec3 originalOffsetN = originalOffset.normalize();
-        Vec3 newOffsetN = newOffset.normalize();
+        Vector3d originalOffsetN = originalOffset.normalize();
+        Vector3d newOffsetN = newOffset.normalize();
 
         double dot = originalOffsetN.dot(newOffsetN);
 
@@ -588,18 +588,18 @@ public class PortalWandInteraction {
                 // the two offsets are opposite.
                 // we cannot determine the rotation axis. the possible axises are on a plane
 
-                Plane planeOfPossibleAxis = new Plane(Vec3.ZERO, originalOffsetN);
+                Plane planeOfPossibleAxis = new Plane(Vector3d.ZERO, originalOffsetN);
 
                 // to improve user-friendliness, use the axis from the previous rotation
                 if (previousRotationAxis != null) {
                     // project the previous axis onto the plane of possible axis
-                    Vec3 projected = planeOfPossibleAxis.getProjection(previousRotationAxis);
+                    Vector3d projected = planeOfPossibleAxis.getProjection(previousRotationAxis);
                     if (projected.lengthSqr() < 0.00001) {
                         // the previous axis is perpendicular to the plane
                         // cannot determine axis
                         return null;
                     }
-                    Vec3 axis = projected.normalize();
+                    Vector3d axis = projected.normalize();
                     rotation = DQuaternion.rotationByDegrees(axis, 180)
                         .fixFloatingPointErrorAccumulation();
                 }
@@ -621,7 +621,7 @@ public class PortalWandInteraction {
             newHeight = originalState.height();
         }
         else {
-            Vec3 newNormal = rotation.rotate(originalState.getNormal());
+            Vector3d newNormal = rotation.rotate(originalState.getNormal());
             if (lockWidth) {
                 assert !lockHeight;
                 newWidth = originalState.width();
@@ -680,12 +680,12 @@ public class PortalWandInteraction {
         }
 
         // get the new unilateral portal state by scaling and rotation
-        Vec3 newLockedPosOffset = newOrientation.rotate(new Vec3(
+        Vector3d newLockedPosOffset = newOrientation.rotate(new Vector3d(
             (lockedLocalPos.nx() - 0.5) * newWidth,
             (lockedLocalPos.ny() - 0.5) * newHeight,
             0
         ));
-        Vec3 newOrigin = lockedPos.subtract(newLockedPosOffset);
+        Vector3d newOrigin = lockedPos.subtract(newLockedPosOffset);
 
         UnilateralPortalState newPortalState = new UnilateralPortalState(
             originalState.dimension(), newOrigin, newOrientation, newWidth, newHeight
@@ -701,15 +701,15 @@ public class PortalWandInteraction {
      * Get the sub-portal's orientation by normal, diagonal, width and height.
      */
     private static DQuaternion getOrientationByNormalDiagonalWidthHeight(
-        Vec3 normal, Vec3 diagonal,
+        Vector3d normal, Vector3d diagonal,
         double width, double height,
         double sigX, double sigY
     ) {
-        Vec3 newOffsetN = diagonal.normalize();
+        Vector3d newOffsetN = diagonal.normalize();
         double newOffsetLen = diagonal.length();
 
         // the side vec is on the left side of the diagonal (right-hand rule)
-        Vec3 sideVecN = normal.cross(newOffsetN).normalize();
+        Vector3d sideVecN = normal.cross(newOffsetN).normalize();
 
         // the triangle area can be represented by two ways:
         // diagonalLen * sideVecLen / 2, or width * height / 2
@@ -724,14 +724,14 @@ public class PortalWandInteraction {
         // then the axisW is on the right side of the diagonal (right-hand rule),
         // and axisH is on the left side of the diagonal.
         // if either sigX or sigY flips, this flips, so multiply the signum.
-        Vec3 sideVecW = sideVecN.scale(-sideVecLen * sigX * sigY);
-        Vec3 sideVecH = sideVecW.scale(-1);
+        Vector3d sideVecW = sideVecN.scale(-sideVecLen * sigX * sigY);
+        Vector3d sideVecH = sideVecW.scale(-1);
 
-        Vec3 newAxisW = newOffsetN.scale(wFront)
+        Vector3d newAxisW = newOffsetN.scale(wFront)
             .add(sideVecW).normalize()
             .scale(sigX); // make it the same direction of the outer portal
 
-        Vec3 newAxisH = newOffsetN.scale(hFront)
+        Vector3d newAxisH = newOffsetN.scale(hFront)
             .add(sideVecH).normalize()
             .scale(sigY);
 
@@ -742,7 +742,7 @@ public class PortalWandInteraction {
 
     public static record OneLockDraggingResult(
         UnilateralPortalState newState,
-        Vec3 rotationAxis
+        Vector3d rotationAxis
     ) {
     }
 
@@ -801,7 +801,7 @@ public class PortalWandInteraction {
         }
     }
 
-    private static void handleConfirmCopyCut(ServerPlayer player, Vec3 origin, DQuaternion rawOrientation) {
+    private static void handleConfirmCopyCut(ServerPlayer player, Vector3d origin, DQuaternion rawOrientation) {
         CopyingSession copyingSession = copyingSessionMap.remove(player);
 
         if (copyingSession == null) {

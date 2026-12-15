@@ -17,15 +17,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.World;
+import net.minecraft.core.InteractionHand;
+import net.minecraft.core.InteractionResult;
+import net.minecraft.core.InteractionResultHolder;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.item.CreativeModeTab;
+import net.minecraft.core.item.Item;
+import net.minecraft.core.item.ItemStack;
+import net.minecraft.core.item.TooltipFlag;
+import net.minecraft.core.world.World;
 import qouteall.imm_ptl.core.IPCGlobal;
 import qouteall.imm_ptl.core.IPMcHelper;
 import qouteall.imm_ptl.core.block_manipulation.BlockManipulationServer;
@@ -227,13 +227,13 @@ public class PortalWandItem extends Item {
 
         tooltip.add(Component.translatable(
             "imm_ptl.wand.item_desc_1",
-            Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage(),
-            Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage()
+            Minecraft.getMinecraft().options.keyShift.getTranslatedKeyMessage(),
+            Minecraft.getMinecraft().options.keyUse.getTranslatedKeyMessage()
         ));
         tooltip.add(Component.translatable(
             "imm_ptl.wand.item_desc_2",
-            Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage(),
-            Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage()
+            Minecraft.getMinecraft().options.keyShift.getTranslatedKeyMessage(),
+            Minecraft.getMinecraft().options.keyAttack.getTranslatedKeyMessage()
         ));
     }
 
@@ -273,7 +273,7 @@ public class PortalWandItem extends Item {
         );
 
         player.sendSystemMessage(Component.translatable(
-            "imm_ptl.wand.settings_2", Minecraft.getInstance().options.keyChat.getTranslatedKeyMessage()
+            "imm_ptl.wand.settings_2", Minecraft.getMinecraft().options.keyChat.getTranslatedKeyMessage()
         ));
     }
 

@@ -1,23 +1,11 @@
 package qouteall.imm_ptl.core;
 
-import com.mojang.blaze3d.platform.GlUtil;
-import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.multiplayer.World;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Tuple;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.HitResult;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.ducks.IERayTraceContext;
 import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.imm_ptl.core.portal.global_portals.GlobalPortalStorage;
@@ -36,7 +24,7 @@ public class IPMcHelper {
 
     // include global portals
     public static void foreachNearbyPortals(
-        World world, Vec3 pos, int range, Consumer<Portal> func
+		World world, Vector3d pos, int range, Consumer<Portal> func
     ) {
         List<Portal> globalPortals = GlobalPortalStorage.getGlobalPortals(world);
 
@@ -60,7 +48,7 @@ public class IPMcHelper {
 
     // include global portals
     public static List<Portal> getNearbyPortalList(
-        World world, Vec3 pos, double range, Predicate<Portal> predicate
+        World world, Vector3d pos, double range, Predicate<Portal> predicate
     ) {
         List<Portal> result = new ArrayList<>();
         foreachNearbyPortals(world, pos, (int) range, portal -> {
@@ -77,12 +65,12 @@ public class IPMcHelper {
     }
 
     // includes global portals
-    public static Stream<Portal> getNearbyPortals(World world, Vec3 pos, double range) {
+    public static Stream<Portal> getNearbyPortals(World world, Vector3d pos, double range) {
         return getNearbyPortalList(world, pos, range, e -> true).stream();
     }
 
     public static void traverseNearbyPortals(
-        World world, Vec3 pos, int range, Consumer<Portal> func
+        World world, Vector3d pos, int range, Consumer<Portal> func
     ) {
         List<Portal> globalPortals = GlobalPortalStorage.getGlobalPortals(world);
 
@@ -117,10 +105,10 @@ public class IPMcHelper {
      * @author LoganDark
      */
     @SuppressWarnings("WeakerAccess")
-    public static List<Tuple<Portal, Vec3>> rayTracePortals(
+    public static List<Tuple<Portal, Vector3d>> rayTracePortals(
         World world,
-        Vec3 start,
-        Vec3 end,
+        Vector3d start,
+        Vector3d end,
         boolean includeGlobalPortals,
         Predicate<Portal> filter
     ) {
@@ -128,7 +116,7 @@ public class IPMcHelper {
         // smaller, and as a result, the search to be faster and slightly less inefficient.
         //
         // The searching method employed by getNearbyEntities is still not ideal, but it's the best idea I have.
-        Vec3 middle = start.scale(0.5).add(end.scale(0.5));
+        Vector3d middle = start.scale(0.5).add(end.scale(0.5));
 
         // This could result in searching more chunks than necessary, but it always expands to completely cover any
         // chunks the line from start->end passes through.
@@ -141,11 +129,11 @@ public class IPMcHelper {
 
         // Make a list of all portals actually intersecting with this line, and then sort them by the distance from the
         // start position. Nearest portals first.
-        List<Tuple<Portal, Vec3>> hits = new ArrayList<>();
+        List<Tuple<Portal, Vector3d>> hits = new ArrayList<>();
 
         nearby.forEach(portal -> {
             if (filter == null || filter.test(portal)) {
-                Vec3 intersection = portal.rayTrace(start, end);
+                Vector3d intersection = portal.rayTrace(start, end);
 
                 if (intersection != null) {
                     hits.add(new Tuple<>(portal, intersection));
@@ -154,8 +142,8 @@ public class IPMcHelper {
         });
 
         hits.sort((pair1, pair2) -> {
-            Vec3 intersection1 = pair1.getB();
-            Vec3 intersection2 = pair2.getB();
+            Vector3d intersection1 = pair1.getB();
+            Vector3d intersection2 = pair2.getB();
 
             // Return a negative number if intersection1 is smaller (should come first)
             return (int) Math.signum(intersection1.distanceToSqr(start) - intersection2.distanceToSqr(
@@ -195,12 +183,12 @@ public class IPMcHelper {
         boolean includeGlobalPortals,
         List<Portal> portals
     ) {
-        Vec3 start = context.getFrom();
-        Vec3 end = context.getTo();
+        Vector3d start = context.getFrom();
+        Vector3d end = context.getTo();
 
         // If we're past the max portal layer, don't let the player target behind this portal, create a missed result
         if (portals.size() > IPGlobal.maxPortalLayer) {
-            Vec3 diff = end.subtract(start);
+            Vector3d diff = end.subtract(start);
 
             return new Tuple<>(
                 BlockHitResult.miss(
@@ -215,16 +203,16 @@ public class IPMcHelper {
         // First ray trace normally
         BlockHitResult hitResult = world.clip(context);
 
-        List<Tuple<Portal, Vec3>> rayTracedPortals =
+        List<Tuple<Portal, Vector3d>> rayTracedPortals =
             rayTracePortals(world, start, end, includeGlobalPortals, Portal::isInteractable);
 
         if (rayTracedPortals.isEmpty()) {
             return new Tuple<>(hitResult, portals);
         }
 
-        Tuple<Portal, Vec3> portalHit = rayTracedPortals.get(0);
+        Tuple<Portal, Vector3d> portalHit = rayTracedPortals.get(0);
         Portal portal = portalHit.getA();
-        Vec3 intersection = portalHit.getB();
+        Vector3d intersection = portalHit.getB();
 
         // If the portal is not closer, return the hit result we just got
         if (hitResult.getLocation().distanceToSqr(start) < intersection.distanceToSqr(start)) {

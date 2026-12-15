@@ -5,21 +5,21 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.world.BlockGetter;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.LevelAccessor;
+import net.minecraft.core.world.block.Block;
+import net.minecraft.core.world.block.RenderShape;
+import net.minecraft.core.world.block.SoundType;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.world.block.state.StateDefinition;
+import net.minecraft.core.world.block.state.properties.BlockStateProperties;
+import net.minecraft.core.world.block.state.properties.EnumProperty;
+import net.minecraft.core.util.phys.BlockHitResult;
+import net.minecraft.core.util.phys.HitResult;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.CollisionContext;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.nether_portal.BreakablePortalEntity;
 
@@ -109,7 +109,7 @@ public class PortalPlaceholderBlock extends Block {
                     McHelper.findEntitiesRough(
                         BreakablePortalEntity.class,
                         world,
-                        Vec3.atLowerCornerOf(blockPos),
+                        Vector3d.atLowerCornerOf(blockPos),
                         2,
                         e -> true
                     ).forEach(

@@ -29,7 +29,7 @@ public class MixinScreenEffectRenderer {
         if (PortalRendering.isRendering()) {
             ci.cancel();
         }
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
         if (player != null) {
             if (((IEEntity) player).ip_getCollidingPortal() != null) {
                 ci.cancel();

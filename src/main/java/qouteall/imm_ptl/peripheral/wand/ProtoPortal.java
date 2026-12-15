@@ -5,8 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -115,7 +115,7 @@ public class ProtoPortal {
         return null;
     }
 
-    public boolean tryPlaceCursor(ResourceKey<World> dimension, Vec3 pos) {
+    public boolean tryPlaceCursor(ResourceKey<World> dimension, Vector3d pos) {
         if (firstSide == null) {
             firstSide = new ProtoPortalSide(dimension, pos);
             return true;
@@ -166,14 +166,14 @@ public class ProtoPortal {
         if (firstSide == null) {
             return Component.translatable(
                 "imm_ptl.wand.first_side_left_bottom",
-                Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage()
+                Minecraft.getMinecraft().options.keyUse.getTranslatedKeyMessage()
             );
         }
 
         MutableComponent undoPrompt = Component.literal("\n").append(
             Component.translatable(
                 "imm_ptl.wand.left_click_to_undo",
-                Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage()
+                Minecraft.getMinecraft().options.keyAttack.getTranslatedKeyMessage()
             )
         );
 

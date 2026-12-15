@@ -34,10 +34,10 @@ import qouteall.q_misc_util.dimension.DimensionIntId;
 import qouteall.q_misc_util.my_util.MyTaskList;
 
 public class IPModMainClient {
-    
+
     private static void showNvidiaVideoCardWarning() {
         IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.withDelayCondition(
-            () -> Minecraft.getInstance().level == null,
+            () -> Minecraft.getMinecraft().level == null,
             MyTaskList.oneShotTask(() -> {
                 if (IPMcHelper.isNvidiaVideocard()) {
                     if (!SodiumInterface.invoker.isSodiumPresent()) {
@@ -51,10 +51,10 @@ public class IPModMainClient {
             })
         ));
     }
-    
+
     private static void showQuiltWarning() {
         IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.withDelayCondition(
-            () -> Minecraft.getInstance().level == null,
+            () -> Minecraft.getMinecraft().level == null,
             MyTaskList.oneShotTask(() -> {
                 if (O_O.isQuilt()) {
                     if (IPConfig.getConfig().shouldDisplayWarning("quilt")) {
@@ -67,71 +67,71 @@ public class IPModMainClient {
             })
         ));
     }
-    
+
     public static void init() {
         ClientWorldLoader.init();
-        
+
         ClientTeleportationManager.init();
-        
-        Minecraft.getInstance().execute(() -> {
+
+        Minecraft.getMinecraft().execute(() -> {
             ShaderCodeTransformation.init();
-            
+
             MyRenderHelper.init();
-            
+
             IPCGlobal.rendererUsingStencil = new RendererUsingStencil();
             IPCGlobal.rendererUsingFrameBuffer = new RendererUsingFrameBuffer();
-            
+
             IPCGlobal.renderer = IPCGlobal.rendererUsingStencil;
         });
-        
+
         DubiousThings.init();
-        
+
         CrossPortalEntityRenderer.init();
-        
+
         GLResourceCache.init();
-        
+
         CollisionHelper.initClient();
-        
+
         PortalRenderInfo.init();
-        
+
         CloudContext.init();
-        
+
         SharedBlockMeshBuffers.init();
-        
+
         GcMonitor.initClient();
-        
+
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             ClientDebugCommand.register(dispatcher);
         });
-        
+
 //        showIntelVideoCardWarning();
-        
+
         showNvidiaVideoCardWarning();
-        
+
         showQuiltWarning();
-        
+
         StableClientTimer.init();
-        
+
         ClientPortalAnimationManagement.init();
-        
+
         VisibleSectionDiscovery.init();
-        
+
         ImmPtlViewArea.init();
-        
+
         IPFlywheelCompat.init();
-    
+
         GuiPortalRendering._init();
-        
+
         ImmPtlNetworking.initClient();
         ImmPtlNetworkConfig.initClient();
-        
+
         ForceMainThreadRebuild.init();
-        
+
         IPCGlobal.CLIENT_CLEANUP_EVENT.register(() -> {
             IPGlobal.CLIENT_TASK_LIST.forceClearTasks();
         });
-        
+
         DimensionIntId.initClient();
     }
-    
+
 }

@@ -28,18 +28,18 @@ import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.entity.EntitySectionStorage;
-import net.minecraft.world.level.entity.EntityTypeTest;
-import net.minecraft.world.level.entity.LevelEntityGetter;
-import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.LevelAccessor;
+import net.minecraft.core.world.chunk.LevelChunk;
+import net.minecraft.core.world.entity.EntitySectionStorage;
+import net.minecraft.core.world.entity.EntityTypeTest;
+import net.minecraft.core.world.entity.LevelEntityGetter;
+import net.minecraft.core.world.storage.LevelStorageSource;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
@@ -106,8 +106,8 @@ public class McHelper {
         return MiscHelper.getServer().getPlayerList().getPlayers();
     }
 
-    public static Vec3 lastTickPosOf(Entity entity) {
-        return new Vec3(entity.xo, entity.yo, entity.zo);
+    public static Vector3d lastTickPosOf(Entity entity) {
+        return new Vector3d(entity.xo, entity.yo, entity.zo);
     }
 
     @Deprecated
@@ -203,7 +203,7 @@ public class McHelper {
 
     public static <ENTITY extends Entity> List<ENTITY> getEntitiesNearby(
         World world,
-        Vec3 center,
+        Vector3d center,
         Class<ENTITY> entityClass,
         double range
     ) {
@@ -246,8 +246,8 @@ public class McHelper {
 
     public static void setPosAndLastTickPos(
         Entity entity,
-        Vec3 pos,
-        Vec3 lastTickPos
+        Vector3d pos,
+        Vector3d lastTickPos
     ) {
         entity.setPosRaw(pos.x, pos.y, pos.z);
         entity.xOld = lastTickPos.x;
@@ -260,8 +260,8 @@ public class McHelper {
 
     public static void setPosAndLastTickPosWithoutTriggeringCallback(
         Entity entity,
-        Vec3 pos,
-        Vec3 lastTickPos
+        Vector3d pos,
+        Vector3d lastTickPos
     ) {
         ((IEEntity) entity).ip_setPositionWithoutTriggeringCallback(pos);
         entity.xOld = lastTickPos.x;
@@ -272,18 +272,18 @@ public class McHelper {
         entity.zo = lastTickPos.z;
     }
 
-    public static Vec3 getEyePos(Entity entity) {
-        Vec3 eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
+    public static Vector3d getEyePos(Entity entity) {
+        Vector3d eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
         return entity.position().add(eyeOffset);
     }
 
-    public static Vec3 getLastTickEyePos(Entity entity) {
-        Vec3 eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
+    public static Vector3d getLastTickEyePos(Entity entity) {
+        Vector3d eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
         return lastTickPosOf(entity).add(eyeOffset);
     }
 
-    public static void setEyePos(Entity entity, Vec3 eyePos, Vec3 lastTickEyePos) {
-        Vec3 eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
+    public static void setEyePos(Entity entity, Vector3d eyePos, Vector3d lastTickEyePos) {
+        Vector3d eyeOffset = GravityChangerInterface.invoker.getEyeOffset(entity);
 
         setPosAndLastTickPos(
             entity,
@@ -296,8 +296,8 @@ public class McHelper {
      * {@link Entity#positionRider(Entity)}
      * TODO fix for non-default gravity
      */
-    public static Vec3 getVehicleOffsetFromPassenger(Entity vehicle, Entity passenger) {
-        Vec3 vehicleAttachmentPoint = passenger.getVehicleAttachmentPoint(vehicle);
+    public static Vector3d getVehicleOffsetFromPassenger(Entity vehicle, Entity passenger) {
+        Vector3d vehicleAttachmentPoint = passenger.getVehicleAttachmentPoint(vehicle);
 
         return vehicleAttachmentPoint;
     }
@@ -308,12 +308,12 @@ public class McHelper {
             return;
         }
 
-        Vec3 vehicleOffset = getVehicleOffsetFromPassenger(vehicle, entity);
+        Vector3d vehicleOffset = getVehicleOffsetFromPassenger(vehicle, entity);
 
-        Vec3 currVelocity = vehicle.getDeltaMovement();
+        Vector3d currVelocity = vehicle.getDeltaMovement();
 
-        Vec3 newVehiclePos = entity.position().add(vehicleOffset);
-        Vec3 newVehicleLastTickPos = McHelper.lastTickPosOf(entity).add(vehicleOffset);
+        Vector3d newVehiclePos = entity.position().add(vehicleOffset);
+        Vector3d newVehicleLastTickPos = McHelper.lastTickPosOf(entity).add(vehicleOffset);
 
         // minecarts, boats and LivingEntity use position interpolation
         // don't make interpolate, or it may interpolate into unloaded chunks
@@ -357,7 +357,7 @@ public class McHelper {
     @Deprecated
     public static <ENTITY extends Entity> Stream<ENTITY> getServerEntitiesNearbyWithoutLoadingChunk(
         World world,
-        Vec3 center,
+        Vector3d center,
         Class<ENTITY> entityClass,
         double range
     ) {
@@ -374,7 +374,7 @@ public class McHelper {
         player.setPos(player.getX(), player.getY(), player.getZ());
     }
 
-    public static void updatePosition(Entity entity, Vec3 pos) {
+    public static void updatePosition(Entity entity, Vector3d pos) {
         entity.setPos(pos.x, pos.y, pos.z);
     }
 
@@ -474,7 +474,7 @@ public class McHelper {
                 return null;
             }
 
-            return collisionShape.bounds().move(Vec3.atLowerCornerOf(blockPos));
+            return collisionShape.bounds().move(Vector3d.atLowerCornerOf(blockPos));
         }).filter(b -> b != null).reduce(AABB::minmax).orElse(null);
     }
 
@@ -610,7 +610,7 @@ public class McHelper {
     public static <T extends Entity> List<T> findEntitiesRough(
         Class<T> entityClass,
         World world,
-        Vec3 center,
+        Vector3d center,
         int radiusChunks,
         Predicate<T> predicate
     ) {
@@ -705,7 +705,7 @@ public class McHelper {
     }
 
     public static <T extends Entity> void foreachEntitiesByPointAndRoughRadius(
-        Class<T> entityClass, World world, Vec3 point, int roughRadius,
+        Class<T> entityClass, World world, Vector3d point, int roughRadius,
         Consumer<T> consumer
     ) {
         traverseEntitiesByPointAndRoughRadius(
@@ -718,7 +718,7 @@ public class McHelper {
     }
 
     public static <T extends Entity, R> void traverseEntitiesByPointAndRoughRadius(
-        Class<T> entityClass, World world, Vec3 point, int roughRadius,
+        Class<T> entityClass, World world, Vector3d point, int roughRadius,
         Function<T, R> function
     ) {
         SectionPos sectionPos = SectionPos.of(BlockPos.containing(point));
@@ -886,7 +886,7 @@ public class McHelper {
     }
 
     public static AABB getBoundingBoxWithMovedPosition(
-        Entity entity, Vec3 newPos
+        Entity entity, Vector3d newPos
     ) {
         return entity.getBoundingBox().move(
             newPos.subtract(entity.position())
@@ -897,7 +897,7 @@ public class McHelper {
         String result = null;
         try {
             InputStream inputStream =
-                Minecraft.getInstance().getResourceManager().getResource(
+                Minecraft.getMinecraft().getResourceManager().getResource(
                     identifier
                 ).get().open();
 
@@ -909,27 +909,27 @@ public class McHelper {
         return result;
     }
 
-    public static Vec3 getWorldVelocity(Entity entity) {
+    public static Vector3d getWorldVelocity(Entity entity) {
         return GravityChangerInterface.invoker.getWorldVelocity(entity);
     }
 
-    public static void setWorldVelocity(Entity entity, Vec3 newVelocity) {
+    public static void setWorldVelocity(Entity entity, Vector3d newVelocity) {
         GravityChangerInterface.invoker.setWorldVelocity(entity, newVelocity);
     }
 
-    public static Vec3 getEyeOffset(Entity entity) {
+    public static Vector3d getEyeOffset(Entity entity) {
         return GravityChangerInterface.invoker.getEyeOffset(entity);
     }
 
-    public static Vec3 getAxisWFromOrientation(DQuaternion quaternion) {
+    public static Vector3d getAxisWFromOrientation(DQuaternion quaternion) {
         return quaternion.getAxisW();
     }
 
-    public static Vec3 getAxisHFromOrientation(DQuaternion quaternion) {
+    public static Vector3d getAxisHFromOrientation(DQuaternion quaternion) {
         return quaternion.getAxisH();
     }
 
-    public static Vec3 getNormalFromOrientation(DQuaternion quaternion) {
+    public static Vector3d getNormalFromOrientation(DQuaternion quaternion) {
         return quaternion.getNormal();
     }
 

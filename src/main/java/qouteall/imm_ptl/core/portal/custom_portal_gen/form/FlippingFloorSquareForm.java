@@ -7,10 +7,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.block.Block;
+import net.minecraft.core.world.block.state.BlockState;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.PortalExtension;
@@ -192,7 +192,7 @@ public class FlippingFloorSquareForm extends PortalGenForm {
         pa.setDestination(toShape.innerAreaBox.getCenterVec());
         pa.setDestDim(toWorld.dimension());
         pa.setRotation(DQuaternion.rotationByDegrees(
-            new Vec3(1, 0, 0),
+            new Vector3d(1, 0, 0),
             180
         ));
 

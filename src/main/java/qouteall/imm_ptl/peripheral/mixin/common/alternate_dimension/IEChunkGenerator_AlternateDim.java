@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.peripheral.mixin.common.alternate_dimension;
 
-import net.minecraft.world.level.biome.FeatureSorter;
-import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.core.world.biome.FeatureSorter;
+import net.minecraft.core.world.chunk.ChunkGenerator;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;

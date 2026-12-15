@@ -9,14 +9,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.Mob;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.entity.projectile.Projectile;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.entity.BlockEntity;
+import net.minecraft.core.world.pathfinder.Path;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -56,7 +56,7 @@ public class ServerTeleportationManager {
     private final Set<Entity> teleportingEntities = new HashSet<>();
     private final WeakHashMap<Entity, Long> lastTeleportGameTime = new WeakHashMap<>();
     public boolean isFiringMyChangeDimensionEvent = false;
-    public final WeakHashMap<ServerPlayer, WithDim<Vec3>> lastPosition = new WeakHashMap<>();
+    public final WeakHashMap<ServerPlayer, WithDim<Vector3d>> lastPosition = new WeakHashMap<>();
 
     public static ServerTeleportationManager of(MinecraftServer server) {
         return IPPerServerInfo.of(server).teleportationManager;
@@ -94,8 +94,8 @@ public class ServerTeleportationManager {
     public static boolean shouldEntityTeleport(Portal portal, Entity entity) {
         if (entity.level() != portal.level()) {return false;}
         if (!portal.canTeleportEntity(entity)) {return false;}
-        Vec3 lastEyePos = entity.getEyePosition(0);
-        Vec3 nextEyePos = entity.getEyePosition(1);
+        Vector3d lastEyePos = entity.getEyePosition(0);
+        Vector3d nextEyePos = entity.getEyePosition(1);
 
         if (entity instanceof Projectile) {
             nextEyePos = nextEyePos.add(McHelper.getWorldVelocity(entity));
@@ -160,7 +160,7 @@ public class ServerTeleportationManager {
     public void onPlayerTeleportedInClient(
         ServerPlayer player,
         ResourceKey<World> dimensionBefore,
-        Vec3 eyePosBeforeTeleportation,
+        Vector3d eyePosBeforeTeleportation,
         UUID portalId
     ) {
         if (player.getRemovalReason() != null) {
@@ -180,7 +180,7 @@ public class ServerTeleportationManager {
 
         lastTeleportGameTime.put(player, McHelper.getServerGameTime());
 
-        Vec3 oldFeetPos = eyePosBeforeTeleportation.subtract(McHelper.getEyeOffset(player));
+        Vector3d oldFeetPos = eyePosBeforeTeleportation.subtract(McHelper.getEyeOffset(player));
 
         String failReason = validatePlayerTeleportationAndGetReason(
             player, dimensionBefore, oldFeetPos, portal
@@ -193,7 +193,7 @@ public class ServerTeleportationManager {
             notifyChasersForPlayer(player, portal);
 
             ResourceKey<World> dimensionTo = portal.getDestDim();
-            Vec3 newEyePos = portal.transformPoint(eyePosBeforeTeleportation);
+            Vector3d newEyePos = portal.transformPoint(eyePosBeforeTeleportation);
 
             recordLastPosition(player, dimensionBefore, oldFeetPos);
 
@@ -252,7 +252,7 @@ public class ServerTeleportationManager {
         return null;
     }
 
-    public void recordLastPosition(ServerPlayer player, ResourceKey<World> dim, Vec3 pos) {
+    public void recordLastPosition(ServerPlayer player, ResourceKey<World> dim, Vector3d pos) {
         lastPosition.put(
             player, new WithDim<>(dim, pos)
         );
@@ -264,7 +264,7 @@ public class ServerTeleportationManager {
     private @Nullable String validatePlayerTeleportationAndGetReason(
         ServerPlayer player,
         ResourceKey<World> dimensionBefore,
-        Vec3 posBefore,
+        Vector3d posBefore,
         Portal portal
     ) {
         if (player.getVehicle() != null) {
@@ -298,9 +298,9 @@ public class ServerTeleportationManager {
     public static boolean canPlayerReachPos(
         ServerPlayer player,
         ResourceKey<World> dimension,
-        Vec3 pos
+        Vector3d pos
     ) {
-        Vec3 playerPos = player.position();
+        Vector3d playerPos = player.position();
         if (player.level().dimension() == dimension) {
             if (playerPos.distanceToSqr(pos) < 256) {
                 return true;
@@ -322,14 +322,14 @@ public class ServerTeleportationManager {
         }
         return canPlayerReachPos(
             player, world.dimension(),
-            Vec3.atCenterOf(blockEntity.getBlockPos())
+            Vector3d.atCenterOf(blockEntity.getBlockPos())
         );
     }
 
     public void teleportPlayer(
         ServerPlayer player,
         ResourceKey<World> dimensionTo,
-        Vec3 newEyePos
+        Vector3d newEyePos
     ) {
         MinecraftServer server = player.server;
         server.getProfiler().push("portal_teleport");
@@ -358,7 +358,7 @@ public class ServerTeleportationManager {
     }
 
     public void forceTeleportPlayer(
-        ServerPlayer player, ResourceKey<World> dimensionTo, Vec3 newPos
+        ServerPlayer player, ResourceKey<World> dimensionTo, Vector3d newPos
     ) {
         forceTeleportPlayer(
             player, dimensionTo, newPos, true
@@ -366,7 +366,7 @@ public class ServerTeleportationManager {
     }
 
     public void forceTeleportPlayer(
-        ServerPlayer player, ResourceKey<World> dimensionTo, Vec3 newPos,
+        ServerPlayer player, ResourceKey<World> dimensionTo, Vector3d newPos,
         boolean sendPacket
     ) {
         if (IPConfig.getConfig().serverTeleportLogging) {
@@ -407,7 +407,7 @@ public class ServerTeleportationManager {
         // reset the "authentic" player position as the current position
         player.connection.resetPosition();
 
-        Vec3 newEyePos = McHelper.getEyePos(player);
+        Vector3d newEyePos = McHelper.getEyePos(player);
         PortalCollisionHandler.updateCollidingPortalAfterTeleportation(
             player, newEyePos, newEyePos, 1
         );
@@ -422,7 +422,7 @@ public class ServerTeleportationManager {
         ServerPlayer player,
         World fromWorld,
         World toWorld,
-        Vec3 newEyePos
+        Vector3d newEyePos
     ) {
         // avoid the player from untracking all entities when removing from the old world
         // see MixinChunkMap_E
@@ -433,7 +433,7 @@ public class ServerTeleportationManager {
             ((IEServerPlayerEntity) player).ip_stopRidingWithoutTeleportRequest();
         }
 
-        Vec3 oldPos = player.position();
+        Vector3d oldPos = player.position();
 
         fromWorld.removePlayerImmediately(player, Entity.RemovalReason.CHANGED_DIMENSION);
         ((IEEntity) player).ip_unsetRemoved();
@@ -447,8 +447,8 @@ public class ServerTeleportationManager {
         toWorld.addDuringTeleport(player);
 
         if (vehicle != null) {
-            Vec3 offset = McHelper.getVehicleOffsetFromPassenger(vehicle, player);
-            Vec3 vehiclePos = player.position().add(offset);
+            Vector3d offset = McHelper.getVehicleOffsetFromPassenger(vehicle, player);
+            Vector3d vehiclePos = player.position().add(offset);
             vehicle = teleportVehicleAcrossDimensions(
                 vehicle,
                 toWorld.dimension(),
@@ -535,12 +535,12 @@ public class ServerTeleportationManager {
             return;
         }
 
-        Vec3 velocity = entity.getDeltaMovement();
-        Vec3 oldPos = entity.position();
+        Vector3d velocity = entity.getDeltaMovement();
+        Vector3d oldPos = entity.position();
 
         List<Entity> passengerList = entity.getPassengers();
 
-        Vec3 newEyePos = getRegularEntityTeleportedEyePos(entity, portal);
+        Vector3d newEyePos = getRegularEntityTeleportedEyePos(entity, portal);
 
         TeleportationUtil.transformEntityVelocity(
             portal, entity, TeleportationUtil.PortalPointVelocity.ZERO, oldPos
@@ -582,17 +582,17 @@ public class ServerTeleportationManager {
         this.lastTeleportGameTime.put(entity, currGameTime);
     }
 
-    private static Vec3 getRegularEntityTeleportedEyePos(Entity entity, Portal portal) {
+    private static Vector3d getRegularEntityTeleportedEyePos(Entity entity, Portal portal) {
         // the teleportation is delayed by 1 tick
         // the entity may be behind the portal or in front of the portal at this time
 
-        Vec3 eyePosThisTick = McHelper.getEyePos(entity);
-        Vec3 eyePosLastTick = McHelper.getLastTickEyePos(entity);
+        Vector3d eyePosThisTick = McHelper.getEyePos(entity);
+        Vector3d eyePosLastTick = McHelper.getLastTickEyePos(entity);
 
-        Vec3 deltaMovement = eyePosThisTick.subtract(eyePosLastTick);
-        Vec3 deltaMovementDirection = deltaMovement.normalize();
+        Vector3d deltaMovement = eyePosThisTick.subtract(eyePosLastTick);
+        Vector3d deltaMovementDirection = deltaMovement.normalize();
 
-        Vec3 collidingPoint = portal.rayTrace(
+        Vector3d collidingPoint = portal.rayTrace(
             eyePosThisTick.subtract(deltaMovementDirection.scale(5)),
             eyePosThisTick.add(deltaMovementDirection)
         );
@@ -601,7 +601,7 @@ public class ServerTeleportationManager {
             collidingPoint = eyePosLastTick;
         }
 
-        Vec3 result = portal.transformPoint(collidingPoint)
+        Vector3d result = portal.transformPoint(collidingPoint)
             .add(deltaMovementDirection.scale(0.05));
         return result;
     }
@@ -615,7 +615,7 @@ public class ServerTeleportationManager {
     public Entity changeEntityDimension(
         Entity entity,
         ResourceKey<World> toDimension,
-        Vec3 newEyePos,
+        Vector3d newEyePos,
         boolean recreateEntity
     ) {
         if (entity.getRemovalReason() != null) {
@@ -680,7 +680,7 @@ public class ServerTeleportationManager {
     public Entity teleportVehicleAcrossDimensions(
         Entity entity,
         ResourceKey<World> toDimension,
-        Vec3 newEyePos
+        Vector3d newEyePos
     ) {
         // avoid sending the remove entity packet
         teleportingEntities.add(entity);
@@ -724,7 +724,7 @@ public class ServerTeleportationManager {
         return currGameTime - lastTeleportGameTime < valveTickTime;
     }
 
-    public static Entity teleportEntityGeneral(Entity entity, Vec3 targetPos, World targetWorld) {
+    public static Entity teleportEntityGeneral(Entity entity, Vector3d targetPos, World targetWorld) {
         if (entity instanceof ServerPlayer serverPlayer) {
             of(serverPlayer.server).forceTeleportPlayer(
                 serverPlayer, targetWorld.dimension(), targetPos
@@ -738,7 +738,7 @@ public class ServerTeleportationManager {
 
     @SuppressWarnings("unchecked")
     public static <E extends Entity> E teleportRegularEntityTo(
-        E entity, ResourceKey<World> targetDim, Vec3 targetPos
+        E entity, ResourceKey<World> targetDim, Vector3d targetPos
     ) {
         if (entity.level().dimension() == targetDim) {
             entity.moveTo(
@@ -785,7 +785,7 @@ public class ServerTeleportationManager {
         Portal portal,
         Mob chaser
     ) {
-        Vec3 targetPos = player.position().add(portal.getNormal().scale(-0.1));
+        Vector3d targetPos = player.position().add(portal.getNormal().scale(-0.1));
 
         UUID chaserId = chaser.getUUID();
         World destWorld = ((World) portal.getDestinationWorld());
@@ -834,7 +834,7 @@ public class ServerTeleportationManager {
                 BlockPos spawnPos = overWorld.getSharedSpawnPos();
 
                 forceTeleportPlayer(
-                    player, World.OVERWORLD, Vec3.atCenterOf(spawnPos)
+                    player, World.OVERWORLD, Vector3d.atCenterOf(spawnPos)
                 );
 
                 player.sendSystemMessage(Component.literal(

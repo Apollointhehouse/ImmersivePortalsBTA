@@ -1,8 +1,8 @@
 package qouteall.imm_ptl.core.teleportation;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.McHelper;
@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class TeleportationUtil {
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     /**
      * We have to carefully calculate the relative velocity between a moving player and a moving portal.
      * The velocity in each point is different if the portal is rotating.
@@ -31,97 +31,97 @@ public class TeleportationUtil {
     public static PortalPointVelocity getPortalPointVelocity(
         PortalState lastTickState,
         PortalState thisTickState,
-        Vec3 localPos
+        Vector3d localPos
     ) {
-        Vec3 lastThisSidePos = lastTickState.getThisSideState()
+        Vector3d lastThisSidePos = lastTickState.getThisSideState()
             .transformLocalToGlobal(localPos);
-        Vec3 currentThisSidePos = thisTickState.getThisSideState()
+        Vector3d currentThisSidePos = thisTickState.getThisSideState()
             .transformLocalToGlobal(localPos);
-        
-        Vec3 thisSideVelocity = currentThisSidePos.subtract(lastThisSidePos);
-        
-        Vec3 lastOtherSidePos = lastTickState.transformPoint(lastThisSidePos);
-        Vec3 currentOtherSidePos = thisTickState.transformPoint(currentThisSidePos);
-        Vec3 otherSideVelocity = currentOtherSidePos.subtract(lastOtherSidePos);
-        
+
+        Vector3d thisSideVelocity = currentThisSidePos.subtract(lastThisSidePos);
+
+        Vector3d lastOtherSidePos = lastTickState.transformPoint(lastThisSidePos);
+        Vector3d currentOtherSidePos = thisTickState.transformPoint(currentThisSidePos);
+        Vector3d otherSideVelocity = currentOtherSidePos.subtract(lastOtherSidePos);
+
         return new PortalPointVelocity(thisSideVelocity, otherSideVelocity);
     }
-    
+
     public static void transformEntityVelocity(
         Portal portal, Entity entity,
         PortalPointVelocity portalPointVelocity,
-        Vec3 oldEntityPos
+        Vector3d oldEntityPos
     ) {
-        Vec3 oldVelocityRelativeToPortal = McHelper.getWorldVelocity(entity).subtract(portalPointVelocity.thisSidePointVelocity());
-        Vec3 transformedVelocityRelativeToPortal = portal.transformVelocityRelativeToPortal(oldVelocityRelativeToPortal, entity, oldEntityPos);
-        Vec3 newVelocity = transformedVelocityRelativeToPortal.add(portalPointVelocity.otherSidePointVelocity());
+        Vector3d oldVelocityRelativeToPortal = McHelper.getWorldVelocity(entity).subtract(portalPointVelocity.thisSidePointVelocity());
+        Vector3d transformedVelocityRelativeToPortal = portal.transformVelocityRelativeToPortal(oldVelocityRelativeToPortal, entity, oldEntityPos);
+        Vector3d newVelocity = transformedVelocityRelativeToPortal.add(portalPointVelocity.otherSidePointVelocity());
         McHelper.setWorldVelocity(entity, newVelocity);
     }
-    
+
     public static record Teleportation(
         boolean isDynamic,
         Portal portal,
-        Vec3 lastWorldEyePos, Vec3 currentWorldEyePos,
-        Vec3 lastLocalEyePos, Vec3 currentLocalEyePos,
-        Vec3 localCollisionPoint,
+        Vector3d lastWorldEyePos, Vector3d currentWorldEyePos,
+        Vector3d lastLocalEyePos, Vector3d currentLocalEyePos,
+        Vector3d localCollisionPoint,
         double tOfCollision,
-        Vec3 worldCollisionPoint,
-        Vec3 worldSurfaceNormal,
+        Vector3d worldCollisionPoint,
+        Vector3d worldSurfaceNormal,
         PortalState collidingPortalState, // for a moving portal, it's the portal state at the time of collision
         PortalState lastFrameState, PortalState thisFrameState,
         PortalState lastTickState, PortalState thisTickState,
         PortalPointVelocity portalPointVelocity,
-        Vec3 teleportationCheckpoint,
-        Vec3 newLastTickEyePos, Vec3 newThisTickEyePos
+        Vector3d teleportationCheckpoint,
+        Vector3d newLastTickEyePos, Vector3d newThisTickEyePos
     ) {}
-    
+
     public static record PortalPointVelocity(
-        Vec3 thisSidePointVelocity,
-        Vec3 otherSidePointVelocity
+        Vector3d thisSidePointVelocity,
+        Vector3d otherSidePointVelocity
     ) {
-        public static final PortalPointVelocity ZERO = new PortalPointVelocity(Vec3.ZERO, Vec3.ZERO);
+        public static final PortalPointVelocity ZERO = new PortalPointVelocity(Vector3d.ZERO, Vector3d.ZERO);
     }
-    
+
     public static record PortalPointOffset(
-        Vec3 thisSideOffset,
-        Vec3 otherSideOffse
+        Vector3d thisSideOffset,
+        Vector3d otherSideOffse
     ) {}
-    
+
     private static record CollisionInfo(
         double portalLocalX, double portalLocalY,
-        double tOfCollision, Vec3 collisionPos
+        double tOfCollision, Vector3d collisionPos
     ) {}
-    
+
     // check teleportation to an un-animated portal
     @Nullable
     public static Teleportation checkStaticTeleportation(
-        Portal portal, Vec3 lastPos, Vec3 currentPos,
-        Vec3 lastTickEyePos, Vec3 thisTickEyePos
+        Portal portal, Vector3d lastPos, Vector3d currentPos,
+        Vector3d lastTickEyePos, Vector3d thisTickEyePos
     ) {
-        Vec3 lastLocalPos = portal.transformFromWorldToPortalLocal(lastPos);
-        Vec3 currentLocalPos = portal.transformFromWorldToPortalLocal(currentPos);
-        
+        Vector3d lastLocalPos = portal.transformFromWorldToPortalLocal(lastPos);
+        Vector3d currentLocalPos = portal.transformFromWorldToPortalLocal(currentPos);
+
         PortalShape portalShape = portal.getPortalShape();
         UnilateralPortalState portalThisSideState = portal.getThisSideState();
-        
+
         // use portal-local coordinate to simplify teleportation check
         RayTraceResult localRayTraceResult = portalShape.raytracePortalShapeByLocalPos(
             portalThisSideState,
             lastLocalPos, currentLocalPos,
             0
         );
-        
+
         if (localRayTraceResult == null) {
             return null;
         }
-        
-        Vec3 worldHitPos = portalThisSideState.transformLocalToGlobal(
+
+        Vector3d worldHitPos = portalThisSideState.transformLocalToGlobal(
             localRayTraceResult.hitPos()
         );
-        
-        Vec3 newLastTickEyePos = portal.transformPoint(lastTickEyePos);
-        Vec3 newThisTickEyePos = portal.transformPoint(thisTickEyePos);
-        
+
+        Vector3d newLastTickEyePos = portal.transformPoint(lastTickEyePos);
+        Vector3d newThisTickEyePos = portal.transformPoint(thisTickEyePos);
+
         PortalState portalState = portal.getPortalState();
         return new Teleportation(
             false,
@@ -140,68 +140,68 @@ public class TeleportationUtil {
             newLastTickEyePos, newThisTickEyePos
         );
     }
-    
+
     // check teleportation to an animated portal
     @Nullable
     public static Teleportation checkDynamicTeleportation(
         Portal portal,
         PortalState lastFrameState, PortalState currentFrameState,
-        Vec3 lastFrameEyePos, Vec3 currentFrameEyePos,
+        Vector3d lastFrameEyePos, Vector3d currentFrameEyePos,
         PortalState lastTickState, PortalState thisTickState,
-        Vec3 lastTickEyePos, Vec3 thisTickEyePos, float partialTicks
+        Vector3d lastTickEyePos, Vector3d thisTickEyePos, float partialTicks
     ) {
-        Vec3 lastLocalPos = lastFrameState.worldPosToPortalLocalPos(lastFrameEyePos);
-        Vec3 currentLocalPos = currentFrameState.worldPosToPortalLocalPos(currentFrameEyePos);
-        
+        Vector3d lastLocalPos = lastFrameState.worldPosToPortalLocalPos(lastFrameEyePos);
+        Vector3d currentLocalPos = currentFrameState.worldPosToPortalLocalPos(currentFrameEyePos);
+
         UnilateralPortalState portalThisSideState = portal.getThisSideState();
         PortalShape portalShape = portal.getPortalShape();
-        
+
         RayTraceResult rayTraceResult = portalShape.raytracePortalShapeByLocalPos(
             portalThisSideState, lastLocalPos, currentLocalPos,
             0
         );
-        
+
         if (rayTraceResult == null) {
             return null;
         }
-        
-        Vec3 localHitPos = rayTraceResult.hitPos();
-        Vec3 worldHitPos = portalThisSideState.transformLocalToGlobal(localHitPos);
-        
+
+        Vector3d localHitPos = rayTraceResult.hitPos();
+        Vector3d worldHitPos = portalThisSideState.transformLocalToGlobal(localHitPos);
+
         PortalPointVelocity portalPointVelocity = getPortalPointVelocity(
             lastTickState, thisTickState,
             localHitPos
         );
-        
+
         PortalState collisionPortalState =
             PortalState.interpolate(
                 lastFrameState, currentFrameState,
                 rayTraceResult.t(), false
             );
-        Vec3 collisionPointMappedToThisFrame =
+        Vector3d collisionPointMappedToThisFrame =
             thisTickState.getThisSideState()
                 .transformLocalToGlobal(localHitPos);
-        Vec3 collisionPointMappedToLastFrame =
+        Vector3d collisionPointMappedToLastFrame =
             lastFrameState.getThisSideState()
                 .transformLocalToGlobal(localHitPos);
-        
-        Vec3 newOtherSideLastTickPos = lastTickState.transformPoint(lastTickEyePos);
-        Vec3 newOtherSideThisTickPos = thisTickState.transformPoint(thisTickEyePos);
-        
-        Vec3 newImmediateCameraPos = newOtherSideLastTickPos.lerp(newOtherSideThisTickPos, partialTicks);
-        
-        Vec3 correctImmediateCameraPos =
+
+        Vector3d newOtherSideLastTickPos = lastTickState.transformPoint(lastTickEyePos);
+        Vector3d newOtherSideThisTickPos = thisTickState.transformPoint(thisTickEyePos);
+
+        Vector3d newImmediateCameraPos = newOtherSideLastTickPos.lerp(newOtherSideThisTickPos, partialTicks);
+
+        Vector3d correctImmediateCameraPos =
             collisionPortalState.transformPoint(currentFrameEyePos);
-        
-        Vec3 deltaVelocity = portalPointVelocity.otherSidePointVelocity().subtract(
+
+        Vector3d deltaVelocity = portalPointVelocity.otherSidePointVelocity().subtract(
             collisionPortalState.transformVec(portalPointVelocity.thisSidePointVelocity())
         );
-        
-        Vec3 offset = correctImmediateCameraPos.subtract(newImmediateCameraPos);
-        
+
+        Vector3d offset = correctImmediateCameraPos.subtract(newImmediateCameraPos);
+
         newOtherSideLastTickPos = newOtherSideLastTickPos.add(offset);
         newOtherSideThisTickPos = newOtherSideThisTickPos.add(offset);
-        
+
         if (portalShape.isPlanar()) {
             {
                 // make sure that the end-tick pos is in portal destination side
@@ -210,47 +210,47 @@ public class TeleportationUtil {
                     .dot(thisTickState.getContentDirection());
                 if (dot < 0.00001) {
                     LOGGER.info("Teleported to behind the end-tick portal destination. Corrected.");
-                    Vec3 offset1 = thisTickState.getContentDirection().scale(Math.max(-dot, 0) + 0.00001);
+                    Vector3d offset1 = thisTickState.getContentDirection().scale(Math.max(-dot, 0) + 0.00001);
                     newOtherSideThisTickPos = newOtherSideThisTickPos.add(offset1);
                     newOtherSideLastTickPos = newOtherSideLastTickPos.add(offset1);
                 }
             }
-            
+
             {
                 // make sure that the end-frame camera pos in portal destination side
                 newImmediateCameraPos = newOtherSideLastTickPos.lerp(newOtherSideThisTickPos, partialTicks);
-                
+
                 double dot = newImmediateCameraPos
                     .subtract(currentFrameState.toPos)
                     .dot(currentFrameState.getContentDirection());
                 if (dot < 0.00001) {
                     LOGGER.info("Teleported to behind the end-frame portal destination. Corrected.");
-                    Vec3 offset1 = currentFrameState.getContentDirection().scale(Math.max(-dot, 0) + 0.00001);
+                    Vector3d offset1 = currentFrameState.getContentDirection().scale(Math.max(-dot, 0) + 0.00001);
                     newOtherSideThisTickPos = newOtherSideThisTickPos.add(offset1);
                     newOtherSideLastTickPos = newOtherSideLastTickPos.add(offset1);
                 }
             }
-            
+
             {
                 // make sure that the last-frame camera pos in portal destination side
                 // the portal destination may move backwards
                 newImmediateCameraPos = newOtherSideLastTickPos.lerp(newOtherSideThisTickPos, partialTicks);
-                
+
                 double dot = newImmediateCameraPos
                     .subtract(lastFrameState.toPos)
                     .dot(lastFrameState.getContentDirection());
                 if (dot < 0.00001) {
                     LOGGER.info("Teleported to behind the last-frame portal destination. Corrected.");
-                    Vec3 offset1 = lastFrameState.getContentDirection().scale(Math.max(-dot, 0) + 0.001);
+                    Vector3d offset1 = lastFrameState.getContentDirection().scale(Math.max(-dot, 0) + 0.001);
                     newOtherSideThisTickPos = newOtherSideThisTickPos.add(offset1);
                     newOtherSideLastTickPos = newOtherSideLastTickPos.add(offset1);
                 }
             }
         }
-        
-        Vec3 teleportationCheckpoint =
+
+        Vector3d teleportationCheckpoint =
             newOtherSideLastTickPos.lerp(newOtherSideThisTickPos, partialTicks);
-        
+
         return new Teleportation(
             true,
             portal,
@@ -268,7 +268,7 @@ public class TeleportationUtil {
             newOtherSideLastTickPos, newOtherSideThisTickPos
         );
     }
-    
+
     /**
      * When the portal is rotating, the outer point velocity is bigger than inner point velocity.
      * When the player teleports through portal in a tilted manner,
@@ -277,22 +277,22 @@ public class TeleportationUtil {
     @Deprecated
     private static PortalPointVelocity getConservativePortalPointVelocity(
         PortalState lastTickState, PortalState thisTickState,
-        Vec3 lastTickPos, Vec3 thisTickPos
+        Vector3d lastTickPos, Vector3d thisTickPos
     ) {
-        List<Vec3> localPoses = List.of(
+        List<Vector3d> localPoses = List.of(
             lastTickState.worldPosToPortalLocalPos(lastTickPos),
             lastTickState.worldPosToPortalLocalPos(thisTickPos),
             thisTickState.worldPosToPortalLocalPos(lastTickPos),
             thisTickState.worldPosToPortalLocalPos(thisTickPos)
         );
-        
+
         List<PortalPointVelocity> portalPointVelocities = localPoses.stream().map(localPos ->
             getPortalPointVelocity(
                 lastTickState, thisTickState,
                 localPos
             )
         ).toList();
-        
+
         return new PortalPointVelocity(
             portalPointVelocities.stream()
                 .map(v -> v.thisSidePointVelocity)

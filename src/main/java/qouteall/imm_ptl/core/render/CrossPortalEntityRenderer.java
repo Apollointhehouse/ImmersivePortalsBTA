@@ -8,11 +8,11 @@ import net.minecraft.client.multiplayer.World;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.joml.Matrix4f;
 import qouteall.imm_ptl.core.CHelper;
@@ -39,7 +39,7 @@ import java.util.WeakHashMap;
 
 @Environment(EnvType.CLIENT)
 public class CrossPortalEntityRenderer {
-    private static final Minecraft client = Minecraft.getInstance();
+    private static final Minecraft client = Minecraft.getMinecraft();
 
     //there is no weak hash set
     private static final WeakHashMap<Entity, Object> collidedEntities = new WeakHashMap<>();
@@ -169,8 +169,8 @@ public class CrossPortalEntityRenderer {
     }
 
     public static boolean hasIntersection(
-        Vec3 outerPlanePos, Vec3 outerPlaneNormal,
-        Vec3 entityPos, Vec3 collidingPortalNormal
+        Vector3d outerPlanePos, Vector3d outerPlaneNormal,
+        Vector3d entityPos, Vector3d collidingPortalNormal
     ) {
         return entityPos.subtract(outerPlanePos).dot(outerPlaneNormal) > 0.01 &&
             outerPlanePos.subtract(entityPos).dot(collidingPortalNormal) > 0.01;
@@ -190,7 +190,7 @@ public class CrossPortalEntityRenderer {
                 if (!Portal.isFlippedPortal(((Portal) renderingPortal), collidingPortal)
                     && !Portal.isReversePortal(((Portal) renderingPortal), collidingPortal)
                 ) {
-                    Vec3 cameraPos = client.gameRenderer.getMainCamera().getPosition();
+                    Vector3d cameraPos = client.gameRenderer.getMainCamera().getPosition();
 
                     Plane innerClipping = collidingPortal.getInnerClipping();
 
@@ -220,22 +220,22 @@ public class CrossPortalEntityRenderer {
         Portal transformingPortal,
         PoseStack matrixStack
     ) {
-        Vec3 cameraPos = client.gameRenderer.getMainCamera().getPosition();
+        Vector3d cameraPos = client.gameRenderer.getMainCamera().getPosition();
 
         World newWorld = ClientWorldLoader.getWorld(transformingPortal.getDestDim());
 
-        Vec3 entityPos = entity.position();
-        Vec3 entityEyePos = McHelper.getEyePos(entity);
-        Vec3 entityLastTickPos = McHelper.lastTickPosOf(entity);
-        Vec3 entityLastTickEyePos = McHelper.getLastTickEyePos(entity);
+        Vector3d entityPos = entity.position();
+        Vector3d entityEyePos = McHelper.getEyePos(entity);
+        Vector3d entityLastTickPos = McHelper.lastTickPosOf(entity);
+        Vector3d entityLastTickEyePos = McHelper.getLastTickEyePos(entity);
         World oldWorld = entity.level();
 
-        Vec3 newEyePos = transformingPortal.transformPoint(entityEyePos);
+        Vector3d newEyePos = transformingPortal.transformPoint(entityEyePos);
 
         if (PortalRendering.isRendering()) {
             Portal renderingPortal = PortalRendering.getRenderingPortal();
 
-            Vec3 transformedEntityPos = newEyePos.subtract(McHelper.getEyeOffset(entity));
+            Vector3d transformedEntityPos = newEyePos.subtract(McHelper.getEyeOffset(entity));
             AABB transformedBoundingBox = McHelper.getBoundingBoxWithMovedPosition(entity, transformedEntityPos);
 
             boolean intersects = PortalManipulation.isOtherSideBoxInside(transformedBoundingBox, renderingPortal);
@@ -287,9 +287,9 @@ public class CrossPortalEntityRenderer {
             // newCameraPos = entityPos - expectedRenderedPos
             //              = entityPos - newEntityPos + cameraPos
 
-            Vec3 entityInstantPos = entityLastTickPos.lerp(entityPos, RenderStates.getPartialTick());
-            Vec3 newEntityInstantPos = transformingPortal.transformPoint(entityInstantPos);
-            Vec3 newCameraPos = entityInstantPos.subtract(newEntityInstantPos).add(cameraPos);
+            Vector3d entityInstantPos = entityLastTickPos.lerp(entityPos, RenderStates.getPartialTick());
+            Vector3d newEntityInstantPos = transformingPortal.transformPoint(entityInstantPos);
+            Vector3d newCameraPos = entityInstantPos.subtract(newEntityInstantPos).add(cameraPos);
 
             setupEntityProjectionRenderingTransformation(
                 transformingPortal, matrixStack,
@@ -315,13 +315,13 @@ public class CrossPortalEntityRenderer {
 
     private static void setupEntityProjectionRenderingTransformation(
         Portal portal, PoseStack matrixStack,
-        Vec3 entityPos, Vec3 entityLastTickPos, Vec3 cameraPos
+        Vector3d entityPos, Vector3d entityLastTickPos, Vector3d cameraPos
     ) {
         if (portal.getScaling() == 1.0 && portal.getRotation() == null) {
             return;
         }
 
-        Vec3 anchor = entityLastTickPos.lerp(entityPos, RenderStates.getPartialTick())
+        Vector3d anchor = entityLastTickPos.lerp(entityPos, RenderStates.getPartialTick())
             .subtract(cameraPos);
 
         matrixStack.translate(anchor.x, anchor.y, anchor.z);
@@ -383,7 +383,7 @@ public class CrossPortalEntityRenderer {
             if (collidingPortal != null && !(entity instanceof LocalPlayer)) {
                 if (renderingPortal instanceof Portal) {
                     if (!Portal.isReversePortal(collidingPortal, ((Portal) renderingPortal))) {
-                        Vec3 cameraPos = PortalRenderer.client.gameRenderer.getMainCamera().getPosition();
+                        Vector3d cameraPos = PortalRenderer.client.gameRenderer.getMainCamera().getPosition();
 
                         boolean isHidden = cameraPos.subtract(collidingPortal.getOriginPos())
                             .dot(collidingPortal.getNormal()) < 0;
@@ -417,7 +417,7 @@ public class CrossPortalEntityRenderer {
         return distanceToCamera > 1 || PortalRendering.isRenderingOddNumberOfMirrors();
     }
 
-    public static Vec3 getRenderingCameraPos(Entity entity) {
+    public static Vector3d getRenderingCameraPos(Entity entity) {
         if (entity instanceof LocalPlayer) {
             return RenderStates.originalPlayerPos.add(
                 McHelper.getEyeOffset(entity)

@@ -24,9 +24,9 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -457,7 +457,7 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
             return;
         }
 
-        Validate.isTrue(Minecraft.getInstance().levelRenderer == this_);
+        Validate.isTrue(Minecraft.getMinecraft().levelRenderer == this_);
 
         ClientWorldLoader._onWorldRendererReloaded();
     }
@@ -498,10 +498,10 @@ public abstract class MixinLevelRenderer implements IEWorldRenderer {
         method = "renderSky",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;getEyePosition(F)Lnet/minecraft/world/phys/Vec3;"
+            target = "Lnet/minecraft/client/player/LocalPlayer;getEyePosition(F)Lnet/minecraft/world/phys/Vector3d;"
         )
     )
-    private Vec3 redirectGetEyePositionInSkyRendering(LocalPlayer player, float partialTicks) {
+    private Vector3d redirectGetEyePositionInSkyRendering(LocalPlayer player, float partialTicks) {
         if (WorldRenderInfo.isRendering()) {
             return WorldRenderInfo.getCameraPos();
         }

@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.common.miscellaneous;
 
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.boss.enderdragon.EnderDragon;
 import org.spongepowered.asm.mixin.Mixin;
 import qouteall.imm_ptl.core.api.ImmPtlEntityExtension;
 

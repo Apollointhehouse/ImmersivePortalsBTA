@@ -1,9 +1,9 @@
 package qouteall.imm_ptl.core.api;
 
-import net.minecraft.world.entity.Entity;
+import net.minecraft.core.entity.Entity;
 
 public interface ImmPtlEntityExtension {
-    
+
     /**
      * Other mods should be able to overreide this without depending on ImmPtl.
      * @param portal the portal entity.

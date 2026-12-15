@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.portal.nether_portal;
 
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.World;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.World;
 import qouteall.imm_ptl.core.portal.PortalPlaceholderBlock;
 
 public class GeneralBreakablePortal extends BreakablePortalEntity {

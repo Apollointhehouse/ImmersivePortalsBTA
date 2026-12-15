@@ -63,7 +63,7 @@ public class SodiumInterface {
         @Override
         public void switchContextWithCurrentWorldRenderer(Object context) {
             SodiumWorldRenderer swr =
-                ((LevelRendererExtension) Minecraft.getInstance().levelRenderer).sodium$getWorldRenderer();
+                ((LevelRendererExtension) Minecraft.getMinecraft().levelRenderer).sodium$getWorldRenderer();
             swr.scheduleTerrainUpdate();
 
             RenderSectionManager renderSectionManager =

@@ -8,21 +8,21 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.EndPortalBlock;
-import net.minecraft.world.level.dimension.end.EndDragonFight;
-import net.minecraft.world.level.levelgen.feature.EndPlatformFeature;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.effect.MobEffectInstance;
+import net.minecraft.core.effect.MobEffects;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.entity.EquipmentSlot;
+import net.minecraft.core.entity.LivingEntity;
+import net.minecraft.core.entity.projectile.Arrow;
+import net.minecraft.core.item.Items;
+import net.minecraft.core.world.GameType;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.EndPortalBlock;
+import net.minecraft.core.world.dimension.end.EndDragonFight;
+import net.minecraft.core.world.levelgen.feature.EndPlatformFeature;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -56,7 +56,7 @@ public class EndPortalEntity extends Portal {
         setCrossPortalCollisionEnabled(false);
     }
 
-    public static void onEndPortalComplete(World world, Vec3 portalCenter) {
+    public static void onEndPortalComplete(World world, Vector3d portalCenter) {
         World endDim = world.getServer().getLevel(World.END);
         if (endDim == null) {
             // there is no end dimension (custom preset can remove the end dimension)
@@ -65,12 +65,12 @@ public class EndPortalEntity extends Portal {
 
         IPGlobal.EndPortalMode endPortalMode = IPGlobal.endPortalMode;
         if (endPortalMode == IPGlobal.EndPortalMode.normal) {
-            generateClassicalEndPortal(world, new Vec3(0, 120, 0), portalCenter);
+            generateClassicalEndPortal(world, new Vector3d(0, 120, 0), portalCenter);
         }
         else if (endPortalMode == IPGlobal.EndPortalMode.toObsidianPlatform) {
             BlockPos endSpawnPos = World.END_SPAWN_POINT;
             generateClassicalEndPortal(world,
-                Vec3.atCenterOf(endSpawnPos).add(0, 1, 0), portalCenter
+                Vector3d.atCenterOf(endSpawnPos).add(0, 1, 0), portalCenter
             );
         }
         else if (endPortalMode == IPGlobal.EndPortalMode.scaledView) {
@@ -107,7 +107,7 @@ public class EndPortalEntity extends Portal {
         );
     }
 
-    private static void generateClassicalEndPortal(World world, Vec3 destination, Vec3 portalCenter) {
+    private static void generateClassicalEndPortal(World world, Vector3d destination, Vector3d portalCenter) {
         Portal portal = new EndPortalEntity(EndPortalEntity.ENTITY_TYPE, world);
 
         portal.setPos(portalCenter.x, portalCenter.y, portalCenter.z);
@@ -116,8 +116,8 @@ public class EndPortalEntity extends Portal {
 
         portal.setDestDim(World.END);
 
-        portal.setAxisW(new Vec3(0, 0, 1));
-        portal.setAxisH(new Vec3(1, 0, 0));
+        portal.setAxisW(new Vector3d(0, 0, 1));
+        portal.setAxisH(new Vector3d(1, 0, 0));
 
         portal.setWidth(3);
         portal.setHeight(3);
@@ -126,7 +126,7 @@ public class EndPortalEntity extends Portal {
     }
 
     private static void generateScaledViewEndPortal(
-        World world, Vec3 frameCenter, boolean hasAnimation
+        World world, Vector3d frameCenter, boolean hasAnimation
     ) {
         World endWorld = world.getServer().getLevel(World.END);
         Validate.notNull(endWorld, "End dimension is not loaded");
@@ -134,18 +134,18 @@ public class EndPortalEntity extends Portal {
         double sideLen = BOX_PORTAL_SIDE_LEN;
         double otherSideSideLen = 18 * 16; // 18 chunks
         double height = BOX_PORTAL_HEIGHT;
-        final Vec3 viewBoxSize = new Vec3(sideLen, height, sideLen);
+        final Vector3d viewBoxSize = new Vector3d(sideLen, height, sideLen);
         final double scale = otherSideSideLen / sideLen;
 
         AABB thisSideBox = Helper.getBoxByBottomPosAndSize(
             frameCenter.add(0, 0.2, 0), viewBoxSize
         );
         AABB otherSideBox = Helper.getBoxByBottomPosAndSize(
-            new Vec3(0, 0, 0),
+            new Vector3d(0, 0, 0),
             viewBoxSize.scale(scale)
         );
 
-        Vec3 portalCenter = thisSideBox.getCenter();
+        Vector3d portalCenter = thisSideBox.getCenter();
 
         EndPortalEntity portal = EndPortalEntity.ENTITY_TYPE.create(world);
         assert portal != null;
@@ -154,8 +154,8 @@ public class EndPortalEntity extends Portal {
         portal.setDestDim(endWorld.dimension());
         portal.setDestination(otherSideBox.getCenter());
 
-        portal.setAxisW(new Vec3(1, 0, 0));
-        portal.setAxisH(new Vec3(0, 1, 0));
+        portal.setAxisW(new Vector3d(1, 0, 0));
+        portal.setAxisH(new Vector3d(0, 1, 0));
         portal.setWidth(sideLen);
         portal.setHeight(height);
         portal.setThickness(sideLen);
@@ -170,12 +170,12 @@ public class EndPortalEntity extends Portal {
         portal.setFuseView(true);
 
         if (hasAnimation) {
-            Vec3 rotationCenter = portalCenter;
+            Vector3d rotationCenter = portalCenter;
             portal.addThisSideAnimationDriver(
                 new RotationAnimation.Builder()
                     .setDegreesPerTick(0.5)
-                    .setInitialOffset(Vec3.ZERO)
-                    .setRotationAxis(new Vec3(0, 1, 0))
+                    .setInitialOffset(Vector3d.ZERO)
+                    .setRotationAxis(new Vector3d(0, 1, 0))
                     .setStartGameTime(world.getGameTime())
                     .setEndGameTime(Long.MAX_VALUE)
                     .build()
@@ -183,7 +183,7 @@ public class EndPortalEntity extends Portal {
 
             portal.addThisSideAnimationDriver(
                 NormalAnimation.createOscillationAnimation(
-                    new Vec3(0, 0.3, 0),
+                    new Vector3d(0, 0.3, 0),
                     100,
                     world.getGameTime()
                 )
@@ -205,13 +205,13 @@ public class EndPortalEntity extends Portal {
     @Environment(EnvType.CLIENT)
     private void tickClient() {
         if (isViewBoxPortal()) {
-            LocalPlayer player = Minecraft.getInstance().player;
+            LocalPlayer player = Minecraft.getMinecraft().player;
             if (player == null) {
                 return;
             }
 
             if (getPortalShape() instanceof BoxPortalShape) {
-                Vec3 cameraPosVec = player.getEyePosition(1);
+                Vector3d cameraPosVec = player.getEyePosition(1);
                 double dist = this.getDistanceToNearestPointInPortal(cameraPosVec);
                 if (dist < 1 && isInBoxPortalTeleportataionRange(cameraPosVec)) {
 //                    double mul = Math.min(dist / 2, 0.1);
@@ -226,7 +226,7 @@ public class EndPortalEntity extends Portal {
             else if (getNormal().y > 0.5) {
                 // legacy behavior
                 if (((IEEntity) player).ip_getCollidingPortal() == this) {
-                    Vec3 cameraPosVec = player.getEyePosition(1);
+                    Vector3d cameraPosVec = player.getEyePosition(1);
                     double dist = this.getDistanceToNearestPointInPortal(cameraPosVec);
                     if (dist < 1) {
                         double mul = dist / 2 + 0.1;
@@ -277,18 +277,18 @@ public class EndPortalEntity extends Portal {
 
     // avoid scale box portal to transform velocity
     @Override
-    public Vec3 transformVelocityRelativeToPortal(
-        Vec3 originalVelocityRelativeToPortal, Entity entity, Vec3 oldEntityPos
+    public Vector3d transformVelocityRelativeToPortal(
+        Vector3d originalVelocityRelativeToPortal, Entity entity, Vector3d oldEntityPos
     ) {
         if (isViewBoxPortal()) {
-            Vec3 offset = oldEntityPos.subtract(getOriginPos());
+            Vector3d offset = oldEntityPos.subtract(getOriginPos());
             double threshold = 1.0;
             double horizontalDistanceSq = offset.x * offset.x + offset.z * offset.z;
 
             if (horizontalDistanceSq > threshold * threshold) {
                 // if far from center, it will likely not land to the end island
                 // reset velocity to give player the time to move
-                return Vec3.ZERO;
+                return Vector3d.ZERO;
             }
         }
 
@@ -353,8 +353,8 @@ public class EndPortalEntity extends Portal {
         }
     }
 
-    public boolean isInBoxPortalTeleportataionRange(Vec3 pos) {
-        Vec3 offset = pos.subtract(getOriginPos());
+    public boolean isInBoxPortalTeleportataionRange(Vector3d pos) {
+        Vector3d offset = pos.subtract(getOriginPos());
 
         double threshold = BOX_PORTAL_SIDE_LEN / 2;
         double horizontalDistanceSq = offset.x * offset.x + offset.z * offset.z;

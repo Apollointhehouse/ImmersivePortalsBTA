@@ -3,16 +3,16 @@ package qouteall.imm_ptl.peripheral.mixin.common.end_portal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.World;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.EnderEyeItem;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.EndPortalFrameBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.pattern.BlockPattern;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.InteractionResult;
+import net.minecraft.core.item.EnderEyeItem;
+import net.minecraft.core.item.context.UseOnContext;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.Block;
+import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.world.block.EndPortalFrameBlock;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.world.block.state.pattern.BlockPattern;
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -74,7 +74,7 @@ public class MixinEnderEyeItem_CVB {
 
                     world.globalLevelEvent(1038, blockPos_2.offset(1, 0, 1), 0);
 
-                    EndPortalEntity.onEndPortalComplete(((World) world), Vec3.atLowerCornerOf(pattern.getFrontTopLeft()).add(-1.5, 0.5, -1.5));
+                    EndPortalEntity.onEndPortalComplete(((World) world), Vector3d.atLowerCornerOf(pattern.getFrontTopLeft()).add(-1.5, 0.5, -1.5));
                 }
 
                 return InteractionResult.SUCCESS;

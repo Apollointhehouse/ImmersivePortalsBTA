@@ -10,11 +10,11 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.InteractionHand;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.item.context.UseOnContext;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -46,7 +46,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
         )
     )
     private World redirectPlayerLevel1(LocalPlayer instance) {
-        return Minecraft.getInstance().level;
+        return Minecraft.getMinecraft().level;
     }
 
     // the player level field is not being switched now
@@ -58,7 +58,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
         )
     )
     private World redirectPlayerLevel2(LocalPlayer instance) {
-        return Minecraft.getInstance().level;
+        return Minecraft.getMinecraft().level;
     }
 
     // use another constructor that does not use player level
@@ -71,7 +71,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
     )
     private UseOnContext redirectNewUseOnContext(Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         return new UseOnContext(
-            Minecraft.getInstance().level,
+            Minecraft.getMinecraft().level,
             player,
             interactionHand,
             player.getItemInHand(interactionHand),
@@ -114,7 +114,7 @@ public abstract class MixinMultiPlayerGameMode implements IEClientPlayerInteract
 
     private static Packet<?> ip_redirectPacket(Packet<?> packet) {
         if (ClientWorldLoader.getIsWorldSwitched()) {
-            ResourceKey<World> dimension = Minecraft.getInstance().level.dimension();
+            ResourceKey<World> dimension = Minecraft.getMinecraft().level.dimension();
             if (packet instanceof ServerboundPlayerActionPacket playerActionPacket) {
                 if (BlockManipulationServer.isAttackingAction(playerActionPacket.getAction())) {
                     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());

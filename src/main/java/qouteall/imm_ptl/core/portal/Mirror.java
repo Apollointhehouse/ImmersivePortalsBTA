@@ -1,9 +1,9 @@
 package qouteall.imm_ptl.core.portal;
 
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.joml.Matrix3d;
 import org.joml.Matrix4d;
 import org.joml.Quaterniond;
@@ -25,7 +25,7 @@ public class Mirror extends Portal {
 
     // rotate before mirror
     @Override
-    public Vec3 transformLocalVecNonScale(Vec3 localVec) {
+    public Vector3d transformLocalVecNonScale(Vector3d localVec) {
         return getMirrored(super.transformLocalVecNonScale(localVec));
     }
 
@@ -34,25 +34,25 @@ public class Mirror extends Portal {
         return false;
     }
 
-    public Vec3 getMirrored(Vec3 vec) {
-        Vec3 normal = getNormal();
+    public Vector3d getMirrored(Vector3d vec) {
+        Vector3d normal = getNormal();
         return mirroredVec(vec, normal);
     }
 
-    public static Vec3 mirroredVec(Vec3 vec, Vec3 normal) {
+    public static Vector3d mirroredVec(Vector3d vec, Vector3d normal) {
         double len = vec.dot(normal);
         return vec.add(normal.scale(len * -2));
     }
 
     @Override
-    public Vec3 inverseTransformLocalVecNonScale(Vec3 localVec) {
+    public Vector3d inverseTransformLocalVecNonScale(Vector3d localVec) {
         return super.inverseTransformLocalVecNonScale(getMirrored(localVec));
     }
 
     @Override
     public Matrix4d getFullSpaceTransformation() {
-        Vec3 originPos = getOriginPos();
-        Vec3 destPos = getDestPos();
+        Vector3d originPos = getOriginPos();
+        Vector3d destPos = getDestPos();
         DQuaternion rot = getRotationD();
         return new Matrix4d()
             .translation(destPos.x, destPos.y, destPos.z)

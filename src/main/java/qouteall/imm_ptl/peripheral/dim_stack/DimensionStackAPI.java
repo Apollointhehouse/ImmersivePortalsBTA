@@ -6,9 +6,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.dimension.LevelStem;
+import net.minecraft.core.world.levelgen.WorldOptions;
 import org.jetbrains.annotations.Nullable;
 import qouteall.dimlib.api.DimensionAPI;
 

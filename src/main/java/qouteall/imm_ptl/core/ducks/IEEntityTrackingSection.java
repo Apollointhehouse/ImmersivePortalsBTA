@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.ducks;
 
-import net.minecraft.world.level.entity.EntityAccess;
-import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.core.world.entity.EntityAccess;
+import net.minecraft.core.world.entity.EntityTypeTest;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;

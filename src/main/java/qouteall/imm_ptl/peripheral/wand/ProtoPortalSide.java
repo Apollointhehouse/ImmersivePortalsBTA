@@ -1,8 +1,8 @@
 package qouteall.imm_ptl.peripheral.wand;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,15 +21,15 @@ public class ProtoPortalSide {
     public ResourceKey<World> dimension;
 
     @NotNull
-    public Vec3 leftBottom;
+    public Vector3d leftBottom;
 
     @Nullable
-    public Vec3 rightBottom;
+    public Vector3d rightBottom;
 
     @Nullable
-    public Vec3 leftTop;
+    public Vector3d leftTop;
 
-    public ProtoPortalSide(@NotNull ResourceKey<World> dimension, @NotNull Vec3 leftBottom) {
+    public ProtoPortalSide(@NotNull ResourceKey<World> dimension, @NotNull Vector3d leftBottom) {
         this.leftBottom = leftBottom;
         this.dimension = dimension;
     }
@@ -41,17 +41,17 @@ public class ProtoPortalSide {
         return newPortal;
     }
 
-    public Vec3 getHorizontalAxis() {
+    public Vector3d getHorizontalAxis() {
         assert rightBottom != null;
         return rightBottom.subtract(leftBottom);
     }
 
-    public Vec3 getVerticalAxis() {
+    public Vector3d getVerticalAxis() {
         assert leftTop != null;
         return leftTop.subtract(leftBottom);
     }
 
-    public Vec3 getNormal() {
+    public Vector3d getNormal() {
         return getHorizontalAxis().cross(getVerticalAxis()).normalize();
     }
 
@@ -115,7 +115,7 @@ public class ProtoPortalSide {
         WithDim<Plane> plane = getCursorConstraintPlane();
         Validate.notNull(plane);
 
-        Vec3 horizontalAxis = getHorizontalAxis();
+        Vector3d horizontalAxis = getHorizontalAxis();
         double width = horizontalAxis.length();
 
         double constraintHeight = width * heightDivWidth;
@@ -150,7 +150,7 @@ public class ProtoPortalSide {
         return true;
     }
 
-    public void placeCursor(Vec3 pos) {
+    public void placeCursor(Vector3d pos) {
         if (rightBottom == null) {
             rightBottom = pos;
         }
@@ -165,8 +165,8 @@ public class ProtoPortalSide {
     public UnilateralPortalState toUnilateralPortalState() {
         Validate.isTrue(isComplete());
 
-        Vec3 horizontalAxis = getHorizontalAxis();
-        Vec3 verticalAxis = getVerticalAxis();
+        Vector3d horizontalAxis = getHorizontalAxis();
+        Vector3d verticalAxis = getVerticalAxis();
 
         return new UnilateralPortalState(
             dimension,

@@ -10,8 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -92,7 +92,7 @@ public class DimEntryWidget extends ContainerObjectSelectionList.Entry<DimEntryW
         boolean bl,
         float delta
     ) {
-        Minecraft client = Minecraft.getInstance();
+        Minecraft client = Minecraft.getMinecraft();
 
         guiGraphics.drawString(
             client.font, dimensionName.getString(),
@@ -114,7 +114,7 @@ public class DimEntryWidget extends ContainerObjectSelectionList.Entry<DimEntryW
 
             if (entry != null && entry.flipped) {
                 guiGraphics.pose().rotateAround(
-                    DQuaternion.rotationByDegrees(new Vec3(0, 0, 1), 180).toMcQuaternion(),
+                    DQuaternion.rotationByDegrees(new Vector3d(0, 0, 1), 180).toMcQuaternion(),
                     iconLen / 2.0f, iconLen / 2.0f, 0
                 );
             }

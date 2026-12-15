@@ -27,23 +27,23 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.NetherPortalBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.DataLayer;
-import net.minecraft.world.level.chunk.EmptyLevelChunk;
-import net.minecraft.world.level.entity.EntityTickList;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.item.Item;
+import net.minecraft.core.item.ItemStack;
+import net.minecraft.core.item.Items;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.LightLayer;
+import net.minecraft.core.world.biome.Biome;
+import net.minecraft.core.world.biome.Biomes;
+import net.minecraft.core.world.block.Block;
+import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.world.block.NetherPortalBlock;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.world.chunk.ChunkAccess;
+import net.minecraft.core.world.chunk.DataLayer;
+import net.minecraft.core.world.chunk.EmptyLevelChunk;
+import net.minecraft.core.world.entity.EntityTickList;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.CHelper;
 import qouteall.imm_ptl.core.ClientWorldLoader;
 import qouteall.imm_ptl.core.IPCGlobal;
@@ -179,7 +179,7 @@ public class ClientDebugCommand {
             .literal("get_player_colliding_portal_client")
             .executes(context -> {
                 Portal collidingPortal =
-                    ((IEEntity) Minecraft.getInstance().player).ip_getCollidingPortal();
+                    ((IEEntity) Minecraft.getMinecraft().player).ip_getCollidingPortal();
                 CHelper.printChat(
                     collidingPortal != null ? collidingPortal.toString() : "null"
                 );
@@ -219,14 +219,14 @@ public class ClientDebugCommand {
         builder = builder.then(ClientCommandManager
             .literal("vanilla_chunk_culling_enable")
             .executes(context -> {
-                Minecraft.getInstance().smartCull = true;
+                Minecraft.getMinecraft().smartCull = true;
                 return 0;
             })
         );
         builder = builder.then(ClientCommandManager
             .literal("vanilla_chunk_culling_disable")
             .executes(context -> {
-                Minecraft.getInstance().smartCull = false;
+                Minecraft.getMinecraft().smartCull = false;
                 return 0;
             })
         );
@@ -262,7 +262,7 @@ public class ClientDebugCommand {
         builder.then(ClientCommandManager
             .literal("check_client_light")
             .executes(context -> {
-                Minecraft client = Minecraft.getInstance();
+                Minecraft client = Minecraft.getMinecraft();
                 client.execute(() -> {
                     client.level.getChunkSource().getLightEngine().updateSectionStatus(
                         SectionPos.of(BlockPos.containing(client.player.position())),
@@ -275,7 +275,7 @@ public class ClientDebugCommand {
         builder.then(ClientCommandManager
             .literal("report_client_entities")
             .executes(context -> {
-                World world = Minecraft.getInstance().level;
+                World world = Minecraft.getMinecraft().level;
 
                 CHelper.printChat("client entity manager:");
 
@@ -335,7 +335,7 @@ public class ClientDebugCommand {
         builder.then(ClientCommandManager
             .literal("report_rebuild_status")
             .executes(context -> {
-                Minecraft.getInstance().execute(() -> {
+                Minecraft.getMinecraft().execute(() -> {
                     ClientWorldLoader.getClientWorlds().forEach((world) -> {
                         ImmPtlViewArea builtChunkStorage = (ImmPtlViewArea) ((IEWorldRenderer)
                             ClientWorldLoader.getWorldRenderer(world.dimension()))
@@ -353,8 +353,8 @@ public class ClientDebugCommand {
         builder.then(ClientCommandManager
             .literal("report_client_light_status")
             .executes(context -> {
-                Minecraft.getInstance().execute(() -> {
-                    LocalPlayer player = Minecraft.getInstance().player;
+                Minecraft.getMinecraft().execute(() -> {
+                    LocalPlayer player = Minecraft.getMinecraft().player;
                     DataLayer lightSection = player.level().getLightEngine().getLayerListener(LightLayer.BLOCK).getDataLayerData(
                         SectionPos.of(player.blockPosition())
                     );
@@ -391,9 +391,9 @@ public class ClientDebugCommand {
         builder.then(ClientCommandManager
             .literal("reload_world_renderer")
             .executes(context -> {
-                Minecraft.getInstance().execute(() -> {
+                Minecraft.getMinecraft().execute(() -> {
                     ClientWorldLoader.disposeRenderHelpers();
-                    Minecraft.getInstance().levelRenderer.allChanged();
+                    Minecraft.getMinecraft().levelRenderer.allChanged();
                 });
                 return 0;
             })
@@ -403,7 +403,7 @@ public class ClientDebugCommand {
             .literal("config")
             .executes(context -> {
                 // works without modmenu
-                Minecraft client = Minecraft.getInstance();
+                Minecraft client = Minecraft.getMinecraft();
 
                 IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.oneShotTask(() -> {
                     client.setScreen(IPConfigGUI.createClothConfigScreen(null));
@@ -445,8 +445,8 @@ public class ClientDebugCommand {
         builder.then(ClientCommandManager
             .literal("view_portal_data")
             .executes(context -> {
-                Minecraft client = Minecraft.getInstance();
-                Pair<Portal, Vec3> pair = PortalCommand.getPlayerPointingPortalRaw(
+                Minecraft client = Minecraft.getMinecraft();
+                Pair<Portal, Vector3d> pair = PortalCommand.getPlayerPointingPortalRaw(
                     client.player, 0, 50, true
                 ).orElse(null);
                 if (pair != null) {
@@ -487,7 +487,7 @@ public class ClientDebugCommand {
                                         Registries.DIMENSION,
                                         McHelper.newResourceLocation(dimId)
                                     );
-                                    Vec3 pos = new Vec3(x, y, z);
+                                    Vector3d pos = new Vector3d(x, y, z);
 
                                     ClientTeleportationManager.forceTeleportPlayer(
                                         dimKey, pos
@@ -760,7 +760,7 @@ public class ClientDebugCommand {
     private static int isClientChunkLoaded(CommandContext<FabricClientCommandSource> context) throws CommandSyntaxException {
         int chunkX = IntegerArgumentType.getInteger(context, "chunkX");
         int chunkZ = IntegerArgumentType.getInteger(context, "chunkZ");
-        RemoteCallables.reportClientChunkLoadStatus(Minecraft.getInstance().level.dimension(), chunkX, chunkZ);
+        RemoteCallables.reportClientChunkLoadStatus(Minecraft.getMinecraft().level.dimension(), chunkX, chunkZ);
         return 0;
     }
 
@@ -775,7 +775,7 @@ public class ClientDebugCommand {
         }
 
         public static void reportClientPlayerStatus() {
-            LocalPlayer playerSP = Minecraft.getInstance().player;
+            LocalPlayer playerSP = Minecraft.getMinecraft().player;
 
             CHelper.printChat(
                 String.format(
@@ -852,7 +852,7 @@ public class ClientDebugCommand {
         public static void serverToClient(
             String str, int integer, double doubleNum, ResourceLocation identifier,
             ResourceKey<World> dimension, ResourceKey<Biome> biomeKey,
-            BlockPos blockPos, Vec3 vec3d
+            BlockPos blockPos, Vector3d vec3d
         ) {
             Helper.log(str + integer + doubleNum + identifier + dimension + biomeKey + blockPos + vec3d);
         }
@@ -872,7 +872,7 @@ public class ClientDebugCommand {
     }
 
     private static void testRemoteProcedureCall(ServerPlayer player) {
-        Minecraft.getInstance().execute(() -> {
+        Minecraft.getMinecraft().execute(() -> {
             CompoundTag compoundTag = new CompoundTag();
             compoundTag.put("test", IntTag.valueOf(7));
             McRemoteProcedureCall.tellServerToInvoke(
@@ -895,7 +895,7 @@ public class ClientDebugCommand {
                 "string", 2, 3.5, McHelper.newResourceLocation("imm_ptl:oops"),
                 World.NETHER, Biomes.JUNGLE,
                 new BlockPos(3, 5, 4),
-                new Vec3(7, 4, 1)
+                new Vector3d(7, 4, 1)
             );
         });
     }

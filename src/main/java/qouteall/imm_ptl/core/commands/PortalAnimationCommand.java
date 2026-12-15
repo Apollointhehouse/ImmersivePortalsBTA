@@ -11,8 +11,8 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.imm_ptl.core.portal.PortalExtension;
 import qouteall.imm_ptl.core.portal.PortalState;
@@ -142,8 +142,8 @@ public class PortalAnimationCommand {
                     .then(Commands.argument("degreesPerTick", DoubleArgumentType.doubleArg())
                         .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
                             Entity rotationCenterEntity = EntityArgument.getEntity(context, "rotationCenterEntity");
-                            Vec3 rotationCenter = rotationCenterEntity.position();
-                            Vec3 axis = Vec3Argument.getVec3(context, "rotationAxis").normalize();
+                            Vector3d rotationCenter = rotationCenterEntity.position();
+                            Vector3d axis = Vec3Argument.getVec3(context, "rotationAxis").normalize();
                             double angularVelocity = DoubleArgumentType.getDouble(context, "degreesPerTick");
 
                             giveRotationAnimation(portal, rotationCenter, axis, angularVelocity);
@@ -158,8 +158,8 @@ public class PortalAnimationCommand {
 
         builder.then(Commands.literal("rotate_infinitely_random")
             .executes(context -> PortalCommand.processPortalTargetedCommand(context, portal -> {
-                Vec3 rotationCenter = context.getSource().getPosition();
-                Vec3 axis = new Vec3(
+                Vector3d rotationCenter = context.getSource().getPosition();
+                Vector3d axis = new Vector3d(
                     Math.random() - 0.5,
                     Math.random() - 0.5,
                     Math.random() - 0.5
@@ -180,8 +180,8 @@ public class PortalAnimationCommand {
                         .then(Commands.argument("degreesPerTick", DoubleArgumentType.doubleArg())
                             .executes(context -> {
                                 Collection<? extends Entity> portals = EntityArgument.getEntities(context, "portals");
-                                Vec3 rotationCenter = Vec3Argument.getVec3(context, "rotationCenter");
-                                Vec3 axis = Vec3Argument.getVec3(context, "axis").normalize();
+                                Vector3d rotationCenter = Vec3Argument.getVec3(context, "rotationCenter");
+                                Vector3d axis = Vec3Argument.getVec3(context, "axis").normalize();
                                 double angularVelocity = DoubleArgumentType.getDouble(context, "degreesPerTick");
 
                                 for (Entity entity : portals) {
@@ -217,8 +217,8 @@ public class PortalAnimationCommand {
                             .then(Commands.argument("duration", IntegerArgumentType.integer(1, 10000))
                                 .executes(context -> {
                                     Collection<? extends Entity> portals = EntityArgument.getEntities(context, "portals");
-                                    Vec3 rotationCenter = Vec3Argument.getVec3(context, "rotationCenter");
-                                    Vec3 axis = Vec3Argument.getVec3(context, "axis").normalize();
+                                    Vector3d rotationCenter = Vec3Argument.getVec3(context, "rotationCenter");
+                                    Vector3d axis = Vec3Argument.getVec3(context, "axis").normalize();
                                     double degrees = DoubleArgumentType.getDouble(context, "degrees");
                                     int duration = IntegerArgumentType.getInteger(context, "duration");
 
@@ -629,7 +629,7 @@ public class PortalAnimationCommand {
         context.getSource().sendSuccess(() -> getAnimationInfo(portal), false);
     }
 
-    private static void giveRotationAnimation(Portal portal, Vec3 rotationCenter, Vec3 axis, double angularVelocity) {
+    private static void giveRotationAnimation(Portal portal, Vector3d rotationCenter, Vector3d axis, double angularVelocity) {
         portal.addThisSideAnimationDriver(
             new RotationAnimation.Builder()
                 .setInitialOffset(portal.getOriginPos().subtract(rotationCenter))

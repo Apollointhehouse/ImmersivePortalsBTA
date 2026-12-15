@@ -3,7 +3,7 @@ package qouteall.imm_ptl.core.render;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.CHelper;
 import qouteall.imm_ptl.core.IPCGlobal;
@@ -24,56 +24,56 @@ public class FrustumCuller {
     private double camX;
     private double camY;
     private double camZ;
-    
+
     public FrustumCuller() {
     }
-    
+
     public void update(double cameraX, double cameraY, double cameraZ) {
         canDetermineInvisibleFunc = getCanDetermineInvisibleFunc(cameraX, cameraY, cameraZ);
         camX = cameraX;
         camY = cameraY;
         camZ = cameraZ;
     }
-    
+
     public boolean canDetermineInvisibleWithCameraCoord(
         float minX, float minY, float minZ, float maxX, float maxY, float maxZ
     ) {
         if (canDetermineInvisibleFunc == null) {
             return false;
         }
-        
+
         return canDetermineInvisibleFunc.test(
             minX, minY, minZ,
             maxX, maxY, maxZ
         );
     }
-    
+
     public boolean canDetermineInvisibleWithCameraCoord(
         double minX, double minY, double minZ, double maxX, double maxY, double maxZ
     ) {
         if (canDetermineInvisibleFunc == null) {
             return false;
         }
-        
+
         return canDetermineInvisibleFunc.test(
             (float) minX, (float) minY, (float) minZ,
             (float) maxX, (float) maxY, (float) maxZ
         );
     }
-    
+
     public boolean canDetermineInvisibleWithWorldCoord(
         double minX, double minY, double minZ, double maxX, double maxY, double maxZ
     ) {
         if (canDetermineInvisibleFunc == null) {
             return false;
         }
-        
+
         return canDetermineInvisibleWithCameraCoord(
             minX - camX, minY - camY, minZ - camZ,
             maxX - camX, maxY - camY, maxZ - camZ
         );
     }
-    
+
     private @Nullable BoxPredicateF getCanDetermineInvisibleFunc(
         double cameraX,
         double cameraY,
@@ -85,21 +85,21 @@ public class FrustumCuller {
         if (IrisInterface.invoker.isRenderingShadowMap()) {
             return null;
         }
-        
+
         if (PortalRendering.isRendering()) {
             Portal renderingPortal = PortalRendering.getRenderingPortal();
-            
+
             // do inner frustum culling
-            
+
             return renderingPortal.getPortalShape().getInnerFrustumCullingFunc(
-                renderingPortal, new Vec3(cameraX, cameraY, cameraZ)
+                renderingPortal, new Vector3d(cameraX, cameraY, cameraZ)
             );
         }
         else {
             if (!IPCGlobal.useSuperAdvancedFrustumCulling) {
                 return null;
             }
-            
+
             // don't do outer frustum culling when sodium is not present
             // in vanilla, it rebuilds visibility section list lazily
             // if the player moves but does not rotate camera, it won't update immediately
@@ -108,27 +108,27 @@ public class FrustumCuller {
             if (!SodiumInterface.invoker.isSodiumPresent()) {
                 return null;
             }
-            
+
             // do outer frustum culling
-            
+
             Portal portal = getCurrentNearestVisibleCullablePortal();
             if (portal != null) {
                 return portal.getPortalShape().getOuterFrustumCullingFunc(
-                    portal, new Vec3(cameraX, cameraY, cameraZ)
+                    portal, new Vector3d(cameraX, cameraY, cameraZ)
                 );
             }
         }
-        
+
         return null;
     }
-    
+
     @Nullable
     private static Portal getCurrentNearestVisibleCullablePortal() {
         if (TransformationManager.isIsometricView) {
             return null;
         }
-        
-        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+
+        Vector3d cameraPos = Minecraft.getMinecraft().gameRenderer.getMainCamera().getPosition();
         return CHelper.getClientNearbyPortals(16).filter(
             portal -> portal.isInFrontOfPortal(cameraPos)
         ).filter(
@@ -137,32 +137,32 @@ public class FrustumCuller {
             Comparator.comparingDouble(portal -> portal.getDistanceToNearestPointInPortal(cameraPos))
         ).orElse(null);
     }
-    
+
     // 2  1
     // 3  0
-    public static Vec3[] getRectPortalFourVerticesCounterClockwise(
+    public static Vector3d[] getRectPortalFourVerticesCounterClockwise(
         UnilateralPortalState thisSideState
     ) {
         double halfWidth = thisSideState.width() / 2;
         double halfHeight = thisSideState.height() / 2;
-        return new Vec3[]{
+        return new Vector3d[]{
             thisSideState.transformLocalToGlobal(halfWidth, -halfHeight, 0),
             thisSideState.transformLocalToGlobal(halfWidth, halfHeight, 0),
             thisSideState.transformLocalToGlobal(-halfWidth, halfHeight, 0),
             thisSideState.transformLocalToGlobal(-halfWidth, -halfHeight, 0)
         };
     }
-    
+
     public static Frustum4Planes getFrustumPlanesFromFourVerticesCounterClockwise(
-        Vec3[] vertices
+        Vector3d[] vertices
     ) {
         // 2  1
         // 3  0
-        Vec3 normal0 = vertices[1].cross(vertices[0]).normalize();
-        Vec3 normal1 = vertices[2].cross(vertices[1]).normalize();
-        Vec3 normal2 = vertices[3].cross(vertices[2]).normalize();
-        Vec3 normal3 = vertices[0].cross(vertices[3]).normalize();
-        
+        Vector3d normal0 = vertices[1].cross(vertices[0]).normalize();
+        Vector3d normal1 = vertices[2].cross(vertices[1]).normalize();
+        Vector3d normal2 = vertices[3].cross(vertices[2]).normalize();
+        Vector3d normal3 = vertices[0].cross(vertices[3]).normalize();
+
         // assume that the plane origin is in the coordinate origin, so W is 0
         return new Frustum4Planes(
             (float) normal0.x, (float) normal0.y, (float) normal0.z, 0,
@@ -171,61 +171,61 @@ public class FrustumCuller {
             (float) normal3.x, (float) normal3.y, (float) normal3.z, 0
         );
     }
-    
+
     // the frustum culling func returning true means culled
     public static BoxPredicateF getFlatPortalInnerFrustumCullingFunc(
-        Portal portal, Vec3 cameraPos
+        Portal portal, Vector3d cameraPos
     ) {
-        Vec3[] v = getRectPortalFourVerticesCounterClockwise(portal.getThisSideState());
-        
+        Vector3d[] v = getRectPortalFourVerticesCounterClockwise(portal.getThisSideState());
+
         // 2  1
         // 3  0
-        Vec3[] vTransformed = new Vec3[]{
+        Vector3d[] vTransformed = new Vector3d[]{
             portal.transformPoint(v[0]).subtract(cameraPos),
             portal.transformPoint(v[1]).subtract(cameraPos),
             portal.transformPoint(v[2]).subtract(cameraPos),
             portal.transformPoint(v[3]).subtract(cameraPos)
         };
-        
+
         if (portal instanceof Mirror) {
             // flip for mirror
-            vTransformed = new Vec3[]{
+            vTransformed = new Vector3d[]{
                 vTransformed[3], vTransformed[2], vTransformed[1], vTransformed[0]
             };
         }
-        
+
         Frustum4Planes fourPlanes =
             getFrustumPlanesFromFourVerticesCounterClockwise(vTransformed);
-        
+
         // to cull out, it must be fully outside portal frustum
         return fourPlanes::isFullyOutside;
     }
-    
+
     // the frustum culling func returning true means culled
     public static BoxPredicateF getFlatPortalOuterFrustumCullingFunc(
-        Portal portal, Vec3 cameraPos
+        Portal portal, Vector3d cameraPos
     ) {
-        Vec3[] v = getRectPortalFourVerticesCounterClockwise(portal.getThisSideState());
-        
-        Vec3[] vTransformed = new Vec3[]{
+        Vector3d[] v = getRectPortalFourVerticesCounterClockwise(portal.getThisSideState());
+
+        Vector3d[] vTransformed = new Vector3d[]{
             v[0].subtract(cameraPos),
             v[1].subtract(cameraPos),
             v[2].subtract(cameraPos),
             v[3].subtract(cameraPos)
         };
-        
+
         Frustum4Planes fourPlanes =
             getFrustumPlanesFromFourVerticesCounterClockwise(vTransformed);
-        
+
         Plane portalPlane = new Plane(
             portal.getOriginPos().subtract(cameraPos), portal.getNormal()
         );
-        
+
         float portalPlaneX = (float) portalPlane.getEquationX();
         float portalPlaneY = (float) portalPlane.getEquationY();
         float portalPlaneZ = (float) portalPlane.getEquationZ();
         float portalPlaneW = (float) portalPlane.getEquationW();
-        
+
         // to cull out, it must be fully behind portal plane
         // and inside portal frustum
         return (float minX, float minY, float minZ, float maxX, float maxY, float maxZ) -> {
@@ -239,7 +239,7 @@ public class FrustumCuller {
             return a && b;
         };
     }
-    
+
     // (p - origin) * normal > 0
     // p * normal - origin * normal > 0
     // planeX * x + planeY * y + planeZ * z + planeW > 0
@@ -251,10 +251,10 @@ public class FrustumCuller {
         float testingBoxX = planeX > 0 ? minX : maxX;
         float testingBoxY = planeY > 0 ? minY : maxY;
         float testingBoxZ = planeZ > 0 ? minZ : maxZ;
-        
+
         return testingBoxX * planeX + testingBoxY * planeY + testingBoxZ * planeZ + planeW > 0;
     }
-    
+
     public static boolean isFullyBehindPlane(
         float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
         float planeX, float planeY, float planeZ, float planeW
@@ -262,10 +262,10 @@ public class FrustumCuller {
         float testingBoxX = planeX > 0 ? maxX : minX;
         float testingBoxY = planeY > 0 ? maxY : minY;
         float testingBoxZ = planeZ > 0 ? maxZ : minZ;
-        
+
         return testingBoxX * planeX + testingBoxY * planeY + testingBoxZ * planeZ + planeW < 0;
     }
-    
+
     public record Frustum4Planes(
         float p0X, float p0Y, float p0Z, float p0W,
         float p1X, float p1Y, float p1Z, float p1W,
@@ -289,7 +289,7 @@ public class FrustumCuller {
                 p3X, p3Y, p3Z, p3W
             );
         }
-        
+
         public boolean isFullyInside(
             float minX, float minY, float minZ, float maxX, float maxY, float maxZ
         ) {
@@ -308,15 +308,15 @@ public class FrustumCuller {
             );
         }
     }
-    
-    
+
+
     @Deprecated
     public static enum BatchTestResult {
         all_true,
         all_false,
         both
     }
-    
+
     @Deprecated
     public static BatchTestResult testBoxTwoVertices(
         double minX, double minY, double minZ,
@@ -330,7 +330,7 @@ public class FrustumCuller {
         double p2x;
         double p2y;
         double p2z;
-        
+
         if (planeNormalX > 0) {
             p1x = minX;
             p2x = maxX;
@@ -339,7 +339,7 @@ public class FrustumCuller {
             p1x = maxX;
             p2x = minX;
         }
-        
+
         if (planeNormalY > 0) {
             p1y = minY;
             p2y = maxY;
@@ -348,7 +348,7 @@ public class FrustumCuller {
             p1y = maxY;
             p2y = minY;
         }
-        
+
         if (planeNormalZ > 0) {
             p1z = minZ;
             p2z = maxZ;
@@ -357,33 +357,33 @@ public class FrustumCuller {
             p1z = maxZ;
             p2z = minZ;
         }
-        
+
         boolean r1 = isInFrontOf(
             p1x - planePosX, p1y - planePosY, p1z - planePosZ,
             planeNormalX, planeNormalY, planeNormalZ
         );
-        
+
         boolean r2 = isInFrontOf(
             p2x - planePosX, p2y - planePosY, p2z - planePosZ,
             planeNormalX, planeNormalY, planeNormalZ
         );
-        
+
         if (r1 && r2) {
             return BatchTestResult.all_true;
         }
-        
+
         if ((!r1) && (!r2)) {
             return BatchTestResult.all_false;
         }
-        
+
         return BatchTestResult.both;
     }
-    
+
     @Deprecated
     public static BatchTestResult testBoxTwoVertices(
         double minX, double minY, double minZ,
         double maxX, double maxY, double maxZ,
-        Vec3 planeNormal
+        Vector3d planeNormal
     ) {
         return testBoxTwoVertices(
             minX, minY, minZ, maxX, maxY, maxZ,
@@ -391,7 +391,7 @@ public class FrustumCuller {
             0, 0, 0
         );
     }
-    
+
     @Deprecated
     private static boolean isInFrontOf(
         double x, double y, double z,

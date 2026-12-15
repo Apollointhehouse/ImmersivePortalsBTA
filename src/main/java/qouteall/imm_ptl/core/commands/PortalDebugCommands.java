@@ -28,18 +28,18 @@ import net.minecraft.server.level.Ticket;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.SortedArraySet;
 import net.minecraft.util.profiling.ActiveProfiler;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.EmptyLevelChunk;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.entity.LevelEntityGetter;
-import net.minecraft.world.level.entity.PersistentEntitySectionManager;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.biome.Biome;
+import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.world.chunk.EmptyLevelChunk;
+import net.minecraft.core.world.chunk.LevelChunk;
+import net.minecraft.core.world.entity.LevelEntityGetter;
+import net.minecraft.core.world.entity.PersistentEntitySectionManager;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.CHelper;
@@ -136,9 +136,9 @@ public class PortalDebugCommands {
             .executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
 
-                Vec3 pos = player.position();
+                Vector3d pos = player.position();
 
-                Vec3 newPos = new Vec3(
+                Vector3d newPos = new Vector3d(
                     Math.round(pos.x * 2) / 2.0,
                     Math.round(pos.y * 2) / 2.0,
                     Math.round(pos.z * 2) / 2.0
@@ -210,7 +210,7 @@ public class PortalDebugCommands {
                 .executes(context -> {
                     double v = DoubleArgumentType.getDouble(context, "v");
                     ServerPlayer player = context.getSource().getPlayer();
-                    Vec3 vec = player.getViewVector(1).scale(v / 20.0d);
+                    Vector3d vec = player.getViewVector(1).scale(v / 20.0d);
                     McRemoteProcedureCall.tellClientToInvoke(
                         context.getSource().getPlayerOrException(),
                         "qouteall.imm_ptl.core.commands.PortalCommand.RemoteCallables.clientAccelerate",
@@ -227,7 +227,7 @@ public class PortalDebugCommands {
             .then(Commands
                 .argument("vec", Vec3Argument.vec3(false))
                 .executes(context -> {
-                    Vec3 vec = Vec3Argument.getVec3(context, "vec");
+                    Vector3d vec = Vec3Argument.getVec3(context, "vec");
                     McRemoteProcedureCall.tellClientToInvoke(
                         context.getSource().getPlayerOrException(),
                         "qouteall.imm_ptl.core.commands.PortalCommand.RemoteCallables.clientAccelerate",
@@ -786,7 +786,7 @@ public class PortalDebugCommands {
             }
         }
         poses.sort(Comparator.comparingDouble(c ->
-            Vec3.atLowerCornerOf(center.getWorldPosition()).distanceTo(Vec3.atLowerCornerOf(c.getWorldPosition()))
+            Vector3d.atLowerCornerOf(center.getWorldPosition()).distanceTo(Vector3d.atLowerCornerOf(c.getWorldPosition()))
         ));
 
         ServerTaskList.of(world.getServer()).addTask(MyTaskList.chainTasks(

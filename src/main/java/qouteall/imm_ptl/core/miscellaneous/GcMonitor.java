@@ -28,29 +28,29 @@ import java.util.WeakHashMap;
 // so I can only roughly measure it.
 public class GcMonitor {
     private static boolean memoryNotEnough = false;
-    
+
     private static final WeakHashMap<GarbageCollectorMXBean, Long> lastCollectCount =
         new WeakHashMap<>();
-    
+
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     private static final CountDownInt MESSAGE_LIMIT = new CountDownInt(3);
     private static final CountDownInt LOG_LIMIT = new CountDownInt(3);
-    
+
     private static long lastUpdateTime = 0;
     private static long lastLongPauseTime = 0;
-    
+
     public static final String LINK = "https://filmora.wondershare.com/game-recording/how-to-allocate-more-ram-to-minecraft.html";
-    
+
     @Environment(EnvType.CLIENT)
     public static void initClient() {
         IPGlobal.PRE_GAME_RENDER_EVENT.register(GcMonitor::update);
-        
+
         long maxMemory = Runtime.getRuntime().maxMemory();
         long maxMemoryMB = PortalDebugCommands.toMiB(maxMemory);
         if (maxMemoryMB <= 2048) {
             IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.withDelayCondition(
-                () -> Minecraft.getInstance().level == null,
+                () -> Minecraft.getMinecraft().level == null,
                 MyTaskList.oneShotTask(() -> {
                     if (IPConfig.getConfig().shouldDisplayWarning("low_max_memory")) {
                         CHelper.printChat(
@@ -66,7 +66,7 @@ public class GcMonitor {
             ));
         }
     }
-    
+
     public static void initCommon() {
         ServerTickEvents.END_SERVER_TICK.register((server) -> {
             if (server.isDedicatedServer()) {
@@ -74,57 +74,57 @@ public class GcMonitor {
             }
         });
     }
-    
+
     private static void update() {
         double longPauseThresholdSeconds = 0.3;
         if (PortalDebugCommands.toMiB(Runtime.getRuntime().maxMemory()) < 2049) {
             // if only allocated 2048 MB, be more sensitive
             longPauseThresholdSeconds = 0.1;
         }
-        
+
         long currTime = System.nanoTime();
         if (currTime - lastUpdateTime > Helper.secondToNano(longPauseThresholdSeconds)) {
             lastLongPauseTime = currTime;
         }
         lastUpdateTime = currTime;
-        
+
         for (GarbageCollectorMXBean garbageCollectorMXBean : ManagementFactory.getGarbageCollectorMXBeans()) {
             long currCount = garbageCollectorMXBean.getCollectionCount();
-            
+
             Long lastCount = lastCollectCount.get(garbageCollectorMXBean);
             lastCollectCount.put(garbageCollectorMXBean, currCount);
-            
+
             if (lastCount != null) {
                 if (lastCount != currCount) {
                     check();
                 }
             }
         }
-        
+
     }
-    
+
     private static void check() {
         long maxMemory = Runtime.getRuntime().maxMemory();
         long totalMemory = Runtime.getRuntime().totalMemory();
         long freeMemory = Runtime.getRuntime().freeMemory();
         long usedMemory = totalMemory - freeMemory;
-        
+
         double usage = ((double) usedMemory) / maxMemory;
-        
+
         double timeFromLongPause = System.nanoTime() - lastLongPauseTime;
-        
+
         if (PortalDebugCommands.toMiB(maxMemory - usedMemory) < 300 && timeFromLongPause < Helper.secondToNano(2)) {
             if (memoryNotEnough) {
                 // show message the second time
-                
+
                 if (!O_O.isDedicatedServer()) {
                     informMemoryNotEnoughClient();
                 }
             }
-            
+
             if (LOG_LIMIT.tryDecrement()) {
                 // When using ZGC, the memory usage amount is decreased with a delay
-                
+
                 LOGGER.warn(String.format(
                     """
                     Memory seems not enough. Try to Shrink loading distance or allocate more memory.
@@ -134,22 +134,22 @@ public class GcMonitor {
                     usedMemory * 100L / maxMemory,
                     PortalDebugCommands.toMiB(usedMemory), PortalDebugCommands.toMiB(maxMemory)
                 ));
-                
+
                 if (LOG_LIMIT.isZero()) {
                     LOGGER.info("Memory warning logging reached limit.");
                 }
             }
-            
+
             memoryNotEnough = true;
         }
         else {
             memoryNotEnough = false;
         }
     }
-    
+
     @Environment(EnvType.CLIENT)
     private static void informMemoryNotEnoughClient() {
-        Minecraft client = Minecraft.getInstance();
+        Minecraft client = Minecraft.getMinecraft();
         if (client.player != null) {
             if (client.player.tickCount > 40) {
                 if (MESSAGE_LIMIT.tryDecrement()) {
@@ -162,7 +162,7 @@ public class GcMonitor {
             }
         }
     }
-    
+
     public static boolean isMemoryNotEnough() {
         return memoryNotEnough;
     }

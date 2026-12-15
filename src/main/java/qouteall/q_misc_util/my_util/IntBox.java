@@ -4,8 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import qouteall.q_misc_util.Helper;
@@ -17,15 +17,15 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public class IntBox {
-    
+
     public final BlockPos l;
     public final BlockPos h;
-    
+
     public IntBox(BlockPos l, BlockPos h) {
         this.l = Helper.min(l, h);
         this.h = Helper.max(l, h);
     }
-    
+
     public static IntBox fromBasePointAndSize(
         BlockPos basePoint, BlockPos areaSize
     ) {
@@ -34,21 +34,21 @@ public class IntBox {
             basePoint.offset(areaSize).offset(-1, -1, -1)
         );
     }
-    
+
     // Note the offset is one-block shorter than size
     public static IntBox fromPosAndOffset(
         BlockPos pos, BlockPos offset
     ) {
         return new IntBox(pos, pos.offset(offset));
     }
-    
+
     public IntBox expandOrShrink(Vec3i offset) {
         return new IntBox(
             l.subtract(offset),
             h.offset(offset)
         );
     }
-    
+
     public IntBox getExpanded(Direction.Axis axis, int n) {
         return expandOrShrink(
             Helper.scale(
@@ -59,7 +59,7 @@ public class IntBox {
             )
         );
     }
-    
+
     public IntBox getExpanded(Direction direction, int n) {
         if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
             return new IntBox(
@@ -74,7 +74,7 @@ public class IntBox {
             );
         }
     }
-    
+
     public Stream<BlockPos> stream() {
         return IntStream.range(l.getX(), h.getX() + 1).boxed().flatMap(
             x -> IntStream.range(l.getY(), h.getY() + 1).boxed().flatMap(
@@ -84,21 +84,21 @@ public class IntBox {
             )
         );
     }
-    
+
     //it will get only one mutable block pos object
     //don't store its reference. store its copy
     public Stream<BlockPos> fastStream() {
         return BlockPos.betweenClosedStream(l, h);
     }
-    
+
     public BlockPos getSize() {
         return h.offset(1, 1, 1).subtract(l);
     }
-    
+
     public BlockPos getDiagonalOffset() {
         return h.subtract(l);
     }
-    
+
     public IntBox getSurfaceLayer(
         Direction.Axis axis,
         Direction.AxisDirection axisDirection
@@ -112,7 +112,7 @@ public class IntBox {
                     (axis == Direction.Axis.Z ? l : h).getZ()
                 )
             );
-            
+
             return result;
         }
         else {
@@ -124,11 +124,11 @@ public class IntBox {
                 ),
                 h
             );
-            
+
             return result;
         }
     }
-    
+
     public IntBox getSurfaceLayer(
         Direction facing
     ) {
@@ -137,7 +137,7 @@ public class IntBox {
             facing.getAxisDirection()
         );
     }
-    
+
     @Nullable
     public static IntBox getIntersect(
         IntBox a,
@@ -145,7 +145,7 @@ public class IntBox {
     ) {
         BlockPos l = Helper.max(a.l, b.l);
         BlockPos h = Helper.min(a.h, b.h);
-        
+
         if (l.getX() > h.getX()) {
             return null;
         }
@@ -155,10 +155,10 @@ public class IntBox {
         if (l.getZ() > h.getZ()) {
             return null;
         }
-        
+
         return new IntBox(l, h);
     }
-    
+
     public IntBox map(
         Function<BlockPos, BlockPos> func1,
         Function<BlockPos, BlockPos> func2
@@ -168,19 +168,19 @@ public class IntBox {
             func2.apply(h)
         );
     }
-    
+
     public BlockPos getCenter() {
         return Helper.divide(l.offset(h), 2);
     }
-    
-    public Vec3 getCenterVec() {
-        return new Vec3(
+
+    public Vector3d getCenterVec() {
+        return new Vector3d(
             (l.getX() + h.getX() + 1) / 2.0,
             (l.getY() + h.getY() + 1) / 2.0,
             (l.getZ() + h.getZ() + 1) / 2.0
         );
     }
-    
+
     public IntBox getAdjusted(
         int dxa, int dya, int dza,
         int dxb, int dyb, int dzb
@@ -190,7 +190,7 @@ public class IntBox {
             h.offset(dxb, dyb, dzb)
         );
     }
-    
+
     public Stream<BlockPos> forSixSurfaces(
         Function<Stream<IntBox>, Stream<IntBox>> mapper
     ) {
@@ -217,21 +217,21 @@ public class IntBox {
                 -1, 0, -1
             )
         };
-        
+
         return mapper.apply(
             Arrays.stream(array).filter(intBox -> true)
         ).flatMap(
             IntBox::stream
         );
     }
-    
+
     public IntBox getMoved(Vec3i offset) {
         return new IntBox(
             l.offset(offset),
             h.offset(offset)
         );
     }
-    
+
     public static IntBox getContainingBox(
         IntBox box1,
         IntBox box2
@@ -247,7 +247,7 @@ public class IntBox {
             )
         );
     }
-    
+
     public IntBox getSubBoxInCenter(BlockPos subBoxSize) {
         BlockPos thisSize = getSize();
         Validate.isTrue(thisSize.getX() >= subBoxSize.getX());
@@ -255,7 +255,7 @@ public class IntBox {
         Validate.isTrue(thisSize.getZ() >= subBoxSize.getZ());
         return fromBasePointAndSize(Helper.divide(thisSize.subtract(subBoxSize), 2).offset(l), subBoxSize);
     }
-    
+
     public BlockPos[] getEightVertices() {
         return new BlockPos[]{
             new BlockPos(l.getX(), l.getY(), l.getZ()),
@@ -268,7 +268,7 @@ public class IntBox {
             new BlockPos(h.getX(), h.getY(), h.getZ())
         };
     }
-    
+
     public AABB toRealNumberBox() {
         return new AABB(
             l.getX(),
@@ -279,7 +279,7 @@ public class IntBox {
             h.getZ() + 1
         );
     }
-    
+
     public static IntBox fromRealNumberBox(AABB aabb) {
         int minX = (int) Math.floor(aabb.minX + 0.00001); // add 0.00001 to avoid -1.00000001 become -2
         int minY = (int) Math.floor(aabb.minY + 0.00001);
@@ -291,13 +291,13 @@ public class IntBox {
             new BlockPos(minX, minY, minZ), new BlockPos(maxX - 1, maxY - 1, maxZ - 1)
         );
     }
-    
+
     public IntBox getExpanded(BlockPos newPoint) {
         return new IntBox(
             Helper.min(l, newPoint), Helper.max(h, newPoint)
         );
     }
-    
+
     public boolean contains(BlockPos pos) {
         return pos.getX() >= l.getX() &&
             pos.getX() <= h.getX() &&
@@ -306,15 +306,15 @@ public class IntBox {
             pos.getZ() >= l.getZ() &&
             pos.getZ() <= h.getZ();
     }
-    
+
     public boolean contains(IntBox box) {
         return contains(box.l) && contains(box.h);
     }
-    
+
     public BlockPos selectCoordinateFromBox(boolean high) {
         return high ? h : l;
     }
-    
+
     public IntBox[] get12Edges() {
         return new IntBox[]{
             new IntBox(
@@ -333,7 +333,7 @@ public class IntBox {
                 selectCoordinateFromBox(true, true, false),
                 selectCoordinateFromBox(true, true, true)
             ),
-            
+
             new IntBox(
                 selectCoordinateFromBox(false, false, false),
                 selectCoordinateFromBox(false, true, false)
@@ -350,7 +350,7 @@ public class IntBox {
                 selectCoordinateFromBox(true, false, true),
                 selectCoordinateFromBox(true, true, true)
             ),
-            
+
             new IntBox(
                 selectCoordinateFromBox(false, false, false),
                 selectCoordinateFromBox(true, false, false)
@@ -369,7 +369,7 @@ public class IntBox {
             )
         };
     }
-    
+
     public BlockPos selectCoordinateFromBox(boolean xUp, boolean yUp, boolean zUp) {
         return new BlockPos(
             selectCoordinateFromBox(xUp).getX(),
@@ -377,7 +377,7 @@ public class IntBox {
             selectCoordinateFromBox(zUp).getZ()
         );
     }
-    
+
     public static IntBox getBoxByPosAndSignedSize(
         BlockPos basePos,
         BlockPos signedSize
@@ -391,7 +391,7 @@ public class IntBox {
             )
         );
     }
-    
+
     private static int getEndCoordWithSignedSize(int base, int signedSize) {
         if (signedSize > 0) {
             return base + signedSize - 1;
@@ -403,31 +403,31 @@ public class IntBox {
             throw new IllegalArgumentException("Signed size cannot be zero");
         }
     }
-    
+
     public boolean isOnSurface(BlockPos pos) {
         boolean xOnEnd = pos.getX() == l.getX() || pos.getX() == h.getX();
         boolean yOnEnd = pos.getY() == l.getY() || pos.getY() == h.getY();
         boolean zOnEnd = pos.getZ() == l.getZ() || pos.getZ() == h.getZ();
-        
+
         return xOnEnd || yOnEnd || zOnEnd;
     }
-    
+
     public boolean isOnEdge(BlockPos pos) {
         boolean xOnEnd = pos.getX() == l.getX() || pos.getX() == h.getX();
         boolean yOnEnd = pos.getY() == l.getY() || pos.getY() == h.getY();
         boolean zOnEnd = pos.getZ() == l.getZ() || pos.getZ() == h.getZ();
-        
+
         return (xOnEnd && yOnEnd) || (yOnEnd && zOnEnd) || (zOnEnd && xOnEnd);
     }
-    
+
     public boolean isOnVertex(BlockPos pos) {
         boolean xOnEnd = pos.getX() == l.getX() || pos.getX() == h.getX();
         boolean yOnEnd = pos.getY() == l.getY() || pos.getY() == h.getY();
         boolean zOnEnd = pos.getZ() == l.getZ() || pos.getZ() == h.getZ();
-        
+
         return xOnEnd && yOnEnd && zOnEnd;
     }
-    
+
     /**
      * Move the inner box to be inside this box
      */
@@ -444,10 +444,10 @@ public class IntBox {
             l.getZ(), h.getZ(),
             innerBox.l.getZ(), innerBox.h.getZ()
         );
-        
+
         return innerBox.getMoved(new BlockPos(offsetX, offsetY, offsetZ));
     }
-    
+
     public static int getOffsetForConfiningIntegerRange(
         int outerRangeStart,
         int outerRangeEnd, // inclusive
@@ -456,18 +456,18 @@ public class IntBox {
     ) {
         int outerRangeSize = outerRangeEnd - outerRangeStart + 1;
         int innerRangeSize = innerRangeEnd - innerRangeStart + 1;
-        
+
         Validate.isTrue(
             outerRangeSize >= innerRangeSize,
             "cannot confine range (%d %d) to (%d %d)",
             innerRangeStart, innerRangeEnd, outerRangeStart, outerRangeEnd
         );
-        
+
         // if it's already inside, no need to move
         if (innerRangeStart >= outerRangeStart && innerRangeEnd <= outerRangeEnd) {
             return 0;
         }
-        
+
         if (innerRangeStart < outerRangeStart) {
             // move to right
             return outerRangeStart - innerRangeStart;
@@ -477,7 +477,7 @@ public class IntBox {
             return outerRangeEnd - innerRangeEnd;
         }
     }
-    
+
     public BlockPos getVertex(boolean xPosi, boolean yPosi, boolean zPosi) {
         return new BlockPos(
             xPosi ? h.getX() : l.getX(),
@@ -485,21 +485,21 @@ public class IntBox {
             zPosi ? h.getZ() : l.getZ()
         );
     }
-    
+
     public CompoundTag toTag() {
         CompoundTag tag = new CompoundTag();
-        
+
         tag.putInt("lX", l.getX());
         tag.putInt("lY", l.getY());
         tag.putInt("lZ", l.getZ());
-        
+
         tag.putInt("hX", h.getX());
         tag.putInt("hY", h.getY());
         tag.putInt("hZ", h.getZ());
-        
+
         return tag;
     }
-    
+
     public static IntBox fromTag(CompoundTag tag) {
         return new IntBox(
             new BlockPos(
@@ -514,7 +514,7 @@ public class IntBox {
             )
         );
     }
-    
+
     @Override
     public String toString() {
         return String.format(
@@ -523,7 +523,7 @@ public class IntBox {
             h.getX(), h.getY(), h.getZ()
         );
     }
-    
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -532,7 +532,7 @@ public class IntBox {
         return l.equals(intBox.l) &&
             h.equals(intBox.h);
     }
-    
+
     @Override
     public int hashCode() {
         return Objects.hash(l, h);

@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
+import net.minecraft.core.world.World;
 import org.apache.commons.lang3.Validate;
 import qouteall.imm_ptl.core.portal.global_portals.VerticalConnectingPortal;
 import qouteall.imm_ptl.peripheral.alternate_dimension.AlternateDimensions;
@@ -205,9 +205,9 @@ public class DimStackGuiController {
     }
 
     private void showConflictingAlert() {
-        Minecraft.getInstance().setScreen(new AlertScreen(
+        Minecraft.getMinecraft().setScreen(new AlertScreen(
             () -> {
-                Minecraft.getInstance().setScreen(view);
+                Minecraft.getMinecraft().setScreen(view);
             },
             Component.translatable("imm_ptl.conflicting_dim_stack")
                 .withStyle(ChatFormatting.RED),
@@ -247,9 +247,9 @@ public class DimStackGuiController {
         else {
             DimStackManagement.setDimStackPreset(model.getResult());
 
-            Minecraft.getInstance().setScreen(new AlertScreen(
+            Minecraft.getMinecraft().setScreen(new AlertScreen(
                 () -> {
-                    Minecraft.getInstance().setScreen(view);
+                    Minecraft.getMinecraft().setScreen(view);
                 },
                 Component.literal(""),
                 Component.translatable("imm_ptl.dim_stack_default_updated")

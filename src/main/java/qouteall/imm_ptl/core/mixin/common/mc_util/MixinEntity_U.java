@@ -1,6 +1,6 @@
 package qouteall.imm_ptl.core.mixin.common.mc_util;
 
-import net.minecraft.world.entity.Entity;
+import net.minecraft.core.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +21,7 @@ public class MixinEntity_U {
             ((IPEntityEventListenableEntity) this).ip_onEntityPositionUpdated();
         }
     }
-    
+
     @Inject(
         method = "Lnet/minecraft/world/entity/Entity;setRemoved(Lnet/minecraft/world/entity/Entity$RemovalReason;)V",
         at = @At("RETURN")

@@ -14,15 +14,15 @@ import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Tuple;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.InteractionHand;
+import net.minecraft.core.InteractionResult;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.item.ItemStack;
+import net.minecraft.core.world.ClipContext;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import net.minecraft.core.util.phys.BlockHitResult;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -78,8 +78,8 @@ public class BlockManipulationServer {
 
         double playerScale = ScaleUtils.computeBlockReachScale(player);
 
-        Vec3 pos = Vec3.atCenterOf(requestPos);
-        Vec3 playerPos = player.position();
+        Vector3d pos = Vector3d.atCenterOf(requestPos);
+        Vector3d playerPos = player.position();
         double distanceSquare = 6 * 6 * 4 * 4 * playerScale * playerScale;
         if (player.level().dimension() == dimension) {
             if (playerPos.distanceToSqr(pos) < distanceSquare) {
@@ -102,9 +102,9 @@ public class BlockManipulationServer {
         BlockHitResult blockHitResult
     ) {
         Direction side = blockHitResult.getDirection();
-        Vec3 sideVec = Vec3.atLowerCornerOf(side.getNormal());
+        Vector3d sideVec = Vector3d.atLowerCornerOf(side.getNormal());
         BlockPos hitPos = blockHitResult.getBlockPos();
-        Vec3 hitCenter = Vec3.atCenterOf(hitPos);
+        Vector3d hitCenter = Vector3d.atCenterOf(hitPos);
 
         List<Portal> globalPortals = GlobalPortalStorage.getGlobalPortals(world);
 
@@ -120,11 +120,11 @@ public class BlockManipulationServer {
             return new Tuple<>(blockHitResult, world.dimension());
         }
 
-        Vec3 newCenter = portal.transformPoint(hitCenter.add(sideVec.scale(0.501)));
+        Vector3d newCenter = portal.transformPoint(hitCenter.add(sideVec.scale(0.501)));
         BlockPos placingBlockPos = BlockPos.containing(newCenter);
 
         BlockHitResult newHitResult = new BlockHitResult(
-            Vec3.ZERO,
+            Vector3d.ZERO,
             side.getOpposite(),
             placingBlockPos,
             blockHitResult.isInside()

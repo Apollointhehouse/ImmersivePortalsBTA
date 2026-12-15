@@ -38,15 +38,15 @@ import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.Block;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.util.phys.AABB;
+import net.minecraft.core.util.phys.Vec2;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -608,11 +608,11 @@ public class PortalCommand {
                                 DoubleArgumentType.getDouble(context, "distance");
 
                             ServerPlayer player = context.getSource().getPlayerOrException();
-                            Vec3 viewVector = player.getLookAngle();
+                            Vector3d viewVector = player.getLookAngle();
                             Direction facing = Direction.getNearest(
                                 viewVector.x, viewVector.y, viewVector.z
                             );
-                            Vec3 offset = Vec3.atLowerCornerOf(facing.getNormal()).scale(distance);
+                            Vector3d offset = Vector3d.atLowerCornerOf(facing.getNormal()).scale(distance);
                             portal.setPos(
                                 portal.getX() + offset.x,
                                 portal.getY() + offset.y,
@@ -639,11 +639,11 @@ public class PortalCommand {
                                 DoubleArgumentType.getDouble(context, "distance");
 
                             ServerPlayer player = context.getSource().getPlayerOrException();
-                            Vec3 viewVector = player.getLookAngle();
+                            Vector3d viewVector = player.getLookAngle();
                             Direction facing = Direction.getNearest(
                                 viewVector.x, viewVector.y, viewVector.z
                             );
-                            Vec3 offset = Vec3.atLowerCornerOf(facing.getNormal()).scale(distance);
+                            Vector3d offset = Vector3d.atLowerCornerOf(facing.getNormal()).scale(distance);
 
                             portal.setDestination(portal.getDestPos().add(
                                 portal.transformLocalVecNonScale(offset)
@@ -787,7 +787,7 @@ public class PortalCommand {
                         World targetWorld =
                             DimensionArgument.getDimension(context, "dim");
 
-                        Vec3 pos = Vec3Argument.getVec3(context, "pos");
+                        Vector3d pos = Vec3Argument.getVec3(context, "pos");
 
                         if (targetWorld == portal.level()) {
                             portal.setOriginPos(pos);
@@ -843,9 +843,9 @@ public class PortalCommand {
         builder.then(Commands.literal("relatively_move_portal")
             .then(Commands.argument("offset", Vec3Argument.vec3(false))
                 .executes(context -> processPortalTargetedCommand(context, portal -> {
-                    Vec3 offset = Vec3Argument.getVec3(context, "offset");
+                    Vector3d offset = Vec3Argument.getVec3(context, "offset");
 
-                    Vec3 offsetTransformed = portal.transformLocalVec(offset);
+                    Vector3d offsetTransformed = portal.transformLocalVec(offset);
 
                     portal.setOriginPos(
                         portal.getOriginPos().add(offsetTransformed)
@@ -858,7 +858,7 @@ public class PortalCommand {
         builder.then(Commands.literal("relatively_move_portal_destination")
             .then(Commands.argument("offset", Vec3Argument.vec3(false))
                 .executes(context -> processPortalTargetedCommand(context, portal -> {
-                    Vec3 offset = Vec3Argument.getVec3(context, "offset");
+                    Vector3d offset = Vec3Argument.getVec3(context, "offset");
                     portal.setDestination(
                         portal.getDestPos().add(
                             portal.transformLocalVec(portal.getAxisW()).scale(offset.x)
@@ -1134,7 +1134,7 @@ public class PortalCommand {
                     .executes(context -> processPortalTargetedCommand(
                         context,
                         portal -> {
-                            Vec3 rotatingAxis = Vec3Argument.getVec3(
+                            Vector3d rotatingAxis = Vec3Argument.getVec3(
                                 context, "rotatingAxis"
                             ).normalize();
 
@@ -1151,7 +1151,7 @@ public class PortalCommand {
                     .executes(context -> processPortalTargetedCommand(
                         context,
                         portal -> {
-                            doInvokeRotationCommandWithAngleArgument(func, context, portal, new Vec3(1, 0, 0));
+                            doInvokeRotationCommandWithAngleArgument(func, context, portal, new Vector3d(1, 0, 0));
                         }
                     ))
                 )
@@ -1161,7 +1161,7 @@ public class PortalCommand {
                     .executes(context -> processPortalTargetedCommand(
                         context,
                         portal -> {
-                            doInvokeRotationCommandWithAngleArgument(func, context, portal, new Vec3(0, 1, 0));
+                            doInvokeRotationCommandWithAngleArgument(func, context, portal, new Vector3d(0, 1, 0));
                         }
                     ))
                 )
@@ -1171,7 +1171,7 @@ public class PortalCommand {
                     .executes(context -> processPortalTargetedCommand(
                         context,
                         portal -> {
-                            doInvokeRotationCommandWithAngleArgument(func, context, portal, new Vec3(0, 0, 1));
+                            doInvokeRotationCommandWithAngleArgument(func, context, portal, new Vector3d(0, 0, 1));
                         }
                     ))
                 )
@@ -1179,7 +1179,7 @@ public class PortalCommand {
         );
     }
 
-    private static void doInvokeRotationCommandWithAngleArgument(BiConsumer<Portal, DQuaternion> func, CommandContext<CommandSourceStack> context, Portal portal, Vec3 rotatingAxis) {
+    private static void doInvokeRotationCommandWithAngleArgument(BiConsumer<Portal, DQuaternion> func, CommandContext<CommandSourceStack> context, Portal portal, Vector3d rotatingAxis) {
         sendEditBiWayPortalWarning(context, portal);
 
         double angleDegrees =
@@ -1250,10 +1250,10 @@ public class PortalCommand {
         portal.setWidth(width);
         portal.setHeight(height);
 
-        Vec3 normal = fromEntity.getViewVector(1);
-        Vec3 rightVec = getRightVec(fromEntity);
+        Vector3d normal = fromEntity.getViewVector(1);
+        Vector3d rightVec = getRightVec(fromEntity);
 
-        Vec3 axisH = rightVec.cross(normal).normalize();
+        Vector3d axisH = rightVec.cross(normal).normalize();
 
         portal.setAxisW(rightVec);
         portal.setAxisH(axisH);
@@ -1290,7 +1290,7 @@ public class PortalCommand {
             )
             .then(Commands.argument("dest", Vec3Argument.vec3())
                 .executes(context -> {
-                    Vec3 dest = Vec3Argument.getVec3(context, "dest");
+                    Vector3d dest = Vec3Argument.getVec3(context, "dest");
                     ServerPlayer player = context.getSource().getPlayerOrException();
 
                     ServerTeleportationManager.of(context.getSource().getServer()).forceTeleportPlayer(
@@ -1317,7 +1317,7 @@ public class PortalCommand {
                             context,
                             "dim"
                         ).dimension();
-                        Vec3 dest = Vec3Argument.getVec3(context, "dest");
+                        Vector3d dest = Vec3Argument.getVec3(context, "dest");
 
                         ServerTeleportationManager.of(context.getSource().getServer()).forceTeleportPlayer(
                             context.getSource().getPlayerOrException(),
@@ -1370,7 +1370,7 @@ public class PortalCommand {
                     .executes(context -> {
                         Collection<? extends Entity> entities =
                             EntityArgument.getEntities(context, "from");
-                        Vec3 dest = Vec3Argument.getVec3(context, "dest");
+                        Vector3d dest = Vec3Argument.getVec3(context, "dest");
 
                         int numTeleported = teleport(
                             entities,
@@ -1399,7 +1399,7 @@ public class PortalCommand {
                                 context,
                                 "dim"
                             ).dimension();
-                            Vec3 dest = Vec3Argument.getVec3(context, "dest");
+                            Vector3d dest = Vec3Argument.getVec3(context, "dest");
 
                             int numTeleported = teleport(
                                 entities,
@@ -1447,7 +1447,7 @@ public class PortalCommand {
                 ServerPlayer player = context.getSource().getPlayerOrException();
                 ServerTeleportationManager serverTeleportationManager =
                     ServerTeleportationManager.of(context.getSource().getServer());
-                WithDim<Vec3> lastPos =
+                WithDim<Vector3d> lastPos =
                     serverTeleportationManager.lastPosition.get(player);
                 if (lastPos == null) {
                     sendMessage(context, "You haven't teleported");
@@ -1465,8 +1465,8 @@ public class PortalCommand {
             .then(Commands.argument("p1", Vec3Argument.vec3(false))
                 .then(Commands.argument("p2", Vec3Argument.vec3(false))
                     .executes(context -> {
-                        Vec3 p1 = Vec3Argument.getVec3(context, "p1");
-                        Vec3 p2 = Vec3Argument.getVec3(context, "p2");
+                        Vector3d p1 = Vec3Argument.getVec3(context, "p1");
+                        Vector3d p2 = Vec3Argument.getVec3(context, "p2");
                         AABB box = new AABB(p1, p2);
                         World world = context.getSource().getLevel();
                         addSmallWorldWrappingPortals(box, world, true);
@@ -1480,8 +1480,8 @@ public class PortalCommand {
             .then(Commands.argument("p1", Vec3Argument.vec3(false))
                 .then(Commands.argument("p2", Vec3Argument.vec3(false))
                     .executes(context -> {
-                        Vec3 p1 = Vec3Argument.getVec3(context, "p1");
-                        Vec3 p2 = Vec3Argument.getVec3(context, "p2");
+                        Vector3d p1 = Vec3Argument.getVec3(context, "p1");
+                        Vector3d p2 = Vec3Argument.getVec3(context, "p2");
                         AABB box = new AABB(p1, p2);
                         World world = context.getSource().getLevel();
                         addSmallWorldWrappingPortals(box, world, false);
@@ -1693,16 +1693,16 @@ public class PortalCommand {
                         .then(Commands.argument("angle", DoubleArgumentType.doubleArg())
                             .executes(context -> {
                                 Collection<? extends Entity> portals = EntityArgument.getEntities(context, "portals");
-                                Vec3 origin = Vec3Argument.getVec3(context, "origin");
-                                Vec3 axis = Vec3Argument.getVec3(context, "axis").normalize();
+                                Vector3d origin = Vec3Argument.getVec3(context, "origin");
+                                Vector3d axis = Vec3Argument.getVec3(context, "axis").normalize();
                                 double angle = DoubleArgumentType.getDouble(context, "angle");
 
                                 DQuaternion quaternion = DQuaternion.rotationByDegrees(axis, angle);
 
                                 for (Entity entity : portals) {
                                     if (entity instanceof Portal portal) {
-                                        Vec3 offset = portal.getOriginPos().subtract(origin);
-                                        Vec3 offsetRotated = quaternion.rotate(offset);
+                                        Vector3d offset = portal.getOriginPos().subtract(origin);
+                                        Vector3d offsetRotated = quaternion.rotate(offset);
                                         portal.setOriginPos(offsetRotated.add(origin));
                                         portal.setAxisW(quaternion.rotate(portal.getAxisW()));
                                         portal.setAxisH(quaternion.rotate(portal.getAxisH()));
@@ -1734,14 +1734,14 @@ public class PortalCommand {
                     .then(Commands.argument("scale", DoubleArgumentType.doubleArg())
                         .executes(context -> {
                             Collection<? extends Entity> portals = EntityArgument.getEntities(context, "portals");
-                            Vec3 origin = Vec3Argument.getVec3(context, "origin");
+                            Vector3d origin = Vec3Argument.getVec3(context, "origin");
                             double scale = DoubleArgumentType.getDouble(context, "scale");
 
                             List<Portal> portalsToReload = new ArrayList<>();
                             for (Entity entity : portals) {
                                 if (entity instanceof Portal portal) {
-                                    Vec3 offset = portal.getOriginPos().subtract(origin);
-                                    Vec3 newOrigin = offset.scale(scale).add(origin);
+                                    Vector3d offset = portal.getOriginPos().subtract(origin);
+                                    Vector3d newOrigin = offset.scale(scale).add(origin);
 
                                     PortalExtension extension = PortalExtension.get(portal);
                                     // bindCluster cannot change other side scale if this side size changes
@@ -1779,18 +1779,18 @@ public class PortalCommand {
                 .then(Commands.argument("toPos", Vec3Argument.vec3(false))
                     .then(Commands.argument("axis", AxisArgumentType.instance)
                         .executes(context -> {
-                            Vec3 fromPos = Vec3Argument.getVec3(context, "fromPos");
-                            Vec3 toPos = Vec3Argument.getVec3(context, "toPos");
+                            Vector3d fromPos = Vec3Argument.getVec3(context, "fromPos");
+                            Vector3d toPos = Vec3Argument.getVec3(context, "toPos");
                             Direction.Axis axis = AxisArgumentType.getAxis(context, "axis");
-                            Vec3 axisVec = Vec3.atLowerCornerOf(
+                            Vector3d axisVec = Vector3d.atLowerCornerOf(
                                 Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE).getNormal()
                             );
 
-                            Vec3 delta = toPos.subtract(fromPos);
-                            Vec3 vecAlongAxis = axisVec.scale(delta.dot(axisVec));
-                            Vec3 vecNotAlongAxis = delta.subtract(vecAlongAxis);
+                            Vector3d delta = toPos.subtract(fromPos);
+                            Vector3d vecAlongAxis = axisVec.scale(delta.dot(axisVec));
+                            Vector3d vecNotAlongAxis = delta.subtract(vecAlongAxis);
 
-                            Vec3 center = fromPos.add(toPos).scale(0.5);
+                            Vector3d center = fromPos.add(toPos).scale(0.5);
 
                             Portal portal = Portal.ENTITY_TYPE.create(context.getSource().getLevel());
                             assert portal != null;
@@ -1856,22 +1856,22 @@ public class PortalCommand {
     }
 
     private static void createCubeSurfaceUnwrapping(World world, AABB box, double length) {
-        Vec3 boxSize = Helper.getBoxSize(box);
-        Vec3 boxCenter = box.getCenter();
+        Vector3d boxSize = Helper.getBoxSize(box);
+        Vector3d boxCenter = box.getCenter();
         for (Direction face : Direction.values()) {
-            Vec3 facingVec = Vec3.atLowerCornerOf(face.getNormal());
+            Vector3d facingVec = Vector3d.atLowerCornerOf(face.getNormal());
             for (Direction sideDirection : Helper.getAnotherFourDirections(face.getAxis())) {
-                Vec3 sideDirectionVec = Vec3.atLowerCornerOf(sideDirection.getNormal());
-                Vec3 edgeCenter = facingVec.scale(0.5)
+                Vector3d sideDirectionVec = Vector3d.atLowerCornerOf(sideDirection.getNormal());
+                Vector3d edgeCenter = facingVec.scale(0.5)
                     .add(sideDirectionVec.scale(0.5))
                     .multiply(boxSize)
                     .add(boxCenter);
 
-                Vec3 portalOrigin = edgeCenter.add(facingVec.scale(length / 2));
-                Vec3 portalDestination = edgeCenter.add(sideDirectionVec.scale(length / 2));
+                Vector3d portalOrigin = edgeCenter.add(facingVec.scale(length / 2));
+                Vector3d portalDestination = edgeCenter.add(sideDirectionVec.scale(length / 2));
 
-                Vec3 portalWAxis = sideDirectionVec.cross(facingVec);
-                Vec3 portalHAxis = facingVec;
+                Vector3d portalWAxis = sideDirectionVec.cross(facingVec);
+                Vector3d portalHAxis = facingVec;
 
                 double width = Math.abs(boxSize.dot(portalWAxis));
                 double height = length;
@@ -1952,8 +1952,8 @@ public class PortalCommand {
                         roomSize.getX() / 4.0, 0, 0
                     ));
                     portal.setOrientationAndSize(
-                        new Vec3(1, 0, 0),
-                        new Vec3(0, 1, 0),
+                        new Vector3d(1, 0, 0),
+                        new Vector3d(0, 1, 0),
                         roomSize.getX() / 2.0,
                         roomSize.getY()
                     );
@@ -2009,7 +2009,7 @@ public class PortalCommand {
             EntityArgument.getEntity(context, "placeTargetEntity");
 
         World boxWorld = ((World) placeTargetEntity.level());
-        Vec3 boxBottomCenter = placeTargetEntity.position();
+        Vector3d boxBottomCenter = placeTargetEntity.position();
         AABB area = intBox.toRealNumberBox();
         World areaWorld = context.getSource().getLevel();
 
@@ -2190,7 +2190,7 @@ public class PortalCommand {
         Portal pointedPortal,
         ServerPlayer player,
         ResourceKey<World> dimension,
-        Vec3 destination,
+        Vector3d destination,
         boolean biFaced,
         boolean biWay
     ) {
@@ -2297,7 +2297,7 @@ public class PortalCommand {
         double width = DoubleArgumentType.getDouble(context, "width");
         double height = DoubleArgumentType.getDouble(context, "height");
         ResourceKey<World> to = DimensionArgument.getDimension(context, "to").dimension();
-        Vec3 dest = Vec3Argument.getVec3(context, "dest");
+        Vector3d dest = Vec3Argument.getVec3(context, "dest");
 
         Portal portal = PortalManipulation.placePortal(width, height, context.getSource().getPlayerOrException());
 
@@ -2341,7 +2341,7 @@ public class PortalCommand {
     public static int teleport(
         Collection<? extends Entity> entities,
         ResourceKey<World> targetDim,
-        Vec3 targetPos
+        Vector3d targetPos
     ) {
         World targetWorld = MiscHelper.getServer().getLevel(targetDim);
 
@@ -2417,7 +2417,7 @@ public class PortalCommand {
     }
 
     @Deprecated
-    public static Optional<Pair<Portal, Vec3>> getPlayerPointingPortalRaw(
+    public static Optional<Pair<Portal, Vector3d>> getPlayerPointingPortalRaw(
         Player player, float partialTick, double maxDistance, boolean includeGlobalPortal
     ) {
         return PortalUtils.raytracePortalFromEntityView(
@@ -2426,21 +2426,21 @@ public class PortalCommand {
             .map(p -> Pair.of(p.getFirst(), p.getSecond().hitPos()));
     }
 
-    public static Optional<Pair<Portal, Vec3>> raytracePortals(
-        World world, Vec3 from, Vec3 to, boolean includeGlobalPortal
+    public static Optional<Pair<Portal, Vector3d>> raytracePortals(
+        World world, Vector3d from, Vector3d to, boolean includeGlobalPortal
     ) {
         return PortalUtils.raytracePortals(world, from, to, includeGlobalPortal, p -> true)
             .map(p -> Pair.of(p.getFirst(), p.getSecond().hitPos()));
     }
 
     /**
-     * {@link Vec3#directionFromRotation(float, float)} ()}
+     * {@link Vector3d#directionFromRotation(float, float)} ()}
      */
-    private static Vec3 getRightVec(Entity entity) {
+    private static Vector3d getRightVec(Entity entity) {
         float yaw = entity.getYRot() + 90;
         float radians = -yaw * 0.017453292F;
 
-        return new Vec3(
+        return new Vector3d(
             Math.sin(radians), 0, Math.cos(radians)
         );
     }
@@ -2463,7 +2463,7 @@ public class PortalCommand {
                             .then(Commands.argument("scale", DoubleArgumentType.doubleArg())
                                 .then(Commands.argument("nbt", CompoundTagArgument.compoundTag())
                                     .executes(context -> {
-                                        Vec3 origin = Vec3Argument.getVec3(context, "origin");
+                                        Vector3d origin = Vec3Argument.getVec3(context, "origin");
                                         Vec2 rotation = RotationArgument
                                             .getRotation(context, "rotation")
                                             .getRotation(context.getSource());
@@ -2484,7 +2484,7 @@ public class PortalCommand {
                                         portal.setDestinationDimension(world.dimension());
 
                                         DQuaternion orientationRotation = DQuaternion.fromEulerAngle(
-                                            new Vec3(rotation.x, rotation.y, 0)
+                                            new Vector3d(rotation.x, rotation.y, 0)
                                         );
                                         portal.setOrientationRotation(orientationRotation);
 
@@ -2515,7 +2515,7 @@ public class PortalCommand {
                         .getRotation(context.getSource());
 
                     DQuaternion orientationRotation = DQuaternion.fromEulerAngle(
-                        new Vec3(rotation.x, rotation.y, 0)
+                        new Vector3d(rotation.x, rotation.y, 0)
                     );
                     portal.setOrientationRotation(orientationRotation);
 
@@ -2532,7 +2532,7 @@ public class PortalCommand {
                         .then(Commands.argument("height", DoubleArgumentType.doubleArg(0))
                             .then(Commands.argument("nbt", CompoundTagArgument.compoundTag())
                                 .executes(context -> processPortalTargetedCommand(context, portal -> {
-                                    Vec3 origin = Vec3Argument.getVec3(context, "origin");
+                                    Vector3d origin = Vec3Argument.getVec3(context, "origin");
                                     Vec2 rotation = RotationArgument
                                         .getRotation(context, "rotation")
                                         .getRotation(context.getSource());
@@ -2542,7 +2542,7 @@ public class PortalCommand {
 
                                     portal.setOriginPos(origin);
                                     DQuaternion orientationRotation = DQuaternion.fromEulerAngle(
-                                        new Vec3(rotation.x, rotation.y, 0)
+                                        new Vector3d(rotation.x, rotation.y, 0)
                                     );
                                     portal.setOrientationRotation(orientationRotation);
 
@@ -2564,7 +2564,7 @@ public class PortalCommand {
             .then(Commands.argument("destination", Vec3Argument.vec3(false))
                 .then(Commands.argument("rotation", RotationArgument.rotation())
                     .executes(context -> processPortalTargetedCommand(context, portal -> {
-                        Vec3 destination = Vec3Argument.getVec3(context, "destination");
+                        Vector3d destination = Vec3Argument.getVec3(context, "destination");
                         Vec2 rotation = RotationArgument
                             .getRotation(context, "rotation")
                             .getRotation(context.getSource());
@@ -2574,7 +2574,7 @@ public class PortalCommand {
                         portal.setDestinationDimension(context.getSource().getLevel().dimension());
 
                         DQuaternion otherSideRotation = DQuaternion.fromEulerAngle(
-                            new Vec3(rotation.x, rotation.y, 0)
+                            new Vector3d(rotation.x, rotation.y, 0)
                         );
                         PortalState portalState = portal.getPortalState();
                         UnilateralPortalState thisSide = UnilateralPortalState.extractThisSide(portalState);
@@ -2690,8 +2690,8 @@ public class PortalCommand {
 
         double halfWidth = portal.getWidth() / 2;
         double halfHeight = portal.getHeight() / 2;
-        Vec3 axisW = portal.getAxisW();
-        Vec3 axisH = portal.getAxisH();
+        Vector3d axisW = portal.getAxisW();
+        Vector3d axisH = portal.getAxisH();
         Plane plane = new Plane(portal.getOriginPos(), portal.getNormal());
 
         double areaBefore = mesh2D.getArea() * halfWidth * halfHeight;
@@ -2808,10 +2808,10 @@ public class PortalCommand {
 
             double newPortalWidth = oldHalfWidth * lWidth;
             double newPortalHeight = oldHalfHeight * lHeight;
-            Vec3 centerOffset = portal.getAxisW().scale(centerLX * oldHalfWidth)
+            Vector3d centerOffset = portal.getAxisW().scale(centerLX * oldHalfWidth)
                 .add(portal.getAxisH().scale(centerLY * oldHalfHeight));
 
-            Vec3 otherSideCenterOffset = portal.transformLocalVec(centerOffset);
+            Vector3d otherSideCenterOffset = portal.transformLocalVec(centerOffset);
 
             portal.setOriginPos(portal.getOriginPos().add(centerOffset));
             portal.setDestination(portal.getDestPos().add(otherSideCenterOffset));
@@ -2838,8 +2838,8 @@ public class PortalCommand {
 
     public static class RemoteCallables {
         @Environment(EnvType.CLIENT)
-        public static void clientAccelerate(Vec3 vec) {
-            Minecraft client = Minecraft.getInstance();
+        public static void clientAccelerate(Vector3d vec) {
+            Minecraft client = Minecraft.getMinecraft();
 
             LocalPlayer player = client.player;
 

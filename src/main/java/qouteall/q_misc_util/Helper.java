@@ -18,9 +18,9 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.logging.log4j.LogManager;
@@ -74,10 +74,10 @@ public class Helper {
      * t = (planeCenter - lineOrigin) * planeNormal / (lineDirection * planeNormal)
      */
     public static double getCollidingT(
-        Vec3 planeCenter,
-        Vec3 planeNormal,
-        Vec3 lineOrigin,
-        Vec3 lineDirection // this can be non-normalized
+        Vector3d planeCenter,
+        Vector3d planeNormal,
+        Vector3d lineOrigin,
+        Vector3d lineDirection // this can be non-normalized
     ) {
         return (planeCenter.subtract(lineOrigin).dot(planeNormal))
             /
@@ -153,8 +153,8 @@ public class Helper {
             if (y >= boxMinY && y <= boxMaxY && z >= boxMinZ && z <= boxMaxZ) {
                 return new RayTraceResult(
                     tX,
-                    new Vec3(testXPosi ? boxMaxX : boxMinX, y, z),
-                    new Vec3(testXPosi ? 1 : -1, 0, 0)
+                    new Vector3d(testXPosi ? boxMaxX : boxMinX, y, z),
+                    new Vector3d(testXPosi ? 1 : -1, 0, 0)
                 );
             }
         }
@@ -171,8 +171,8 @@ public class Helper {
             if (x >= boxMinX && x <= boxMaxX && z >= boxMinZ && z <= boxMaxZ) {
                 return new RayTraceResult(
                     tY,
-                    new Vec3(x, testYPosi ? boxMaxY : boxMinY, z),
-                    new Vec3(0, testYPosi ? 1 : -1, 0)
+                    new Vector3d(x, testYPosi ? boxMaxY : boxMinY, z),
+                    new Vector3d(0, testYPosi ? 1 : -1, 0)
                 );
             }
         }
@@ -189,8 +189,8 @@ public class Helper {
             if (x >= boxMinX && x <= boxMaxX && y >= boxMinY && y <= boxMaxY) {
                 return new RayTraceResult(
                     tZ,
-                    new Vec3(x, y, testZPosi ? boxMaxZ : boxMinZ),
-                    new Vec3(0, 0, testZPosi ? 1 : -1)
+                    new Vector3d(x, y, testZPosi ? boxMaxZ : boxMinZ),
+                    new Vector3d(0, 0, testZPosi ? 1 : -1)
                 );
             }
         }
@@ -199,17 +199,17 @@ public class Helper {
     }
 
     public static boolean isInFrontOfPlane(
-        Vec3 pos,
-        Vec3 planePos,
-        Vec3 planeNormal
+        Vector3d pos,
+        Vector3d planePos,
+        Vector3d planeNormal
     ) {
         return pos.subtract(planePos).dot(planeNormal) > 0;
     }
 
-    public static Vec3 fallPointOntoPlane(
-        Vec3 point,
-        Vec3 planePos,
-        Vec3 planeNormal
+    public static Vector3d fallPointOntoPlane(
+        Vector3d point,
+        Vector3d planePos,
+        Vector3d planeNormal
     ) {
         double t = getCollidingT(planePos, planeNormal, point, planeNormal);
         return point.add(planeNormal.scale(t));
@@ -226,7 +226,7 @@ public class Helper {
         return axis.choose(v.getX(), v.getY(), v.getZ());
     }
 
-    public static double getCoordinate(Vec3 v, Direction.Axis axis) {
+    public static double getCoordinate(Vector3d v, Direction.Axis axis) {
         return axis.choose(v.x, v.y, v.z);
     }
 
@@ -235,11 +235,11 @@ public class Helper {
             (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : -1);
     }
 
-    public static Vec3 putCoordinate(Vec3 v, Direction.Axis axis, double value) {
+    public static Vector3d putCoordinate(Vector3d v, Direction.Axis axis, double value) {
         return switch (axis) {
-            case X -> new Vec3(value, v.y, v.z);
-            case Y -> new Vec3(v.x, value, v.z);
-            default -> new Vec3(v.x, v.y, value);
+            case X -> new Vector3d(value, v.y, v.z);
+            case Y -> new Vector3d(v.x, value, v.z);
+            default -> new Vector3d(v.x, v.y, value);
         };
     }
 
@@ -251,19 +251,19 @@ public class Helper {
         };
     }
 
-    public static Vec3 putSignedCoordinate(Vec3 vec, Direction direction, double value) {
+    public static Vector3d putSignedCoordinate(Vector3d vec, Direction direction, double value) {
         return switch (direction) {
-            case DOWN -> new Vec3(vec.x, -value, vec.z);
-            case UP -> new Vec3(vec.x, value, vec.z);
-            case NORTH -> new Vec3(vec.x, vec.y, -value);
-            case SOUTH -> new Vec3(vec.x, vec.y, value);
-            case WEST -> new Vec3(-value, vec.y, vec.z);
-            case EAST -> new Vec3(value, vec.y, vec.z);
+            case DOWN -> new Vector3d(vec.x, -value, vec.z);
+            case UP -> new Vector3d(vec.x, value, vec.z);
+            case NORTH -> new Vector3d(vec.x, vec.y, -value);
+            case SOUTH -> new Vector3d(vec.x, vec.y, value);
+            case WEST -> new Vector3d(-value, vec.y, vec.z);
+            case EAST -> new Vector3d(value, vec.y, vec.z);
             default -> throw new RuntimeException();
         };
     }
 
-    public static double getSignedCoordinate(Vec3 vec, Direction direction) {
+    public static double getSignedCoordinate(Vector3d vec, Direction direction) {
         // fully written by Copilot
         return switch (direction) {
             case DOWN -> -vec.y;
@@ -276,7 +276,7 @@ public class Helper {
         };
     }
 
-    public static double getDistanceSqrOnAxisPlane(Vec3 vec, Direction.Axis axis) {
+    public static double getDistanceSqrOnAxisPlane(Vector3d vec, Direction.Axis axis) {
         return switch (axis) {
             case X -> vec.y * vec.y + vec.z * vec.z;
             case Y -> vec.x * vec.x + vec.z * vec.z;
@@ -400,13 +400,13 @@ public class Helper {
         );
     }
 
-    public static Vec3 getBoxSize(AABB box) {
-        return new Vec3(box.getXsize(), box.getYsize(), box.getZsize());
+    public static Vector3d getBoxSize(AABB box) {
+        return new Vector3d(box.getXsize(), box.getYsize(), box.getZsize());
     }
 
     public static AABB getBoxSurfaceInversed(AABB box, Direction direction) {
         double size = getCoordinate(getBoxSize(box), direction.getAxis());
-        Vec3 shrinkVec = Vec3.atLowerCornerOf(direction.getNormal()).scale(size);
+        Vector3d shrinkVec = Vector3d.atLowerCornerOf(direction.getNormal()).scale(size);
         return box.contract(shrinkVec.x, shrinkVec.y, shrinkVec.z);
     }
 
@@ -453,15 +453,15 @@ public class Helper {
         );
     }
 
-    public static AABB getBoxByBottomPosAndSize(Vec3 boxBottomCenter, Vec3 viewBoxSize) {
+    public static AABB getBoxByBottomPosAndSize(Vector3d boxBottomCenter, Vector3d viewBoxSize) {
         return new AABB(
             boxBottomCenter.subtract(viewBoxSize.x / 2, 0, viewBoxSize.z / 2),
             boxBottomCenter.add(viewBoxSize.x / 2, viewBoxSize.y, viewBoxSize.z / 2)
         );
     }
 
-    public static Vec3 getBoxBottomCenter(AABB box) {
-        return new Vec3(
+    public static Vector3d getBoxBottomCenter(AABB box) {
+        return new Vector3d(
             (box.maxX + box.minX) / 2,
             box.minY,
             (box.maxZ + box.minZ) / 2
@@ -610,27 +610,27 @@ public class Helper {
         LOGGER.error(str);
     }
 
-    public static Vec3[] eightVerticesOf(AABB box) {
-        return new Vec3[]{
-            new Vec3(box.minX, box.minY, box.minZ),
-            new Vec3(box.minX, box.minY, box.maxZ),
-            new Vec3(box.minX, box.maxY, box.minZ),
-            new Vec3(box.minX, box.maxY, box.maxZ),
-            new Vec3(box.maxX, box.minY, box.minZ),
-            new Vec3(box.maxX, box.minY, box.maxZ),
-            new Vec3(box.maxX, box.maxY, box.minZ),
-            new Vec3(box.maxX, box.maxY, box.maxZ)
+    public static Vector3d[] eightVerticesOf(AABB box) {
+        return new Vector3d[]{
+            new Vector3d(box.minX, box.minY, box.minZ),
+            new Vector3d(box.minX, box.minY, box.maxZ),
+            new Vector3d(box.minX, box.maxY, box.minZ),
+            new Vector3d(box.minX, box.maxY, box.maxZ),
+            new Vector3d(box.maxX, box.minY, box.minZ),
+            new Vector3d(box.maxX, box.minY, box.maxZ),
+            new Vector3d(box.maxX, box.maxY, box.minZ),
+            new Vector3d(box.maxX, box.maxY, box.maxZ)
         };
     }
 
-    public static void putVec3d(CompoundTag compoundTag, String name, Vec3 vec3d) {
+    public static void putVec3d(CompoundTag compoundTag, String name, Vector3d vec3d) {
         compoundTag.putDouble(name + "X", vec3d.x);
         compoundTag.putDouble(name + "Y", vec3d.y);
         compoundTag.putDouble(name + "Z", vec3d.z);
     }
 
-    public static Vec3 getVec3d(CompoundTag compoundTag, String name) {
-        return new Vec3(
+    public static Vector3d getVec3d(CompoundTag compoundTag, String name) {
+        return new Vector3d(
             compoundTag.getDouble(name + "X"),
             compoundTag.getDouble(name + "Y"),
             compoundTag.getDouble(name + "Z")
@@ -638,7 +638,7 @@ public class Helper {
     }
 
     @Nullable
-    public static Vec3 getVec3dOptional(CompoundTag compoundTag, String name) {
+    public static Vector3d getVec3dOptional(CompoundTag compoundTag, String name) {
         if (compoundTag.contains(name + "X")) {
             return getVec3d(compoundTag, name);
         }
@@ -930,22 +930,22 @@ public class Helper {
         return new UUID(tag.getLong(key1), tag.getLong(key + "Least"));
     }
 
-    public static Vec3 getFlippedVec(Vec3 vec, Vec3 flippingAxis) {
-        Vec3 component = getProjection(vec, flippingAxis);
+    public static Vector3d getFlippedVec(Vector3d vec, Vector3d flippingAxis) {
+        Vector3d component = getProjection(vec, flippingAxis);
         return vec.subtract(component).scale(-1).add(component);
     }
 
-    public static Vec3 getProjection(Vec3 vec, Vec3 direction) {
+    public static Vector3d getProjection(Vector3d vec, Vector3d direction) {
         return direction.scale(vec.dot(direction));
     }
 
     /**
-     * @param vec  The {@link Vec3} to get the {@link Direction} of.
+     * @param vec  The {@link Vector3d} to get the {@link Direction} of.
      * @param axis The {@link Direction.Axis} of directions to exclude.
      * @return The {@link Direction} of the passed {@code vec}, excluding directions of axis {@code axis}.
      */
     @SuppressWarnings("WeakerAccess")
-    public static Direction getFacingExcludingAxis(Vec3 vec, Direction.Axis axis) {
+    public static Direction getFacingExcludingAxis(Vector3d vec, Direction.Axis axis) {
         return Arrays.stream(Direction.values())
             .filter(d -> d.getAxis() != axis)
             .max(Comparator.comparingDouble(
@@ -995,9 +995,9 @@ public class Helper {
 
     // this will expand the box because the box can only be axis aligned
     public static AABB transformBox(
-        AABB box, Function<Vec3, Vec3> function
+        AABB box, Function<Vector3d, Vector3d> function
     ) {
-        List<Vec3> result =
+        List<Vector3d> result =
             Arrays.stream(eightVerticesOf(box)).map(function).collect(Collectors.toList());
 
         return new AABB(
@@ -1040,7 +1040,7 @@ public class Helper {
         }
     }
 
-    public static double getDistanceToBox(AABB box, Vec3 point) {
+    public static double getDistanceToBox(AABB box, Vector3d point) {
         double dx = getDistanceToRange(box.minX, box.maxX, point.x);
         double dy = getDistanceToRange(box.minY, box.maxY, point.y);
         double dz = getDistanceToRange(box.minZ, box.maxZ, point.z);
@@ -1048,7 +1048,7 @@ public class Helper {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    public static double getSignedDistanceToBox(AABB aabb, Vec3 point) {
+    public static double getSignedDistanceToBox(AABB aabb, Vector3d point) {
         double dx = getSignedDistanceToRange(aabb.minX, aabb.maxX, point.x);
         double dy = getSignedDistanceToRange(aabb.minY, aabb.maxY, point.y);
         double dz = getSignedDistanceToRange(aabb.minZ, aabb.maxZ, point.z);
@@ -1126,9 +1126,9 @@ public class Helper {
         });
     }
 
-    public static Vec3 interpolatePos(Vec3 from, Vec3 to, double progress) {
+    public static Vector3d interpolatePos(Vector3d from, Vector3d to, double progress) {
         return from.lerp(to, progress);
-//        return new Vec3(
+//        return new Vector3d(
 //            Mth.lerp(progress, from.x, to.x),
 //            Mth.lerp(progress, from.y, to.y),
 //            Mth.lerp(progress, from.z, to.z)
@@ -1203,12 +1203,12 @@ public class Helper {
         }
     }
 
-    public static List<Vec3> deduplicateWithPrecision(
-        Collection<Vec3> points,
+    public static List<Vector3d> deduplicateWithPrecision(
+        Collection<Vector3d> points,
         int precision
     ) {
         HashSet<LongBlockPos> set = new HashSet<>();
-        for (Vec3 point : points) {
+        for (Vector3d point : points) {
             set.add(new LongBlockPos(
                 (long) Math.round(point.x * precision),
                 (long) Math.round(point.y * precision),
@@ -1216,7 +1216,7 @@ public class Helper {
             ));
         }
         return set.stream().map(
-            blockPos -> new Vec3(
+            blockPos -> new Vector3d(
                 blockPos.x() / (double) precision,
                 blockPos.y() / (double) precision,
                 blockPos.z() / (double) precision
@@ -1225,14 +1225,14 @@ public class Helper {
     }
 
     public static double getDistanceFromPointToLine(
-        Vec3 point,
-        Vec3 lineOrigin,
-        Vec3 lineDirection
+        Vector3d point,
+        Vector3d lineOrigin,
+        Vector3d lineDirection
     ) {
-        Vec3 lineDirectionNormalized = lineDirection.normalize();
+        Vector3d lineDirectionNormalized = lineDirection.normalize();
 
-        Vec3 pointToLineOrigin = lineOrigin.subtract(point);
-        Vec3 pointToLineOriginProjected = pointToLineOrigin.subtract(
+        Vector3d pointToLineOrigin = lineOrigin.subtract(point);
+        Vector3d pointToLineOriginProjected = pointToLineOrigin.subtract(
             lineDirectionNormalized.scale(pointToLineOrigin.dot(lineDirectionNormalized))
         );
         return pointToLineOriginProjected.length();
@@ -1267,8 +1267,8 @@ public class Helper {
         }
     }
 
-    public static List<Vec3> verticesAndEdgeMidpoints(AABB box) {
-        List<Vec3> result = new ArrayList<>();
+    public static List<Vector3d> verticesAndEdgeMidpoints(AABB box) {
+        List<Vector3d> result = new ArrayList<>();
         for (int xi = 0; xi <= 2; xi++) {
             for (int yi = 0; yi <= 2; yi++) {
                 for (int zi = 0; zi <= 2; zi++) {
@@ -1277,7 +1277,7 @@ public class Helper {
                         double y = box.minY + (yi / 2.0) * (box.maxY - box.minY);
                         double z = box.minZ + (zi / 2.0) * (box.maxZ - box.minZ);
 
-                        result.add(new Vec3(x, y, z));
+                        result.add(new Vector3d(x, y, z));
                     }
                 }
             }
@@ -1286,7 +1286,7 @@ public class Helper {
         return result;
     }
 
-    public static Vec3 alignToBoxSurface(AABB box, Vec3 pos, int gridCount) {
+    public static Vector3d alignToBoxSurface(AABB box, Vector3d pos, int gridCount) {
         double x = pos.x;
         double y = pos.y;
         double z = pos.z;
@@ -1346,7 +1346,7 @@ public class Helper {
             zOffset = boxSizeZ;
         }
 
-        return new Vec3(
+        return new Vector3d(
             box.minX + xOffset, box.minY + yOffset, box.minZ + zOffset
         );
     }
@@ -1454,7 +1454,7 @@ public class Helper {
         );
     }
 
-    public static ListTag vec3ToListTag(Vec3 vec) {
+    public static ListTag vec3ToListTag(Vector3d vec) {
         ListTag listTag = new ListTag();
         listTag.add(DoubleTag.valueOf(vec.x));
         listTag.add(DoubleTag.valueOf(vec.y));
@@ -1462,10 +1462,10 @@ public class Helper {
         return listTag;
     }
 
-    public static @Nullable Vec3 vec3FromListTag(Tag tag) {
+    public static @Nullable Vector3d vec3FromListTag(Tag tag) {
         if (tag instanceof ListTag listTag) {
             if (listTag.getElementType() == Tag.TAG_DOUBLE && listTag.size() == 3) {
-                return new Vec3(
+                return new Vector3d(
                     listTag.getDouble(0),
                     listTag.getDouble(1),
                     listTag.getDouble(2)
@@ -1476,7 +1476,7 @@ public class Helper {
         return null;
     }
 
-    public static AABB boundingBoxOfPoints(Vec3[] arr) {
+    public static AABB boundingBoxOfPoints(Vector3d[] arr) {
         Validate.isTrue(arr.length != 0, "arr must not be empty");
 
         double minX = arr[0].x;
@@ -1487,7 +1487,7 @@ public class Helper {
         double maxZ = arr[0].z;
 
         for (int i = 1; i < arr.length; i++) {
-            Vec3 vec3 = arr[i];
+            Vector3d vec3 = arr[i];
             minX = Math.min(minX, vec3.x);
             minY = Math.min(minY, vec3.y);
             minZ = Math.min(minZ, vec3.z);

@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.ClientWorldLoader;
 import qouteall.imm_ptl.core.IPCGlobal;
 import qouteall.imm_ptl.core.chunk_loading.PerformanceLevel;
@@ -60,7 +60,7 @@ public class VisibleSectionDiscovery {
 
         timeMark = System.nanoTime();
 
-        Vec3 cameraPos = camera.getPosition();
+        Vector3d cameraPos = camera.getPosition();
         vanillaFrustum.prepare(cameraPos.x, cameraPos.y, cameraPos.z);
         cameraSectionPos = SectionPos.of(BlockPos.containing(cameraPos));
 

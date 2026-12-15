@@ -18,9 +18,9 @@ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.HitResult;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -50,7 +50,7 @@ import java.util.function.Consumer;
 
 @Environment(EnvType.CLIENT)
 public class MyGameRenderer {
-    public static final Minecraft client = Minecraft.getInstance();
+    public static final Minecraft client = Minecraft.getMinecraft();
 
     private static final LimitedLogger limitedLogger = new LimitedLogger(10);
 
@@ -113,8 +113,8 @@ public class MyGameRenderer {
 
     private static void switchAndRenderTheWorld(
         World newWorld,
-        Vec3 thisTickCameraPos,
-        Vec3 lastTickCameraPos,
+        Vector3d thisTickCameraPos,
+        Vector3d lastTickCameraPos,
         Consumer<Runnable> invokeWrapper,
         int renderDistance,
         boolean doRenderHand
@@ -292,7 +292,7 @@ public class MyGameRenderer {
         Camera camera = client.gameRenderer.getMainCamera();
         float g = client.gameRenderer.getRenderDistance();
 
-        Vec3 cameraPos = camera.getPosition();
+        Vector3d cameraPos = camera.getPosition();
         double x = cameraPos.x();
         double y = cameraPos.y();
         double z = cameraPos.z();

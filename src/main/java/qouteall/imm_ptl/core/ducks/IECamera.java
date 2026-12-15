@@ -1,13 +1,13 @@
 package qouteall.imm_ptl.core.ducks;
 
 import net.minecraft.client.multiplayer.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import org.joml.Vector3d;
 
 public interface IECamera {
-    void ip_resetState(Vec3 pos, World currWorld);
+    void ip_resetState(Vector3d pos, World currWorld);
 
-    void portal_setPos(Vec3 pos);
+    void portal_setPos(Vector3d pos);
 
     float ip_getCameraY();
 

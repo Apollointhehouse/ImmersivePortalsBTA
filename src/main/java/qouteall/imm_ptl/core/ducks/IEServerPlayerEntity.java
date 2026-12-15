@@ -1,8 +1,8 @@
 package qouteall.imm_ptl.core.ducks;
 
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import org.joml.Vector3d;
 
 public interface IEServerPlayerEntity {
 
@@ -10,5 +10,5 @@ public interface IEServerPlayerEntity {
 
     void ip_startRidingWithoutTeleportRequest(Entity newVehicle);
 
-    void portal_worldChanged(World fromWorld, Vec3 fromPos);
+    void portal_worldChanged(World fromWorld, Vector3d fromPos);
 }

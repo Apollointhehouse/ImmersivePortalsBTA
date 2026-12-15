@@ -3,8 +3,8 @@ package qouteall.imm_ptl.core.portal;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.portal.animation.UnilateralPortalState;
@@ -17,9 +17,9 @@ import qouteall.q_misc_util.my_util.DQuaternion;
  */
 public class PortalState {
     public final ResourceKey<World> fromWorld;
-    public final Vec3 fromPos;
+    public final Vector3d fromPos;
     public final ResourceKey<World> toWorld;
-    public final Vec3 toPos;
+    public final Vector3d toPos;
     public final double scaling;
     public final DQuaternion rotation;
     public final DQuaternion orientation;
@@ -29,8 +29,8 @@ public class PortalState {
     public final boolean isMirror;
 
     public PortalState(
-        ResourceKey<World> fromWorld, Vec3 fromPos,
-        ResourceKey<World> toWorld, Vec3 toPos,
+        ResourceKey<World> fromWorld, Vector3d fromPos,
+        ResourceKey<World> toWorld, Vector3d toPos,
         double scaling, DQuaternion rotation, DQuaternion orientation,
         double width, double height
     ) {
@@ -48,7 +48,7 @@ public class PortalState {
     }
 
     public PortalState(
-        ResourceKey<World> fromWorld, Vec3 fromPos, ResourceKey<World> toWorld, Vec3 toPos,
+        ResourceKey<World> fromWorld, Vector3d fromPos, ResourceKey<World> toWorld, Vector3d toPos,
         double scaling, DQuaternion rotation, DQuaternion orientation,
         double width, double height, double thickness,
         boolean isMirror
@@ -103,8 +103,8 @@ public class PortalState {
     public static PortalState fromTag(CompoundTag tag) {
         ResourceKey<World> fromWorld = Helper.dimIdToKey(tag.getString("fromWorld"));
         ResourceKey<World> toWorld = Helper.dimIdToKey(tag.getString("toWorld"));
-        Vec3 fromPos = Helper.getVec3d(tag, "fromPos");
-        Vec3 toPos = Helper.getVec3d(tag, "toPos");
+        Vector3d fromPos = Helper.getVec3d(tag, "fromPos");
+        Vector3d toPos = Helper.getVec3d(tag, "toPos");
         double scaling = tag.getDouble("scaling");
         double width = tag.getDouble("width");
         double height = tag.getDouble("height");
@@ -150,9 +150,9 @@ public class PortalState {
         }
     }
 
-    public Vec3 getPointOnSurface(double localX, double localY) {
-        Vec3 axisW = McHelper.getAxisWFromOrientation(orientation);
-        Vec3 axisH = McHelper.getAxisHFromOrientation(orientation);
+    public Vector3d getPointOnSurface(double localX, double localY) {
+        Vector3d axisW = McHelper.getAxisWFromOrientation(orientation);
+        Vector3d axisH = McHelper.getAxisHFromOrientation(orientation);
 
         return axisW.scale(localX).add(axisH.scale(localY)).add(fromPos);
     }
@@ -161,10 +161,10 @@ public class PortalState {
      * NOTE this does not consider mirror.
      * This should only be used for teleportation calculation. (Mirrors cannot teleport)
      */
-    public Vec3 transformPoint(Vec3 pos) {
-        Vec3 offset = pos.subtract(fromPos);
+    public Vector3d transformPoint(Vector3d pos) {
+        Vector3d offset = pos.subtract(fromPos);
 
-        Vec3 offsetTransformed = transformVec(offset);
+        Vector3d offsetTransformed = transformVec(offset);
 
         return offsetTransformed.add(toPos);
     }
@@ -173,9 +173,9 @@ public class PortalState {
      * NOTE this does not consider mirror.
      * This should only be used for teleportation calculation. (Mirrors cannot teleport)
      */
-    public Vec3 transformVec(Vec3 vec) {
-        Vec3 rotated = rotation.rotate(vec);
-        Vec3 scaled = rotated.scale(scaling);
+    public Vector3d transformVec(Vector3d vec) {
+        Vector3d rotated = rotation.rotate(vec);
+        Vector3d scaled = rotated.scale(scaling);
 
         if (isMirror) {
             return Mirror.mirroredVec(scaled, getNormal());
@@ -186,41 +186,41 @@ public class PortalState {
     }
 
     // the returned pos is in a portal-local coordinate where X is axisW, Y is axisH and Z is normal
-    public Vec3 worldPosToPortalLocalPos(Vec3 worldPos) {
-        Vec3 axisW = McHelper.getAxisWFromOrientation(this.orientation);
-        Vec3 axisH = McHelper.getAxisHFromOrientation(this.orientation);
-        Vec3 origin = this.fromPos;
-        Vec3 offset = worldPos.subtract(origin);
-        return new Vec3(
+    public Vector3d worldPosToPortalLocalPos(Vector3d worldPos) {
+        Vector3d axisW = McHelper.getAxisWFromOrientation(this.orientation);
+        Vector3d axisH = McHelper.getAxisHFromOrientation(this.orientation);
+        Vector3d origin = this.fromPos;
+        Vector3d offset = worldPos.subtract(origin);
+        return new Vector3d(
             offset.dot(axisW),
             offset.dot(axisH),
             offset.dot(axisW.cross(axisH))
         );
     }
 
-    public Vec3 portalLocalPosToWorldPos(Vec3 portalLocalPos) {
-        Vec3 axisW = McHelper.getAxisWFromOrientation(this.orientation);
-        Vec3 axisH = McHelper.getAxisHFromOrientation(this.orientation);
-        Vec3 origin = this.fromPos;
+    public Vector3d portalLocalPosToWorldPos(Vector3d portalLocalPos) {
+        Vector3d axisW = McHelper.getAxisWFromOrientation(this.orientation);
+        Vector3d axisH = McHelper.getAxisHFromOrientation(this.orientation);
+        Vector3d origin = this.fromPos;
         return origin
             .add(axisW.scale(portalLocalPos.x))
             .add(axisH.scale(portalLocalPos.y))
             .add(axisW.cross(axisH).scale(portalLocalPos.z));
     }
 
-    public Vec3 getLocalPosTransformed(double collisionLocalX, double collisionLocalY) {
+    public Vector3d getLocalPosTransformed(double collisionLocalX, double collisionLocalY) {
         return transformPoint(
             portalLocalPosToWorldPos(
-                new Vec3(collisionLocalX, collisionLocalY, 0)
+                new Vector3d(collisionLocalX, collisionLocalY, 0)
             )
         );
     }
 
-    public Vec3 getNormal() {
+    public Vector3d getNormal() {
         return McHelper.getNormalFromOrientation(this.orientation);
     }
 
-    public Vec3 getContentDirection() {
+    public Vector3d getContentDirection() {
         return rotation.rotate(getNormal().scale(-1));
     }
 

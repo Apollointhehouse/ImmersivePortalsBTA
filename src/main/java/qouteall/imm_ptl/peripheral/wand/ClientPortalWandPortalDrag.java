@@ -14,10 +14,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.InteractionHand;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.world.World;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -190,7 +190,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     public static void onLeftClick() {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -248,7 +248,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     public static void onRightClick() {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -266,7 +266,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     public static void tick() {
-        Minecraft minecraft = Minecraft.getInstance();
+        Minecraft minecraft = Minecraft.getMinecraft();
         LocalPlayer player = minecraft.player;
 
         if (player == null) {
@@ -288,7 +288,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     public static void updateDisplay() {
-        Minecraft minecraft = Minecraft.getInstance();
+        Minecraft minecraft = Minecraft.getMinecraft();
         LocalPlayer player = minecraft.player;
 
         if (player == null) {
@@ -313,8 +313,8 @@ public class ClientPortalWandPortalDrag {
             reset();
         }
 
-        Vec3 eyePos = player.getEyePosition(RenderStates.getPartialTick());
-        Vec3 viewVec = player.getLookAngle();
+        Vector3d eyePos = player.getEyePosition(RenderStates.getPartialTick());
+        Vector3d viewVec = player.getLookAngle();
 
         Pair<Portal, RayTraceResult> rayTraceResult = PortalUtils.lenientRayTracePortals(
             player.level(),
@@ -348,7 +348,7 @@ public class ClientPortalWandPortalDrag {
         }
 
         Portal portal = rayTraceResult.getFirst();
-        Vec3 hitPos = rayTraceResult.getSecond().hitPos();
+        Vector3d hitPos = rayTraceResult.getSecond().hitPos();
 
         if (selectedPortalId == null) {
             selectedPortalId = portal.getUUID();
@@ -359,7 +359,7 @@ public class ClientPortalWandPortalDrag {
                     // going to select its flipped portal. transfer the anchor lock
                     // for normal flipped portals, the size lock can stay the same
                     if (lockedAnchor != null) {
-                        Vec3 lockedAnchorPos = lockedAnchor.getPos(originalSelectedPortal);
+                        Vector3d lockedAnchorPos = lockedAnchor.getPos(originalSelectedPortal);
                         lockedAnchor = PortalLocalXYNormalized.fromPos(
                             portal, lockedAnchorPos
                         );
@@ -399,7 +399,7 @@ public class ClientPortalWandPortalDrag {
         selectionStatus = new SelectionStatus(
             selection, selectsHorizontalEdge, selectsVerticalEdge
         );
-        Vec3 cursorPos = selection.getPos(portal);
+        Vector3d cursorPos = selection.getPos(portal);
         cursor.setTarget(
             new RenderedPoint(
                 new WithDim<>(player.level().dimension(), cursorPos), 1.0
@@ -488,8 +488,8 @@ public class ClientPortalWandPortalDrag {
     }
 
     private static void handleDragging(LocalPlayer player, DraggingContext draggingContext) {
-        Vec3 eyePos = player.getEyePosition(RenderStates.getPartialTick());
-        Vec3 viewVec = player.getLookAngle();
+        Vector3d eyePos = player.getEyePosition(RenderStates.getPartialTick());
+        Vector3d viewVec = player.getLookAngle();
 
         ResourceKey<World> currDim = player.level().dimension();
 
@@ -498,13 +498,13 @@ public class ClientPortalWandPortalDrag {
             return;
         }
 
-        Minecraft minecraft = Minecraft.getInstance();
+        Minecraft minecraft = Minecraft.getMinecraft();
         if (!minecraft.options.keyUse.isDown()) {
             stopDragging();
             return;
         }
 
-        Vec3 cursorPos = null;
+        Vector3d cursorPos = null;
 
         Plane plane = draggingContext.limitingPlane();
         Sphere sphere = draggingContext.limitingSphere;
@@ -531,7 +531,7 @@ public class ClientPortalWandPortalDrag {
         }
 
         if (cursorPos != null) {
-            Vec3 originalCursorTarget = cursor.getTarget().pos().value();
+            Vector3d originalCursorTarget = cursor.getTarget().pos().value();
 
             if (originalCursorTarget == null) {
                 return;
@@ -600,12 +600,12 @@ public class ClientPortalWandPortalDrag {
         );
     }
 
-    private static Vec3 align(Vec3 pos, int alignment) {
+    private static Vector3d align(Vector3d pos, int alignment) {
         if (alignment == 0) {
             return pos;
         }
 
-        return new Vec3(
+        return new Vector3d(
             Math.round(pos.x() * (double) alignment) / (double) alignment,
             Math.round(pos.y() * (double) alignment) / (double) alignment,
             Math.round(pos.z() * (double) alignment) / (double) alignment
@@ -613,7 +613,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     private static void startDragging() {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -624,7 +624,7 @@ public class ClientPortalWandPortalDrag {
             return;
         }
 
-        if (!Minecraft.getInstance().options.keyUse.isDown()) {
+        if (!Minecraft.getMinecraft().options.keyUse.isDown()) {
             LOGGER.error("start dragging when not right clicking");
             return;
         }
@@ -641,13 +641,13 @@ public class ClientPortalWandPortalDrag {
             return;
         }
 
-        WithDim<Vec3> cursorTargetPos = cursorTarget.pos();
+        WithDim<Vector3d> cursorTargetPos = cursorTarget.pos();
 
         if (cursorTargetPos == null) {
             return;
         }
 
-        Vec3 cursorPos = cursorTargetPos.value();
+        Vector3d cursorPos = cursorTargetPos.value();
 
         if (cursorPos == null) {
             return;
@@ -714,8 +714,8 @@ public class ClientPortalWandPortalDrag {
         isUndoing = true;
     }
 
-    private static void onDrag(Vec3 cursorPos, DraggingContext draggingContext) {
-        LocalPlayer player = Minecraft.getInstance().player;
+    private static void onDrag(Vector3d cursorPos, DraggingContext draggingContext) {
+        LocalPlayer player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -765,13 +765,13 @@ public class ClientPortalWandPortalDrag {
     }
 
     private static Pair<Plane, MutableComponent> getPlayerFacingPlaneAligned(
-        Player player, Vec3 cursorPos, Portal portal
+        Player player, Vector3d cursorPos, Portal portal
     ) {
         ArrayList<Pair<Plane, MutableComponent>> candidates = new ArrayList<>();
 
-        Vec3 X = new Vec3(1, 0, 0);
-        Vec3 Y = new Vec3(0, 1, 0);
-        Vec3 Z = new Vec3(0, 0, 1);
+        Vector3d X = new Vector3d(1, 0, 0);
+        Vector3d Y = new Vector3d(0, 1, 0);
+        Vector3d Z = new Vector3d(0, 0, 1);
 
         candidates.add(Pair.of(
             new Plane(cursorPos, X),
@@ -786,7 +786,7 @@ public class ClientPortalWandPortalDrag {
             Component.translatable("imm_ptl.wand.plane.z")
         ));
 
-        Predicate<Vec3> isOrthodox = p ->
+        Predicate<Vector3d> isOrthodox = p ->
             Math.abs(p.dot(X)) > 0.9999 || Math.abs(p.dot(Y)) > 0.9999 || Math.abs(p.dot(Z)) > 0.9999;
 
         if (!isOrthodox.test(portal.getAxisW())) {
@@ -810,7 +810,7 @@ public class ClientPortalWandPortalDrag {
             ));
         }
 
-        Vec3 viewVec = player.getLookAngle();
+        Vector3d viewVec = player.getLookAngle();
 
         return Stream.concat(
             candidates.stream(),
@@ -838,7 +838,7 @@ public class ClientPortalWandPortalDrag {
         MultiBufferSource.BufferSource bufferSource,
         double camX, double camY, double camZ
     ) {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -872,11 +872,11 @@ public class ClientPortalWandPortalDrag {
 
         ResourceKey<World> currDim = player.level().dimension();
 
-        Vec3 cameraPos = new Vec3(camX, camY, camZ);
+        Vector3d cameraPos = new Vector3d(camX, camY, camZ);
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
 
-        Vec3 renderedCursor = getCursorToRender();
+        Vector3d renderedCursor = getCursorToRender();
         if (renderedCursor != null) {
             WireRenderingHelper.renderSmallCubeFrame(
                 vertexConsumer, cameraPos, renderedCursor,
@@ -926,7 +926,7 @@ public class ClientPortalWandPortalDrag {
         if (portal != null) {
             RenderedPoint current = renderedLockedAnchor.getCurrent();
             if (current != null && current.pos() != null && current.pos().dimension() == currDim) {
-                Vec3 lockPos = current.pos().value();
+                Vector3d lockPos = current.pos().value();
 
                 if (draggingContext != null && lockedAnchor != null) {
                     // make the lock pos follow portal when dragging
@@ -1002,7 +1002,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     @Nullable
-    private static Vec3 getCursorToRender() {
+    private static Vector3d getCursorToRender() {
         if (draggingContext != null) {
             Portal portal = WandUtil.getClientPortalByUUID(draggingContext.portalId);
             if (portal != null) {
@@ -1014,7 +1014,7 @@ public class ClientPortalWandPortalDrag {
         RenderedPoint renderedPoint = cursor.getCurrent();
         assert renderedPoint != null;
 
-        WithDim<Vec3> pos = renderedPoint.pos();
+        WithDim<Vector3d> pos = renderedPoint.pos();
         if (pos == null) {
             return null;
         }
@@ -1023,7 +1023,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     public static void renderRect(
-        PoseStack matrixStack, Vec3 cameraPos, VertexConsumer vertexConsumer,
+        PoseStack matrixStack, Vector3d cameraPos, VertexConsumer vertexConsumer,
         UnilateralPortalState rect
     ) {
         WireRenderingHelper.renderRectFrameFlow(matrixStack, cameraPos, vertexConsumer, rect, colorOfRect1, colorOfRect2);
@@ -1034,7 +1034,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     private static void renderWidthHeightLock(
-        PoseStack matrixStack, Vec3 cameraPos, VertexConsumer vertexConsumer, UnilateralPortalState rect
+        PoseStack matrixStack, Vector3d cameraPos, VertexConsumer vertexConsumer, UnilateralPortalState rect
     ) {
         matrixStack.pushPose();
         matrixStack.scale(0.5f, 0.5f, 0.5f); // make it closer to camera to see it through block
@@ -1083,7 +1083,7 @@ public class ClientPortalWandPortalDrag {
     }
 
     private static void renderWidthHeightLineSegment(
-        PoseStack matrixStack, Vec3 cameraPos, VertexConsumer vertexConsumer, UnilateralPortalState rect
+        PoseStack matrixStack, Vector3d cameraPos, VertexConsumer vertexConsumer, UnilateralPortalState rect
     ) {
         matrixStack.pushPose();
         matrixStack.scale(0.5f, 0.5f, 0.5f); // make it closer to camera to see it through block
@@ -1101,7 +1101,7 @@ public class ClientPortalWandPortalDrag {
             WireRenderingHelper.renderLines(
                 vertexConsumer, cameraPos,
                 rect.position(),
-                new Vec3[]{
+                new Vector3d[]{
                     // the main lines
                     new PortalLocalXYNormalized(rangeStart, -padding2).getOffset(rect),
                     new PortalLocalXYNormalized(rangeEnd, -padding2).getOffset(rect),
@@ -1143,7 +1143,7 @@ public class ClientPortalWandPortalDrag {
             WireRenderingHelper.renderLines(
                 vertexConsumer, cameraPos,
                 rect.position(),
-                new Vec3[]{
+                new Vector3d[]{
                     // the main lines
                     new PortalLocalXYNormalized(-padding2, rangeStart).getOffset(rect),
                     new PortalLocalXYNormalized(-padding2, rangeEnd).getOffset(rect),
@@ -1179,7 +1179,7 @@ public class ClientPortalWandPortalDrag {
         matrixStack.popPose();
     }
 
-    private static PortalCorner getClosestCorner(Portal portal, Vec3 hitPos) {
+    private static PortalCorner getClosestCorner(Portal portal, Vector3d hitPos) {
         return Arrays.stream(PortalCorner.values())
             .min(Comparator.comparingDouble(
                 (PortalCorner corner) ->
@@ -1192,7 +1192,7 @@ public class ClientPortalWandPortalDrag {
             return;
         }
 
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -1200,7 +1200,7 @@ public class ClientPortalWandPortalDrag {
 
         RenderedPoint renderedCursor = cursor.getCurrent();
         assert renderedCursor != null;
-        Vec3 currentCursor = renderedCursor.pos() == null ? null : renderedCursor.pos().value();
+        Vector3d currentCursor = renderedCursor.pos() == null ? null : renderedCursor.pos().value();
 
         if (currentCursor == null) {
             return;
@@ -1244,7 +1244,7 @@ public class ClientPortalWandPortalDrag {
 
         RenderedPoint renderedCursorTarget = cursor.getTarget();
         assert renderedCursorTarget != null;
-        Vec3 cursorTarget = renderedCursorTarget.pos() == null ? null : renderedCursorTarget.pos().value();
+        Vector3d cursorTarget = renderedCursorTarget.pos() == null ? null : renderedCursorTarget.pos().value();
 
         if (cursorTarget == null) {
             return null;

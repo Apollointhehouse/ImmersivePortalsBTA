@@ -5,10 +5,10 @@ import it.unimi.dsi.fastutil.longs.LongBidirectionalIterator;
 import it.unimi.dsi.fastutil.longs.LongSortedSet;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.AbortableIterationConsumer;
-import net.minecraft.world.level.entity.EntityAccess;
-import net.minecraft.world.level.entity.EntitySection;
-import net.minecraft.world.level.entity.EntitySectionStorage;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.core.world.entity.EntityAccess;
+import net.minecraft.core.world.entity.EntitySection;
+import net.minecraft.core.world.entity.EntitySectionStorage;
+import net.minecraft.core.util.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,15 +20,15 @@ import java.util.function.Function;
 
 @Mixin(EntitySectionStorage.class)
 public class MixinEntitySectionStorage<T extends EntityAccess> implements IESectionedEntityCache<T> {
-    
+
     @Shadow
     @Final
     private LongSortedSet sectionIds;
-    
+
     @Shadow
     @Final
     private Long2ObjectMap<EntitySection<T>> sections;
-    
+
     /**
      * {@link EntitySectionStorage#forEachAccessibleNonEmptySection(AABB, AbortableIterationConsumer)}
      */
@@ -44,7 +44,7 @@ public class MixinEntitySectionStorage<T extends EntityAccess> implements IESect
             long xIndexEnd = SectionPos.asLong(cx, -1, -1);
             LongBidirectionalIterator iterator =
                 sectionIds.subSet(xIndexStart, xIndexEnd + 1L).iterator();
-            
+
             while (iterator.hasNext()) {
                 long sectionPos = iterator.nextLong();
                 int sectionY = SectionPos.y(sectionPos);

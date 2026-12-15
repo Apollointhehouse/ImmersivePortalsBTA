@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.client;
 
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.LivingEntity;
+import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,16 +16,16 @@ import qouteall.imm_ptl.core.portal.Portal;
 public class MixinLivingEntity_C {
     @Shadow
     protected double lerpX;
-    
+
     @Shadow
     protected double lerpY;
-    
+
     @Shadow
     protected double lerpZ;
-    
+
     @Shadow
     protected int lerpSteps;
-    
+
     // avoid entity position interpolate when crossing portal to the same dimension
     @Inject(
         method = "lerpTo",
@@ -45,15 +45,15 @@ public class MixinLivingEntity_C {
             this_.setPos(x, y, z);
             return;
         }
-        
+
         Portal collidingPortal = ((IEEntity) this).ip_getCollidingPortal();
         if (collidingPortal != null) {
-            
+
             double dx = this_.getX() - lerpX;
             double dy = this_.getY() - lerpY;
             double dz = this_.getZ() - lerpZ;
             if (dx * dx + dy * dy + dz * dz > 4) {
-                Vec3 currPos = new Vec3(lerpX, lerpY, lerpZ);
+                Vector3d currPos = new Vector3d(lerpX, lerpY, lerpZ);
                 McHelper.setPosAndLastTickPos(
                     this_,
                     currPos,

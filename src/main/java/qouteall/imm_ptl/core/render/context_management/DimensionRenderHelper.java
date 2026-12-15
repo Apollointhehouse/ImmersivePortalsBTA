@@ -2,12 +2,12 @@ package qouteall.imm_ptl.core.render.context_management;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.world.level.World;
+import net.minecraft.core.world.World;
 import qouteall.imm_ptl.core.ducks.IEGameRenderer;
 import qouteall.q_misc_util.Helper;
 
 public class DimensionRenderHelper {
-    private static final Minecraft client = Minecraft.getInstance();
+    private static final Minecraft client = Minecraft.getMinecraft();
     public final World world;
 
     public final LightTexture lightmapTexture;

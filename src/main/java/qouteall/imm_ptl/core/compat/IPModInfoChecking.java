@@ -35,11 +35,11 @@ import java.util.Objects;
 
 @SuppressWarnings("resource")
 public class IPModInfoChecking {
-    
+
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     private static final boolean IS_TEST = false;
-    
+
     public static record ModIncompatInfo(
         String modId,
         String modName,
@@ -51,7 +51,7 @@ public class IPModInfoChecking {
         boolean isModLoadedWithinVersion() {
             return O_O.isModLoadedWithinVersion(modId, startVersion, endVersion);
         }
-        
+
         String getVersionRangeStr() {
             if (startVersion != null) {
                 if (endVersion != null) {
@@ -66,22 +66,22 @@ public class IPModInfoChecking {
                 return "-" + endVersion;
             }
         }
-        
+
     }
-    
+
     public static final class ImmPtlInfo {
         public String latestReleaseVersion;
         public List<String> previewVersions;
         public List<ModIncompatInfo> severelyIncompatible;
         public List<ModIncompatInfo> incompatible;
         public List<String> incompatibleShaderpacks;
-        
+
         public ImmPtlInfo(String latestReleaseVersion, List<ModIncompatInfo> severelyIncompatible, List<ModIncompatInfo> incompatible) {
             this.latestReleaseVersion = latestReleaseVersion;
             this.severelyIncompatible = severelyIncompatible;
             this.incompatible = incompatible;
         }
-        
+
         @Override
         public String toString() {
             return "ImmPtlInfo{" +
@@ -91,7 +91,7 @@ public class IPModInfoChecking {
                 '}';
         }
     }
-    
+
     // NOTE do not run it on render thread
     @Nullable
     public static ImmPtlInfo fetchImmPtlInfoFromInternet() {
@@ -108,14 +108,14 @@ public class IPModInfoChecking {
                 List.of()
             );
         }
-        
+
         String url = O_O.getImmPtlModInfoUrl();
-        
+
         if (url == null) {
             LOGGER.info("Not fetching iPortal mod info");
             return null;
         }
-        
+
         try {
             HttpResponse<String> response = HttpClient.newHttpClient().send(
                 HttpRequest.newBuilder()
@@ -124,12 +124,12 @@ public class IPModInfoChecking {
                     .build(),
                 HttpResponse.BodyHandlers.ofString()
             );
-            
+
             if (response.statusCode() != 200) {
                 LOGGER.error("Failed to fetch iPortal mod info {}", response.statusCode());
                 return null;
             }
-            
+
             String jsonStr = response.body();
             ImmPtlInfo immPtlInfo = Helper.gson.fromJson(jsonStr, ImmPtlInfo.class);
             LOGGER.info("iPortal mod info fetched");
@@ -140,37 +140,37 @@ public class IPModInfoChecking {
             return null;
         }
     }
-    
+
     @Environment(EnvType.CLIENT)
     public static void initClient() {
         Util.backgroundExecutor().execute(() -> {
             if (!IPGlobal.checkModInfoFromInternet) {
                 return;
             }
-            
+
             ImmPtlInfo immPtlInfo = fetchImmPtlInfoFromInternet();
-            
+
             if (immPtlInfo == null) {
                 return;
             }
-            
+
             incompatibleShaderpacks = immPtlInfo.incompatibleShaderpacks;
-            
+
             List<MutableComponent> severeIncompatWarningText =
                 getSevereIncompatWarningText(immPtlInfo);
-            
+
             if (!severeIncompatWarningText.isEmpty()) {
                 MutableComponent toDirectlyDisplay = severeIncompatWarningText.stream()
                     .reduce(Component.empty(), (a, b)->a.append("\n").append(b));
-                
+
                 // TODO display before entering world
             }
-            
+
             IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.withDelayCondition(
-                () -> Minecraft.getInstance().level == null,
+                () -> Minecraft.getMinecraft().level == null,
                 MyTaskList.oneShotTask(() -> {
                     List<MutableComponent> texts = new ArrayList<>();
-                    
+
                     if (IPGlobal.enableUpdateNotification) {
                         if (O_O.shouldUpdateImmPtl(immPtlInfo.latestReleaseVersion)) {
                             MutableComponent text1 = Component.translatable(
@@ -178,61 +178,61 @@ public class IPModInfoChecking {
                                 immPtlInfo.latestReleaseVersion
                             );
                             text1.append(McHelper.getLinkText(O_O.getModDownloadLink()));
-                            
+
                             text1.append(Component.literal("  "));
                             text1.append(IPMcHelper.getDisableUpdateCheckText());
-                            
+
                             texts.add(text1);
                         }
                     }
-                    
+
                     if (IPConfig.getConfig().shouldDisplayWarning("preview")) {
                         if (immPtlInfo.previewVersions.contains(O_O.getImmPtlVersionStr())) {
                             MutableComponent text1 = Component.translatable("imm_ptl.preview_warning")
                                 .append(McHelper.getLinkText(O_O.getIssueLink()))
                                 .append(" ")
                                 .append(IPMcHelper.getDisableWarningText("preview"));
-                            
+
                             texts.add(text1);
                         }
                     }
-                    
+
                     texts.addAll(severeIncompatWarningText);
-                    
+
                     for (ModIncompatInfo info : immPtlInfo.incompatible) {
                         if (info != null && info.isModLoadedWithinVersion()) {
                             if (IPConfig.getConfig().shouldDisplayWarning(info.modId)) {
                                 MutableComponent text1 = Component.translatable("imm_ptl.incompatible", info.modName, info.modId)
                                     .withStyle(ChatFormatting.RED)
                                     .append(IPMcHelper.getDisableWarningText(info.modId));
-                                
+
                                 if (info.desc != null) {
                                     text1.append(Component.literal(" " + info.desc + " "));
                                 }
-                                
+
                                 if (info.link != null) {
                                     text1.append(McHelper.getLinkText(" " + info.link));
                                 }
-                                
+
                                 texts.add(text1);
                             }
                         }
                     }
-                    
+
                     for (Component text : texts) {
                         CHelper.printChat(text);
                     }
                 })
             ));
         });
-        
+
         IPGlobal.CLIENT_TASK_LIST.addTask(MyTaskList.withDelayCondition(
-            () -> Minecraft.getInstance().level == null,
+            () -> Minecraft.getMinecraft().level == null,
             MyTaskList.oneShotTask(() -> {
                 if (IPConfig.getConfig().shouldDisplayWarning("many_mods") && !FabricLoader.getInstance().isDevelopmentEnvironment()) {
                     List<ModContainer> topLevelMods = FabricLoader.getInstance().getAllMods().stream()
                         .filter(modContainer -> modContainer.getContainingMod().isEmpty()).toList();
-                    
+
                     if (topLevelMods.size() > 20) {
                         CHelper.printChat(Component.literal(
                             "[Immersive Portals] WARNING: You are using many mods. It's likely that one of them has compatibility issues with Immersive Portals. " +
@@ -242,9 +242,9 @@ public class IPModInfoChecking {
                 }
             })
         ));
-        
+
     }
-    
+
     private static List<MutableComponent> getSevereIncompatWarningText(
         ImmPtlInfo immPtlInfo
     ) {
@@ -263,42 +263,42 @@ public class IPModInfoChecking {
                     text1 = Component.translatable("imm_ptl.severely_incompatible", info.modName, info.modId)
                         .withStyle(ChatFormatting.RED);
                 }
-                
+
                 if (info.desc != null) {
                     text1.append(Component.literal(" " + info.desc + " "));
                 }
-                
+
                 if (info.link != null) {
                     text1.append(Component.literal(" "));
                     text1.append(McHelper.getLinkText(info.link));
                 }
-                
+
                 texts.add(text1);
             }
         }
-        
+
         return texts;
     }
-    
+
     public static void initDedicatedServer() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             if (!IPGlobal.checkModInfoFromInternet) {
                 return;
             }
-            
+
             ImmPtlInfo immPtlInfo = fetchImmPtlInfoFromInternet();
-            
+
             if (immPtlInfo == null) {
                 return;
             }
-            
+
             ServerTaskList.of(server).addOneShotTask(() -> {
                 if (IPGlobal.enableUpdateNotification) {
                     if (O_O.shouldUpdateImmPtl(immPtlInfo.latestReleaseVersion)) {
                         LOGGER.info("[Immersive Portals] A new version is available. It is recommended to update to " + immPtlInfo.latestReleaseVersion);
                     }
                 }
-                
+
                 for (ModIncompatInfo mod : immPtlInfo.severelyIncompatible) {
                     if (mod != null && mod.isModLoadedWithinVersion()) {
                         MutableComponent text1;
@@ -321,16 +321,16 @@ public class IPModInfoChecking {
                                 mod.modName, mod.modId, mod.desc, mod.link
                             );
                         }
-                        
+
                         if (mod.desc != null) {
                             text1.append(Component.literal(" " + mod.desc + " "));
                         }
-                        
+
                         if (mod.link != null) {
                             text1.append(Component.literal(" "));
                             text1.append(McHelper.getLinkText(mod.link));
                         }
-                        
+
                         McHelper.sendMessageToFirstLoggedPlayer(
                             server,
                             Component.translatable("imm_ptl.message_from_server")
@@ -338,21 +338,21 @@ public class IPModInfoChecking {
                         );
                     }
                 }
-                
+
                 for (ModIncompatInfo mod : immPtlInfo.incompatible) {
                     if (mod != null && mod.isModLoadedWithinVersion()) {
                         if (IPConfig.getConfig().shouldDisplayWarning(mod.modId)) {
                             MutableComponent text1 = Component.translatable("imm_ptl.incompatible", mod.modName, mod.modId)
                                 .withStyle(ChatFormatting.RED);
-                            
+
                             if (mod.desc != null) {
                                 text1.append(Component.literal(" " + mod.desc + " "));
                             }
-                            
+
                             if (mod.link != null) {
                                 text1.append(McHelper.getLinkText(" " + mod.link));
                             }
-                            
+
                             LOGGER.error("[Immersive Portals] Detected a mildly incompatible mod: {} {} description: {} link: {}",
                                 mod.modName, mod.modId, mod.desc, mod.link
                             );
@@ -367,21 +367,21 @@ public class IPModInfoChecking {
             });
         });
     }
-    
+
     @Nullable
     private static List<String> incompatibleShaderpacks;
     @Nullable
     private static String lastShaderpackName;
-    
+
     public static void checkShaderpack() {
         if (!IPConfig.getConfig().shaderpackWarning) {
             return;
         }
-        
+
         String shaderpackName = IrisInterface.invoker.getShaderpackName();
         if (!Objects.equals(lastShaderpackName, shaderpackName)) {
             lastShaderpackName = shaderpackName;
-            
+
             if (shaderpackName != null) {
                 if (incompatibleShaderpacks != null) {
                     boolean incompatible = incompatibleShaderpacks.stream().anyMatch(

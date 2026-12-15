@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,11 +26,11 @@ import qouteall.imm_ptl.core.render.context_management.WorldRenderInfo;
 public class MixinLevelRenderer_Optional {
     @Shadow
     private ViewArea viewArea;
-    
+
     @Shadow
     @Final
     private Minecraft minecraft;
-    
+
     //avoid translucent sort while rendering portal
     @Redirect(
         method = "renderSectionLayer",
@@ -47,19 +47,19 @@ public class MixinLevelRenderer_Optional {
         }
         return RenderType.translucent();
     }
-    
+
     //the camera position is used for translucent sort
     //avoid messing it
     @Redirect(
         method = "Lnet/minecraft/client/renderer/LevelRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;setCamera(Lnet/minecraft/world/phys/Vec3;)V"
+            target = "Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;setCamera(Lnet/minecraft/world/phys/Vector3d;)V"
         ),
         require = 0
     )
     private void onSetChunkBuilderCameraPosition(
-        SectionRenderDispatcher chunkBuilder, Vec3 cameraPosition
+        SectionRenderDispatcher chunkBuilder, Vector3d cameraPosition
     ) {
         if (PortalRendering.isRendering()) {
             if (minecraft.level.dimension() == RenderStates.originalPlayerDimension) {
@@ -68,7 +68,7 @@ public class MixinLevelRenderer_Optional {
         }
         chunkBuilder.setCamera(cameraPosition);
     }
-    
+
     @Inject(
         method = "renderSectionLayer",
         at = @At(
@@ -82,7 +82,7 @@ public class MixinLevelRenderer_Optional {
     ) {
         FrontClipping.updateClippingEquationUniformForCurrentShader(false);
     }
-    
+
     // correct the position of updating ViewArea
     @Redirect(
         method = "setupRender",
@@ -95,7 +95,7 @@ public class MixinLevelRenderer_Optional {
         }
         return player.getX();
     }
-    
+
     // biolerplate
     @Redirect(
         method = "setupRender",
@@ -108,7 +108,7 @@ public class MixinLevelRenderer_Optional {
         }
         return player.getY();
     }
-    
+
     // biolerplate
     @Redirect(
         method = "setupRender",

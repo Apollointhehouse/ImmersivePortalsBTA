@@ -2,8 +2,8 @@ package qouteall.imm_ptl.core.mixin.common.chunk_sync;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.PlayerChunkSender;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.chunk.LevelChunk;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

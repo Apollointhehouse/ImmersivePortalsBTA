@@ -7,11 +7,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.NetherPortalBlock;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.Blocks;
+import net.minecraft.core.world.block.NetherPortalBlock;
+import org.joml.Vector3d;
 import qouteall.imm_ptl.core.IPGlobal;
 import qouteall.imm_ptl.core.platform_specific.O_O;
 import qouteall.imm_ptl.core.portal.PortalPlaceholderBlock;
@@ -34,7 +34,7 @@ public class NetherPortalEntity extends BreakablePortalEntity {
         ),
         0.5,
         1,
-        DQuaternion.rotationByDegrees(new Vec3(1, 0, 0), 90)
+        DQuaternion.rotationByDegrees(new Vector3d(1, 0, 0), 90)
     );
     private static final OverlayInfo overlay_y_down = new OverlayInfo(
         Blocks.NETHER_PORTAL.defaultBlockState().setValue(
@@ -43,7 +43,7 @@ public class NetherPortalEntity extends BreakablePortalEntity {
         ),
         0.5,
         -1,
-        DQuaternion.rotationByDegrees(new Vec3(1, 0, 0), 90)
+        DQuaternion.rotationByDegrees(new Vector3d(1, 0, 0), 90)
     );
     private static final OverlayInfo overlay_z = new OverlayInfo(
         Blocks.NETHER_PORTAL.defaultBlockState().setValue(
@@ -95,7 +95,7 @@ public class NetherPortalEntity extends BreakablePortalEntity {
                 double px = (random.nextDouble() * 2 - 1) * (getWidth() / 2);
                 double py = (random.nextDouble() * 2 - 1) * (getHeight() / 2);
 
-                Vec3 pos = getPointInPlane(px, py);
+                Vector3d pos = getPointInPlane(px, py);
 
                 double speedMultiplier = 20;
 

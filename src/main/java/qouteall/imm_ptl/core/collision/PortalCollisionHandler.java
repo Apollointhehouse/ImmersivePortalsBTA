@@ -2,14 +2,14 @@ package qouteall.imm_ptl.core.collision;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.BooleanOp;
+import net.minecraft.core.util.phys.shapes.Shapes;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.IPGlobal;
@@ -69,8 +69,8 @@ public class PortalCollisionHandler {
         return entity.tickCount;
     }
 
-    public Vec3 handleCollision(
-        Entity entity, Vec3 attemptedMove
+    public Vector3d handleCollision(
+        Entity entity, Vector3d attemptedMove
     ) {
         if (portalCollisions.isEmpty()) {
             return attemptedMove;
@@ -82,18 +82,18 @@ public class PortalCollisionHandler {
             Comparator.comparingLong((PortalCollisionEntry p) -> p.activeTime).reversed()
         );
 
-        Vec3 result = doHandleCollision(entity, attemptedMove, 1, portalCollisions, entity.getBoundingBox());
+        Vector3d result = doHandleCollision(entity, attemptedMove, 1, portalCollisions, entity.getBoundingBox());
 
         entity.level().getProfiler().pop();
 
         return result;
     }
 
-    private static Vec3 doHandleCollision(
-        Entity entity, Vec3 attemptedMove, int portalLayer,
+    private static Vector3d doHandleCollision(
+        Entity entity, Vector3d attemptedMove, int portalLayer,
         List<PortalCollisionEntry> portalCollisions, AABB originalBoundingBox
     ) {
-        Vec3 currentMove = attemptedMove;
+        Vector3d currentMove = attemptedMove;
 
         currentMove = handleThisSideMove(
             entity, currentMove,
@@ -103,7 +103,7 @@ public class PortalCollisionHandler {
 
         for (PortalCollisionEntry portalCollision : portalCollisions) {
             Portal portal = portalCollision.portal;
-            Vec3 eyePos = entity.getEyePosition(0);
+            Vector3d eyePos = entity.getEyePosition(0);
             currentMove = handleOtherSideMove(
                 entity, currentMove, portal,
                 originalBoundingBox, portal.transformPoint(eyePos),
@@ -111,7 +111,7 @@ public class PortalCollisionHandler {
             );
         }
 
-        Vec3 r = new Vec3(
+        Vector3d r = new Vector3d(
             CollisionHelper.fixCoordinateFloatingPointError(attemptedMove.x, currentMove.x),
             CollisionHelper.fixCoordinateFloatingPointError(attemptedMove.y, currentMove.y),
             CollisionHelper.fixCoordinateFloatingPointError(attemptedMove.z, currentMove.z)
@@ -129,7 +129,7 @@ public class PortalCollisionHandler {
 ////
 ////            for (PortalCollisionEntry portalCollision : portalCollisions) {
 ////                Portal portal = portalCollision.portal;
-////                Vec3 eyePos = entity.getEyePosition(0);
+////                Vector3d eyePos = entity.getEyePosition(0);
 ////                currentMove = handleOtherSideMove(
 ////                    entity, currentMove, portal,
 ////                    originalBoundingBox, portal.transformPoint(eyePos),
@@ -142,12 +142,12 @@ public class PortalCollisionHandler {
     }
 
     @SuppressWarnings({"UnnecessaryLocalVariable", "deprecation"})
-    private static Vec3 handleOtherSideMove(
+    private static Vector3d handleOtherSideMove(
         Entity entity,
-        Vec3 attemptedMove,
+        Vector3d attemptedMove,
         Portal collidingPortal,
         AABB originalBoundingBox,
-        Vec3 transformedEyePos,
+        Vector3d transformedEyePos,
         int portalLayer
     ) {
         if (!collidingPortal.getHasCrossPortalCollision()) {
@@ -159,7 +159,7 @@ public class PortalCollisionHandler {
             return attemptedMove;
         }
 
-        Vec3 transformedAttemptedMove = collidingPortal.transformLocalVec(attemptedMove);
+        Vector3d transformedAttemptedMove = collidingPortal.transformLocalVec(attemptedMove);
 
         AABB boxOtherSide = CollisionHelper.transformBox(collidingPortal, originalBoundingBox);
         if (boxOtherSide == null) {
@@ -197,7 +197,7 @@ public class PortalCollisionHandler {
 
         Plane innerClipping = collidingPortal.getInnerClipping();
 
-        Vec3 collided = transformedAttemptedMove;
+        Vector3d collided = transformedAttemptedMove;
         collided = CollisionHelper.handleCollisionWithShapeProcessor(
             entity, boxOtherSide, destinationWorld,
             collided,
@@ -232,18 +232,18 @@ public class PortalCollisionHandler {
             }
         }
 
-        collided = new Vec3(
+        collided = new Vector3d(
             CollisionHelper.fixCoordinateFloatingPointError(transformedAttemptedMove.x, collided.x),
             CollisionHelper.fixCoordinateFloatingPointError(transformedAttemptedMove.y, collided.y),
             CollisionHelper.fixCoordinateFloatingPointError(transformedAttemptedMove.z, collided.z)
         );
 
-        Vec3 result = collidingPortal.inverseTransformLocalVec(collided);
+        Vector3d result = collidingPortal.inverseTransformLocalVec(collided);
 
         return result;
     }
 
-    private static Vec3 handleOtherSideChunkNotLoaded(Entity entity, Vec3 attemptedMove, Portal collidingPortal, AABB originalBoundingBox) {
+    private static Vector3d handleOtherSideChunkNotLoaded(Entity entity, Vector3d attemptedMove, Portal collidingPortal, AABB originalBoundingBox) {
         if (entity instanceof Player && entity.level().isClientSide()) {
             CollisionHelper.informClientStagnant();
         }
@@ -261,9 +261,9 @@ public class PortalCollisionHandler {
         );
     }
 
-    private static Vec3 handleThisSideMove(
+    private static Vector3d handleThisSideMove(
         Entity entity,
-        Vec3 attemptedMove,
+        Vector3d attemptedMove,
         AABB originalBoundingBox,
         List<PortalCollisionEntry> portalCollisions
     ) {
@@ -354,7 +354,7 @@ public class PortalCollisionHandler {
     }
 
     public static void updateCollidingPortalAfterTeleportation(
-        Entity entity, Vec3 newEyePos, Vec3 newLastTickEyePos, float partialTicks
+        Entity entity, Vector3d newEyePos, Vector3d newLastTickEyePos, float partialTicks
     ) {
         ((IEEntity) entity).ip_clearCollidingPortal();
 
@@ -400,8 +400,8 @@ public class PortalCollisionHandler {
         return Helper.mappedListView(portalCollisions, p -> p.portal);
     }
 
-    public static Vec3 getOffsetForPushingBoxOutOfAABB(
-        AABB boxToPush, AABB portalBox, Vec3 movement
+    public static Vector3d getOffsetForPushingBoxOutOfAABB(
+        AABB boxToPush, AABB portalBox, Vector3d movement
     ) {
         double absMovementX = Math.abs(movement.x);
         double absMovementY = Math.abs(movement.y);
@@ -414,7 +414,7 @@ public class PortalCollisionHandler {
             );
 
             if (mx != 0) {
-                return new Vec3(mx, 0, 0);
+                return new Vector3d(mx, 0, 0);
             }
         }
 
@@ -425,7 +425,7 @@ public class PortalCollisionHandler {
             );
 
             if (my != 0) {
-                return new Vec3(0, my, 0);
+                return new Vector3d(0, my, 0);
             }
         }
 
@@ -436,17 +436,17 @@ public class PortalCollisionHandler {
             );
 
             if (mz != 0) {
-                return new Vec3(0, 0, mz);
+                return new Vector3d(0, 0, mz);
             }
         }
 
-        return Vec3.ZERO;
+        return Vector3d.ZERO;
     }
 
-    public static Vec3 getOffsetForConfiningBoxInsideAABB(
+    public static Vector3d getOffsetForConfiningBoxInsideAABB(
         AABB boxToPush, AABB portalBox
     ) {
-        return new Vec3(
+        return new Vector3d(
             Range.getConfineRangeMovement(
                 boxToPush.minX, boxToPush.maxX,
                 portalBox.minX, portalBox.maxX
@@ -462,10 +462,10 @@ public class PortalCollisionHandler {
         );
     }
 
-    public static @Nullable Vec3 getOffsetForPushingBoxOutOfPlane(
-        Vec3 origin, Vec3 normal, AABB movedBoundingBox
+    public static @Nullable Vector3d getOffsetForPushingBoxOutOfPlane(
+        Vector3d origin, Vector3d normal, AABB movedBoundingBox
     ) {
-        Vec3 innerDirection = normal.scale(-1);
+        Vector3d innerDirection = normal.scale(-1);
 
         double innerSignedDistance = Arrays
             .stream(Helper.eightVerticesOf(movedBoundingBox))
@@ -487,10 +487,10 @@ public class PortalCollisionHandler {
     }
 
     @NotNull
-    public static Vec3 getMovementForPushingEntityOutOfPortal(
-        Vec3 attemptedMove, Vec3 origin, Vec3 normal, AABB originalBoundingBox
+    public static Vector3d getMovementForPushingEntityOutOfPortal(
+        Vector3d attemptedMove, Vector3d origin, Vector3d normal, AABB originalBoundingBox
     ) {
-        Vec3 innerDirection = normal.scale(-1);
+        Vector3d innerDirection = normal.scale(-1);
 
         double innerSignedDistance = Arrays
             .stream(Helper.eightVerticesOf(originalBoundingBox))
@@ -499,7 +499,7 @@ public class PortalCollisionHandler {
             )
             .min().orElseThrow();
 
-        Vec3 attemptedMoveProjectedToInnerDirection =
+        Vector3d attemptedMoveProjectedToInnerDirection =
             innerDirection.scale(innerDirection.dot(attemptedMove));
 
         // subtract the attempted move projection along inner direction

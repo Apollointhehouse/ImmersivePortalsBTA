@@ -10,11 +10,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Tuple;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.McHelper;
 import qouteall.imm_ptl.core.chunk_loading.ChunkLoader;
@@ -33,7 +33,7 @@ public class PortalAPI {
 
     public static void setPortalPositionOrientationAndSize(
         Portal portal,
-        Vec3 position,
+        Vector3d position,
         DQuaternion orientation,
         double width, double height
     ) {
@@ -48,14 +48,14 @@ public class PortalAPI {
     public static void setPortalOrthodoxShape(Portal portal, Direction facing, AABB portalArea) {
         Tuple<Direction, Direction> directions = Helper.getPerpendicularDirections(facing);
 
-        Vec3 areaSize = Helper.getBoxSize(portalArea);
+        Vector3d areaSize = Helper.getBoxSize(portalArea);
 
         AABB boxSurface = Helper.getBoxSurface(portalArea, facing);
-        Vec3 center = boxSurface.getCenter();
+        Vector3d center = boxSurface.getCenter();
         portal.setPos(center.x, center.y, center.z);
 
-        portal.setAxisW(Vec3.atLowerCornerOf(directions.getA().getNormal()));
-        portal.setAxisH(Vec3.atLowerCornerOf(directions.getB().getNormal()));
+        portal.setAxisW(Vector3d.atLowerCornerOf(directions.getA().getNormal()));
+        portal.setAxisH(Vector3d.atLowerCornerOf(directions.getB().getNormal()));
         portal.setWidth(Helper.getCoordinate(areaSize, directions.getA().getAxis()));
         portal.setHeight(Helper.getCoordinate(areaSize, directions.getB().getAxis()));
     }
@@ -63,7 +63,7 @@ public class PortalAPI {
     public static void setPortalTransformation(
         Portal portal,
         ResourceKey<World> destinationDimension,
-        Vec3 destinationPosition,
+        Vector3d destinationPosition,
         @Nullable DQuaternion rotation,
         double scale
     ) {
@@ -147,7 +147,7 @@ public class PortalAPI {
      * It can teleport the player without loading screen. Can also teleport regular entities.
      * @return the new entity (for player, it will be the same object)
      */
-    public static Entity teleportEntity(Entity entity, World targetWorld, Vec3 targetPos) {
+    public static Entity teleportEntity(Entity entity, World targetWorld, Vector3d targetPos) {
         return ServerTeleportationManager.teleportEntityGeneral(entity, targetPos, targetWorld);
     }
 

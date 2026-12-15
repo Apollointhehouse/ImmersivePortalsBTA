@@ -21,18 +21,18 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.World;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.EntityDimensions;
+import net.minecraft.core.entity.EntityType;
+import net.minecraft.core.entity.MobCategory;
+import net.minecraft.core.entity.MoverType;
+import net.minecraft.core.entity.player.Player;
+import net.minecraft.core.entity.vehicle.AbstractMinecart;
+import net.minecraft.core.world.ChunkPos;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -114,12 +114,12 @@ public class Portal extends Entity implements
     protected double height = 0;
     protected double thickness = 0;
 
-    protected Vec3 axisW;
-    protected Vec3 axisH;
+    protected Vector3d axisW;
+    protected Vector3d axisH;
 
     protected ResourceKey<World> dimensionTo;
 
-    protected Vec3 destination;
+    protected Vector3d destination;
 
     protected boolean teleportable = true;
 
@@ -198,8 +198,8 @@ public class Portal extends Entity implements
     // these are caches
     private @Nullable AABB thinBoundingBoxCache;
     private @Nullable AABB boundingBoxCache;
-    private @Nullable Vec3 normalCache;
-    private @Nullable Vec3 contentDirectionCache;
+    private @Nullable Vector3d normalCache;
+    private @Nullable Vector3d contentDirectionCache;
     private @Nullable PortalState portalStateCache;
     private @Nullable VoxelShape thisSideCollisionExclusion;
     private @Nullable UnilateralPortalState thisSideStateCache;
@@ -461,8 +461,8 @@ public class Portal extends Entity implements
      * @return use the portal's transformation to transform a point
      */
     @Override
-    public Vec3 transformPoint(Vec3 pos) {
-        Vec3 localPos = pos.subtract(getOriginPos());
+    public Vector3d transformPoint(Vector3d pos) {
+        Vector3d localPos = pos.subtract(getOriginPos());
 
         return transformLocalVec(localPos).add(getDestPos());
     }
@@ -471,7 +471,7 @@ public class Portal extends Entity implements
      * Transform a vector in portal-centered coordinate (without translation transformation)
      */
     @Override
-    public Vec3 transformLocalVec(Vec3 localVec) {
+    public Vector3d transformLocalVec(Vector3d localVec) {
         return transformLocalVecNonScale(localVec).scale(scaling);
     }
 
@@ -479,7 +479,7 @@ public class Portal extends Entity implements
      * @return The normal vector of the portal plane
      * Note: the normal is no longer the plane normal for 3D portals.
      */
-    public Vec3 getNormal() {
+    public Vector3d getNormal() {
         if (normalCache == null) {
             normalCache = axisW.cross(axisH).normalize();
         }
@@ -490,7 +490,7 @@ public class Portal extends Entity implements
      * @return The direction of "portal content", the "direction" of the "inner world view"
      * Note: it should not be used for 3D portals.
      */
-    public Vec3 getContentDirection() {
+    public Vector3d getContentDirection() {
         if (contentDirectionCache == null) {
             contentDirectionCache = transformLocalVecNonScale(getNormal().scale(-1));
         }
@@ -581,7 +581,7 @@ public class Portal extends Entity implements
      * @return The portal center
      */
     @Override
-    public Vec3 getOriginPos() {
+    public Vector3d getOriginPos() {
         return position();
     }
 
@@ -589,7 +589,7 @@ public class Portal extends Entity implements
      * @return The destination position
      */
     @Override
-    public Vec3 getDestPos() {
+    public Vector3d getDestPos() {
         return destination;
     }
 
@@ -597,7 +597,7 @@ public class Portal extends Entity implements
      * Set the portal's center position
      */
     @SuppressWarnings("DanglingJavadoc")
-    public void setOriginPos(Vec3 pos) {
+    public void setOriginPos(Vector3d pos) {
         setPos(pos);
         /**In {@link MixinEntity_U} it will update the cache.*/
     }
@@ -613,7 +613,7 @@ public class Portal extends Entity implements
     /**
      * Set the portal's destination
      */
-    public void setDestination(Vec3 destination) {
+    public void setDestination(Vector3d destination) {
         this.destination = destination;
         updateCache();
     }
@@ -783,7 +783,7 @@ public class Portal extends Entity implements
     }
 
     public void setOrientationAndSize(
-        Vec3 newAxisW, Vec3 newAxisH,
+        Vector3d newAxisW, Vector3d newAxisH,
         double newWidth, double newHeight
     ) {
         setOrientation(newAxisW, newAxisH);
@@ -793,7 +793,7 @@ public class Portal extends Entity implements
         updateCache();
     }
 
-    public void setOrientation(Vec3 newAxisW, Vec3 newAxisH) {
+    public void setOrientation(Vector3d newAxisW, Vector3d newAxisH) {
         axisW = newAxisW.normalize();
         axisH = newAxisH.normalize();
         updateCache();
@@ -875,7 +875,7 @@ public class Portal extends Entity implements
      */
     @Environment(EnvType.CLIENT)
     public void renderViewAreaMesh(
-        Vec3 portalPosRelativeToCamera, TriangleConsumer vertexOutput
+        Vector3d portalPosRelativeToCamera, TriangleConsumer vertexOutput
     ) {
         if (this instanceof Mirror) {
             //rendering portal behind translucent objects with shader is broken
@@ -980,7 +980,7 @@ public class Portal extends Entity implements
     }
 
     @Override
-    public void move(MoverType type, Vec3 movement) {
+    public void move(MoverType type, Vector3d movement) {
         //portal cannot be moved
     }
 
@@ -1064,11 +1064,11 @@ public class Portal extends Entity implements
      * @param oldEntityPos
      * @return The resulting velocity relative to portal movement (in world coordinate).
      */
-    public Vec3 transformVelocityRelativeToPortal(
-        Vec3 originalVelocityRelativeToPortal, Entity entity,
-        Vec3 oldEntityPos
+    public Vector3d transformVelocityRelativeToPortal(
+        Vector3d originalVelocityRelativeToPortal, Entity entity,
+        Vector3d oldEntityPos
     ) {
-        Vec3 result = transformLocalVec(originalVelocityRelativeToPortal);
+        Vector3d result = transformLocalVec(originalVelocityRelativeToPortal);
 
         final int maxVelocity = 15;
         if (originalVelocityRelativeToPortal.length() > maxVelocity) {
@@ -1089,7 +1089,7 @@ public class Portal extends Entity implements
      * @return the distance to the portal plane without regarding the shape
      * Note: only works with flat portal
      */
-    public double getDistanceToPlane(Vec3 pos) {
+    public double getDistanceToPlane(Vector3d pos) {
         return pos.subtract(getOriginPos()).dot(getNormal());
     }
 
@@ -1098,7 +1098,7 @@ public class Portal extends Entity implements
      * @return is the point in front of the portal plane without regarding the shape
      * Note: only works with flat portal
      */
-    public boolean isInFrontOfPortal(Vec3 pos) {
+    public boolean isInFrontOfPortal(Vector3d pos) {
         return getDistanceToPlane(pos) > 0;
     }
 
@@ -1107,7 +1107,7 @@ public class Portal extends Entity implements
      * @param yInPlane
      * @return Convert the 2D coordinate in portal plane into the world coordinate
      */
-    public Vec3 getPointInPlane(double xInPlane, double yInPlane) {
+    public Vector3d getPointInPlane(double xInPlane, double yInPlane) {
         return getOriginPos().add(getPointInPlaneLocal(xInPlane, yInPlane));
     }
 
@@ -1116,11 +1116,11 @@ public class Portal extends Entity implements
      * @param yInPlane
      * @return Convert the 2D coordinate in portal plane into the portal-centered coordinate
      */
-    public Vec3 getPointInPlaneLocal(double xInPlane, double yInPlane) {
+    public Vector3d getPointInPlaneLocal(double xInPlane, double yInPlane) {
         return axisW.scale(xInPlane).add(axisH.scale(yInPlane));
     }
 
-    public Vec3 getPointInPlaneLocalClamped(double xInPlane, double yInPlane) {
+    public Vector3d getPointInPlaneLocalClamped(double xInPlane, double yInPlane) {
         return getPointInPlaneLocal(
             Mth.clamp(xInPlane, -width / 2, width / 2),
             Mth.clamp(yInPlane, -height / 2, height / 2)
@@ -1129,8 +1129,8 @@ public class Portal extends Entity implements
 
     //3  2
     //1  0
-    public Vec3[] getFourVerticesLocal(double shrinkFactor) {
-        Vec3[] vertices = new Vec3[4];
+    public Vector3d[] getFourVerticesLocal(double shrinkFactor) {
+        Vector3d[] vertices = new Vector3d[4];
         vertices[0] = getPointInPlaneLocal(
             width / 2 - shrinkFactor,
             -height / 2 + shrinkFactor
@@ -1153,8 +1153,8 @@ public class Portal extends Entity implements
 
     //3  2
     //1  0
-    private Vec3[] getFourVerticesLocalRotated(double shrinkFactor) {
-        Vec3[] fourVerticesLocal = getFourVerticesLocal(shrinkFactor);
+    private Vector3d[] getFourVerticesLocalRotated(double shrinkFactor) {
+        Vector3d[] fourVerticesLocal = getFourVerticesLocal(shrinkFactor);
         fourVerticesLocal[0] = transformLocalVec(fourVerticesLocal[0]);
         fourVerticesLocal[1] = transformLocalVec(fourVerticesLocal[1]);
         fourVerticesLocal[2] = transformLocalVec(fourVerticesLocal[2]);
@@ -1164,13 +1164,13 @@ public class Portal extends Entity implements
 
     //3  2
     //1  0
-    private Vec3[] getFourVerticesLocalCullable(double shrink) {
+    private Vector3d[] getFourVerticesLocalCullable(double shrink) {
         double xStart = -width / 2;
         double xEnd = width / 2;
         double yStart = -height / 2;
         double yEnd = height / 2;
 
-        Vec3[] vertices = new Vec3[4];
+        Vector3d[] vertices = new Vector3d[4];
         vertices[0] = getPointInPlaneLocal(
             xEnd - shrink,
             yStart + shrink
@@ -1194,12 +1194,12 @@ public class Portal extends Entity implements
     /**
      * Transform a point regardless of rotation transformation and scale transformation
      */
-    public final Vec3 transformPointRough(Vec3 pos) {
-        Vec3 offset = getDestPos().subtract(getOriginPos());
+    public final Vector3d transformPointRough(Vector3d pos) {
+        Vector3d offset = getDestPos().subtract(getOriginPos());
         return pos.add(offset);
     }
 
-    public Vec3 transformLocalVecNonScale(Vec3 localVec) {
+    public Vector3d transformLocalVecNonScale(Vector3d localVec) {
         if (rotation == null) {
             return localVec;
         }
@@ -1207,7 +1207,7 @@ public class Portal extends Entity implements
         return rotation.rotate(localVec);
     }
 
-    public Vec3 inverseTransformLocalVecNonScale(Vec3 localVec) {
+    public Vector3d inverseTransformLocalVecNonScale(Vector3d localVec) {
         if (rotation == null) {
             return localVec;
         }
@@ -1216,12 +1216,12 @@ public class Portal extends Entity implements
     }
 
     @Override
-    public Vec3 inverseTransformLocalVec(Vec3 localVec) {
+    public Vector3d inverseTransformLocalVec(Vector3d localVec) {
         return inverseTransformLocalVecNonScale(localVec).scale(1.0 / scaling);
     }
 
     @Override
-    public Vec3 inverseTransformPoint(Vec3 point) {
+    public Vector3d inverseTransformPoint(Vector3d point) {
         return getOriginPos().add(inverseTransformLocalVec(point.subtract(getDestPos())));
     }
 
@@ -1229,21 +1229,21 @@ public class Portal extends Entity implements
      * NOTE: This does not count animation into consideration.
      */
     public boolean isMovedThroughPortal(
-        Vec3 lastTickPos,
-        Vec3 pos
+        Vector3d lastTickPos,
+        Vector3d pos
     ) {
         return rayTrace(lastTickPos, pos) != null;
     }
 
     @Nullable
-    public Vec3 rayTrace(
-        Vec3 from, Vec3 to
+    public Vector3d rayTrace(
+        Vector3d from, Vector3d to
     ) {
         return lenientRayTrace(from, to, 0.001);
     }
 
     @Nullable
-    public Vec3 lenientRayTrace(Vec3 from, Vec3 to, double leniency) {
+    public Vector3d lenientRayTrace(Vector3d from, Vector3d to, double leniency) {
         RayTraceResult rayTraceResult = getPortalShape().raytracePortalShape(
             getThisSideState(), from, to, leniency
         );
@@ -1255,7 +1255,7 @@ public class Portal extends Entity implements
         return rayTraceResult.hitPos();
     }
 
-    public @Nullable RayTraceResult generalRayTrace(Vec3 from, Vec3 to, double leniency) {
+    public @Nullable RayTraceResult generalRayTrace(Vector3d from, Vector3d to, double leniency) {
         return getPortalShape().raytracePortalShape(
             getThisSideState(), from, to, leniency
         );
@@ -1263,28 +1263,28 @@ public class Portal extends Entity implements
 
     @Override
     public double getDistanceToNearestPointInPortal(
-        Vec3 point
+        Vector3d point
     ) {
         return getPortalShape().roughDistanceToPortalShape(
             getThisSideState(), point
         );
     }
 
-    public Vec3 getPointProjectedToPlane(Vec3 pos) {
-        Vec3 originPos = getOriginPos();
+    public Vector3d getPointProjectedToPlane(Vector3d pos) {
+        Vector3d originPos = getOriginPos();
         return getLocalVecProjectedToPlane(pos.subtract(originPos)).add(originPos);
     }
 
-    public Vec3 getLocalVecProjectedToPlane(Vec3 offset) {
+    public Vector3d getLocalVecProjectedToPlane(Vector3d offset) {
         double yInPlane = offset.dot(axisH);
         double xInPlane = offset.dot(axisW);
 
         return axisW.scale(xInPlane).add(axisH.scale(yInPlane));
     }
 
-    public Vec3 getNearestPointInPortal(Vec3 pos) {
-        Vec3 originPos = getOriginPos();
-        Vec3 offset = pos.subtract(originPos);
+    public Vector3d getNearestPointInPortal(Vector3d pos) {
+        Vector3d originPos = getOriginPos();
+        Vector3d offset = pos.subtract(originPos);
 
         double yInPlane = offset.dot(axisH);
         double xInPlane = offset.dot(axisW);
@@ -1376,7 +1376,7 @@ public class Portal extends Entity implements
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isRoughlyVisibleTo(Vec3 cameraPos) {
+    public boolean isRoughlyVisibleTo(Vector3d cameraPos) {
         return getPortalShape().roughTestVisibility(
             getThisSideState(), cameraPos,
             IrisInterface.invoker.isShaders()
@@ -1395,14 +1395,14 @@ public class Portal extends Entity implements
     //1  0
     @Nullable
     @Override
-    public Vec3[] getOuterFrustumCullingVertices() {
+    public Vector3d[] getOuterFrustumCullingVertices() {
         return getFourVerticesLocalCullable(0);
     }
 
 
     public Matrix4d getFullSpaceTransformation() {
-        Vec3 originPos = getOriginPos();
-        Vec3 destPos = getDestPos();
+        Vector3d originPos = getOriginPos();
+        Vector3d destPos = getDestPos();
         DQuaternion rot = getRotationD();
         return new Matrix4d()
             .translation(destPos.x, destPos.y, destPos.z)
@@ -1430,20 +1430,20 @@ public class Portal extends Entity implements
      * axisW and axisH define the orientation of the portal
      * They should be normalized and should be perpendicular to each other
      */
-    public Vec3 getAxisW() {
+    public Vector3d getAxisW() {
         return axisW;
     }
 
-    public void setAxisW(Vec3 axisW) {
+    public void setAxisW(Vector3d axisW) {
         this.axisW = axisW;
         updateCache();
     }
 
-    public Vec3 getAxisH() {
+    public Vector3d getAxisH() {
         return axisH;
     }
 
-    public void setAxisH(Vec3 axisH) {
+    public void setAxisH(Vector3d axisH) {
         this.axisH = axisH;
         updateCache();
     }
@@ -1455,7 +1455,7 @@ public class Portal extends Entity implements
     /**
      * The destination position
      */
-    public Vec3 getDestination() {
+    public Vector3d getDestination() {
         return destination;
     }
 
@@ -1653,9 +1653,9 @@ public class Portal extends Entity implements
     }
 
     public Direction getTransformedGravityDirection(Direction oldGravityDir) {
-        Vec3 oldGravityVec = Vec3.atLowerCornerOf(oldGravityDir.getNormal());
+        Vector3d oldGravityVec = Vector3d.atLowerCornerOf(oldGravityDir.getNormal());
 
-        Vec3 newGravityVec = transformLocalVecNonScale(oldGravityVec);
+        Vector3d newGravityVec = transformLocalVecNonScale(oldGravityVec);
 
         return Direction.getNearest(
             newGravityVec.x, newGravityVec.y, newGravityVec.z
@@ -1735,7 +1735,7 @@ public class Portal extends Entity implements
     }
 
     @Environment(EnvType.CLIENT)
-    public void acceptDataSync(Vec3 pos, CompoundTag customData) {
+    public void acceptDataSync(Vector3d pos, CompoundTag customData) {
         PortalState oldState = getPortalState();
 
         setPos(pos);
@@ -1891,13 +1891,13 @@ public class Portal extends Entity implements
         return animation.getAnimationEndingState(this);
     }
 
-    public Vec3 transformFromPortalLocalToWorld(Vec3 localPos) {
+    public Vector3d transformFromPortalLocalToWorld(Vector3d localPos) {
         return axisW.scale(localPos.x).add(axisH.scale(localPos.y)).add(getNormal().scale(localPos.z)).add(getOriginPos());
     }
 
-    public Vec3 transformFromWorldToPortalLocal(Vec3 worldPos) {
-        Vec3 relativePos = worldPos.subtract(getOriginPos());
-        return new Vec3(
+    public Vector3d transformFromWorldToPortalLocal(Vector3d worldPos) {
+        Vector3d relativePos = worldPos.subtract(getOriginPos());
+        return new Vector3d(
             relativePos.dot(axisW),
             relativePos.dot(axisH),
             relativePos.dot(getNormal())

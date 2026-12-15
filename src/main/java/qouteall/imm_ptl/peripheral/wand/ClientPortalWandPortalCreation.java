@@ -13,10 +13,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.BlockHitResult;
+import net.minecraft.core.util.phys.HitResult;
+import org.joml.Vector3d;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.mc_utils.WireRenderingHelper;
@@ -41,7 +41,7 @@ public class ClientPortalWandPortalCreation {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static final Animated<Vec3> cursor = new Animated<>(
+    public static final Animated<Vector3d> cursor = new Animated<>(
         Animated.VEC3_NULLABLE_TYPE_INFO,
         () -> RenderStates.renderStartNanoTime,
         TimingFunction.sine::mapProgress,
@@ -73,13 +73,13 @@ public class ClientPortalWandPortalCreation {
     }
 
     public static void onRightClick() {
-        Vec3 cursorTarget = cursor.getTarget();
+        Vector3d cursorTarget = cursor.getTarget();
 
         if (cursorTarget == null) {
             return;
         }
 
-        World world = Minecraft.getInstance().level;
+        World world = Minecraft.getMinecraft().level;
 
         if (world == null) {
             return;
@@ -100,7 +100,7 @@ public class ClientPortalWandPortalCreation {
     }
 
     public static void updateDisplay() {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
         if (player == null) {
             return;
         }
@@ -116,11 +116,11 @@ public class ClientPortalWandPortalCreation {
         WithDim<Plane> limitingPlane = protoPortal.getCursorConstraintPlane();
         WithDim<Circle> limitingCircle = protoPortal.getCursorConstraintCircle();
 
-        Vec3 eyePos = player.getEyePosition(RenderStates.getPartialTick());
-        Vec3 viewVec = player.getViewVector(RenderStates.getPartialTick());
+        Vector3d eyePos = player.getEyePosition(RenderStates.getPartialTick());
+        Vector3d viewVec = player.getViewVector(RenderStates.getPartialTick());
 
         // update cursor
-        Vec3 cursorPointing = null;
+        Vector3d cursorPointing = null;
         int alignment = IPConfig.getConfig().portalWandCursorAlignment;
         if (limitingPlane != null) {
             cursorPointing = limitingPlane.value().rayTrace(eyePos, viewVec);
@@ -188,7 +188,7 @@ public class ClientPortalWandPortalCreation {
      * {@link PortalWandInteraction.RemoteCallables#finishPortalCreation(ServerPlayer, ProtoPortal)}
      */
     public static void finish() {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
         if (player == null) {
             return;
         }
@@ -222,7 +222,7 @@ public class ClientPortalWandPortalCreation {
         MultiBufferSource.BufferSource bufferSource,
         double camX, double camY, double camZ
     ) {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -231,11 +231,11 @@ public class ClientPortalWandPortalCreation {
         ResourceKey<World> currDim = player.level().dimension();
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
-        Vec3 cameraPos = new Vec3(camX, camY, camZ);
+        Vector3d cameraPos = new Vector3d(camX, camY, camZ);
 
         WithDim<Circle> circle = protoPortal.getCursorConstraintCircle();
 
-        Vec3 renderedCursor = ClientPortalWandPortalCreation.cursor.getCurrent();
+        Vector3d renderedCursor = ClientPortalWandPortalCreation.cursor.getCurrent();
 
         if (circle != null && renderedCursor != null) {
             // the cursor interpolates along line

@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.ducks;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
+import net.minecraft.core.world.World;
 
 public interface IEPlayerMoveC2SPacket {
     ResourceKey<World> ip_getPlayerDimension();

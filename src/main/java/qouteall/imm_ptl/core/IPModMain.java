@@ -5,8 +5,8 @@ import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.InteractionResult;
+import net.minecraft.core.entity.EntityType;
 import org.slf4j.Logger;
 import qouteall.imm_ptl.core.block_manipulation.BlockManipulationServer;
 import qouteall.imm_ptl.core.chunk_loading.EntitySync;
@@ -56,68 +56,68 @@ import java.nio.file.Path;
 import java.util.function.BiConsumer;
 
 public class IPModMain {
-    
+
     private static final Logger LOGGER = LogUtils.getLogger();
-    
+
     public static void init() {
         loadConfig();
-        
+
         Helper.LOGGER.info("Immersive Portals Mod Initializing");
-        
+
         ImmPtlNetworking.init();
         ImmPtlNetworkConfig.init();
         PacketRedirection.init();
-        
+
         IPGlobal.POST_CLIENT_TICK_EVENT.register(IPGlobal.CLIENT_TASK_LIST::processTasks);
-        
+
         IPGlobal.PRE_GAME_RENDER_EVENT.register(IPGlobal.PRE_GAME_RENDER_TASK_LIST::processTasks);
-        
+
         RectangularPortalShape.init();
         SpecialFlatPortalShape.init();
         BoxPortalShape.init();
-        
+
         ImmPtlChunkTracking.init();
-        
+
         WorldInfoSender.init();
-        
+
         GlobalPortalStorage.init();
-        
+
         EntitySync.init();
-        
+
         ServerTeleportationManager.init();
-        
+
         CollisionHelper.init();
-        
+
         PortalExtension.init();
-        
+
         GcMonitor.initCommon();
-        
+
         ServerPerformanceMonitor.init();
-        
+
         ImmPtlChunkTickets.init();
-        
+
         IPPortingLibCompat.init();
-        
+
         BlockManipulationServer.init();
-        
+
         CommandRegistrationCallback.EVENT.register(
             (dispatcher, ctx, environment) -> PortalCommand.register(dispatcher, ctx)
         );
         SubCommandArgumentType.init();
         TimingFunctionArgumentType.init();
         AxisArgumentType.init();
-        
+
         DebugUtil.init();
-        
+
         ServerTaskList.init();
-        
+
         CustomPortalGenManager.init();
-        
+
         // intrinsic animation driver types
         RotationAnimation.init();
         NormalAnimation.init();
 //        OscillationAnimation.init();
-        
+
         if (!IPFeatureControl.enableVanillaBehaviorChangingByDefault()) {
             LOGGER.info("""
                 iPortal is provided by jar-in-jar.
@@ -126,7 +126,7 @@ public class IPModMain {
                 """);
         }
     }
-    
+
     private static void loadConfig() {
         // upgrade old config
         Path gameDir = O_O.getGameDir();
@@ -141,7 +141,7 @@ public class IPModMain {
                 Helper.err("Failed to upgrade old config file");
             }
         }
-        
+
         Helper.log("Loading Immersive Portals config");
         IPGlobal.configHolder = AutoConfig.register(IPConfig.class, GsonConfigSerializer::new);
         IPGlobal.configHolder.registerSaveListener((configHolder, ipConfig) -> {
@@ -151,61 +151,61 @@ public class IPModMain {
         IPConfig ipConfig = IPConfig.getConfig();
         ipConfig.onConfigChanged();
     }
-    
+
     public static void registerBlocks(BiConsumer<ResourceLocation, PortalPlaceholderBlock> regFunc) {
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "nether_portal_block"),
             PortalPlaceholderBlock.instance
         );
     }
-    
+
     public static void registerEntityTypes(BiConsumer<ResourceLocation, EntityType<?>> regFunc) {
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "portal"),
             Portal.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "nether_portal_new"),
             NetherPortalEntity.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "end_portal"),
             EndPortalEntity.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "mirror"),
             Mirror.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "breakable_mirror"),
             BreakableMirror.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "global_tracked_portal"),
             GlobalTrackedPortal.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "border_portal"),
             WorldWrappingPortal.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "end_floor_portal"),
             VerticalConnectingPortal.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "general_breakable_portal"),
             GeneralBreakablePortal.ENTITY_TYPE
         );
-        
+
         regFunc.accept(
             McHelper.newResourceLocation("immersive_portals", "loading_indicator"),
             LoadingIndicatorEntity.entityType

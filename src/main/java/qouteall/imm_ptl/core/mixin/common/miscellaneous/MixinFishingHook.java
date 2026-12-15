@@ -1,7 +1,7 @@
 package qouteall.imm_ptl.core.mixin.common.miscellaneous;
 
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.projectile.FishingHook;
 import org.spongepowered.asm.mixin.Mixin;
 import qouteall.imm_ptl.core.api.ImmPtlEntityExtension;
 

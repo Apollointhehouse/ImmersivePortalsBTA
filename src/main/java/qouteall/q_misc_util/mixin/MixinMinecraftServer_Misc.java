@@ -8,7 +8,7 @@ import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
-import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.core.world.storage.LevelStorageSource;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,21 +30,21 @@ public abstract class MixinMinecraftServer_Misc extends ReentrantBlockableEventL
         super(string);
         throw new RuntimeException();
     }
-    
+
     @Shadow
     public abstract boolean isDedicatedServer();
-    
+
     @Shadow
     @Final
     public LevelStorageSource.LevelStorageAccess storageSource;
-    
+
     @Shadow
     @Final
     private Executor executor;
-    
+
     @Shadow
     protected abstract void waitUntilNextTick();
-    
+
     @Inject(
         method = "<init>",
         at = @At("RETURN")
@@ -54,12 +54,12 @@ public abstract class MixinMinecraftServer_Misc extends ReentrantBlockableEventL
     ) {
         MiscGlobals.refMinecraftServer = new WeakReference<>((MinecraftServer) ((Object) this));
     }
-    
+
     @Inject(method = "createLevels", at = @At("RETURN"))
     private void onWorldsCreated(ChunkProgressListener listener, CallbackInfo ci) {
         DimensionIntId.onServerStarted((MinecraftServer) (Object) this);
     }
-    
+
     @Override
     public LevelStorageSource.LevelStorageAccess ip_getStorageSource() {
         return storageSource;

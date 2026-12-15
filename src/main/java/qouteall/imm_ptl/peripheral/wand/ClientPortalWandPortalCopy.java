@@ -11,10 +11,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.World;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.world.World;
+import net.minecraft.core.util.phys.BlockHitResult;
+import net.minecraft.core.util.phys.HitResult;
+import org.joml.Vector3d;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -105,15 +105,15 @@ public class ClientPortalWandPortalCopy {
     }
 
     public static void updateDisplay() {
-        Minecraft minecraft = Minecraft.getInstance();
+        Minecraft minecraft = Minecraft.getMinecraft();
         LocalPlayer player = minecraft.player;
 
         if (player == null) {
             return;
         }
 
-        Vec3 eyePos = player.getEyePosition(RenderStates.getPartialTick());
-        Vec3 viewVec = player.getLookAngle();
+        Vector3d eyePos = player.getEyePosition(RenderStates.getPartialTick());
+        Vector3d viewVec = player.getLookAngle();
 
         if (status instanceof Status_SelectPortal statusSelectPortal) {
             cursor.clearTarget();
@@ -136,8 +136,8 @@ public class ClientPortalWandPortalCopy {
                 CustomTextOverlay.putText(
                     Component.translatable(
                         "imm_ptl.wand.copy.prompt.copy_or_cut",
-                        Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage(),
-                        Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage()
+                        Minecraft.getMinecraft().options.keyUse.getTranslatedKeyMessage(),
+                        Minecraft.getMinecraft().options.keyAttack.getTranslatedKeyMessage()
                     )
                 );
             }
@@ -156,7 +156,7 @@ public class ClientPortalWandPortalCopy {
             HitResult hitResult = player.pick(64, RenderStates.getPartialTick(), false);
             int alignment = IPConfig.getConfig().portalWandCursorAlignment;
 
-            Vec3 preCursorPos;
+            Vector3d preCursorPos;
             if (hitResult.getType() == HitResult.Type.BLOCK && (hitResult instanceof BlockHitResult blockHitResult)) {
                 preCursorPos = blockHitResult.getLocation();
             }
@@ -164,7 +164,7 @@ public class ClientPortalWandPortalCopy {
                 preCursorPos = eyePos.add(viewVec.scale(5));
             }
 
-            Vec3 cursorPointing = WandUtil.alignOnBlocks(
+            Vector3d cursorPointing = WandUtil.alignOnBlocks(
                 player.level(), preCursorPos, alignment
             );
 
@@ -190,8 +190,8 @@ public class ClientPortalWandPortalCopy {
 
             boolean isFacingUpOrDown = player.getXRot() > 45 || player.getXRot() < -45;
             double offsetLen = isFacingUpOrDown ? 0 : req.height() / 2;
-            Vec3 offset = orientation.rotate(new Vec3(0, offsetLen, 0));
-            Vec3 placementOrigin = cursorPointing.add(offset);
+            Vector3d offset = orientation.rotate(new Vector3d(0, offsetLen, 0));
+            Vector3d placementOrigin = cursorPointing.add(offset);
 
             UnilateralPortalState placement = new UnilateralPortalState(
                 player.level().dimension(),
@@ -208,8 +208,8 @@ public class ClientPortalWandPortalCopy {
             CustomTextOverlay.putText(
                 Component.translatable(
                     "imm_ptl.wand.copy.prompt.place_portal",
-                    Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage(),
-                    Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage()
+                    Minecraft.getMinecraft().options.keyUse.getTranslatedKeyMessage(),
+                    Minecraft.getMinecraft().options.keyAttack.getTranslatedKeyMessage()
                 )
             );
         }
@@ -287,7 +287,7 @@ public class ClientPortalWandPortalCopy {
         MultiBufferSource.BufferSource bufferSource,
         double camX, double camY, double camZ
     ) {
-        LocalPlayer player = Minecraft.getInstance().player;
+        LocalPlayer player = Minecraft.getMinecraft().player;
 
         if (player == null) {
             return;
@@ -298,13 +298,13 @@ public class ClientPortalWandPortalCopy {
         }
 
         ResourceKey<World> currDim = player.level().dimension();
-        Vec3 cameraPos = new Vec3(camX, camY, camZ);
+        Vector3d cameraPos = new Vector3d(camX, camY, camZ);
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
 
-        Vec3 cursorPos = null;
+        Vector3d cursorPos = null;
         RenderedPoint currentCursor = cursor.getCurrent();
         if (currentCursor != null) {
-            WithDim<Vec3> posWithDim = currentCursor.pos();
+            WithDim<Vector3d> posWithDim = currentCursor.pos();
             if (posWithDim != null) {
                 if (posWithDim.dimension() == currDim) {
                     cursorPos = posWithDim.value();
@@ -338,7 +338,7 @@ public class ClientPortalWandPortalCopy {
             Validate.isTrue(orientation != null);
             Validate.isTrue(offsetLen != null);
 
-            Vec3 offset = orientation.rotate(new Vec3(0, offsetLen, 0));
+            Vector3d offset = orientation.rotate(new Vector3d(0, offsetLen, 0));
 
             if (cursorPos != null) {
                 PlacementRequirement req = statusPlacingPortal.placementRequirement;

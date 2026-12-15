@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.thread.BlockableEventLoop;
-import net.minecraft.world.level.World;
+import net.minecraft.core.world.World;
 import qouteall.imm_ptl.core.ClientWorldLoader;
 import qouteall.imm_ptl.core.mixin.client.sync.MixinMinecraft_RedirectedPacket;
 import qouteall.q_misc_util.dimension.DimensionIntId;
@@ -20,7 +20,7 @@ import qouteall.q_misc_util.my_util.LimitedLogger;
 @Environment(EnvType.CLIENT)
 public class PacketRedirectionClient {
 
-    public static final Minecraft client = Minecraft.getInstance();
+    public static final Minecraft client = Minecraft.getMinecraft();
     private static final LimitedLogger limitedLogger = new LimitedLogger(100);
 
     /**
@@ -47,7 +47,7 @@ public class PacketRedirectionClient {
         Packet<ClientGamePacketListener> packet,
         ClientGamePacketListener handler
     ) {
-        Minecraft minecraft = Minecraft.getInstance();
+        Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft.isSameThread()) {
             ResourceKey<World> dimension = DimensionIntId.getClientMap()
                 .fromIntegerId(dimensionIntId);
@@ -95,7 +95,7 @@ public class PacketRedirectionClient {
         clientTaskRedirection.set(dimension);
 
         try {
-            if (Minecraft.getInstance().isSameThread()) {
+            if (Minecraft.getMinecraft().isSameThread()) {
                 // typically for the invocation inside bundle packet handling
                 ClientWorldLoader.withSwitchedWorldFailSoft(
                     dimension,

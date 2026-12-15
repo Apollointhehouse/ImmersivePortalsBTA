@@ -1,15 +1,15 @@
 package qouteall.imm_ptl.core.mixin.common;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.World;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.core.world.BlockGetter;
+import net.minecraft.core.world.ClipContext;
+import net.minecraft.core.world.World;
+import net.minecraft.core.world.block.state.BlockState;
+import net.minecraft.core.util.phys.AABB;
+import org.joml.Vector3d;
+import net.minecraft.core.util.phys.shapes.CollisionContext;
+import net.minecraft.core.util.phys.shapes.Shapes;
+import net.minecraft.core.util.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -28,12 +28,12 @@ public abstract class MixinClipContext implements IERayTraceContext {
     @Shadow
     @Final
     @Mutable
-    private Vec3 from;
+    private Vector3d from;
 
     @Shadow
     @Final
     @Mutable
-    private Vec3 to;
+    private Vector3d to;
 
     @Shadow
     @Final
@@ -44,13 +44,13 @@ public abstract class MixinClipContext implements IERayTraceContext {
     private CollisionContext collisionContext;
 
     @Override
-    public IERayTraceContext ip_setStart(Vec3 newStart) {
+    public IERayTraceContext ip_setStart(Vector3d newStart) {
         from = newStart;
         return this;
     }
 
     @Override
-    public IERayTraceContext ip_setEnd(Vec3 newEnd) {
+    public IERayTraceContext ip_setEnd(Vector3d newEnd) {
         to = newEnd;
         return this;
     }

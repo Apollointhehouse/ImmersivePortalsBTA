@@ -2,10 +2,10 @@ package qouteall.imm_ptl.core.mixin.common.mc_util;
 
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.ClassInstanceMultiMap;
-import net.minecraft.world.level.entity.EntityAccess;
-import net.minecraft.world.level.entity.EntitySection;
-import net.minecraft.world.level.entity.EntityTypeTest;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.core.world.entity.EntityAccess;
+import net.minecraft.core.world.entity.EntitySection;
+import net.minecraft.core.world.entity.EntityTypeTest;
+import net.minecraft.core.util.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,7 +21,7 @@ public class MixinEntitySection<T extends EntityAccess> implements IEEntityTrack
     @Shadow
     @Final
     private ClassInstanceMultiMap<T> storage;
-    
+
     /**
      * {@link EntitySection#getEntities(EntityTypeTest, AABB, AbortableIterationConsumer)}
      */

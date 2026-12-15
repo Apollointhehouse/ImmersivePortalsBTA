@@ -2,10 +2,10 @@ package qouteall.imm_ptl.peripheral.mixin.common.dim_stack;
 
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.util.StaticCache2D;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatusTasks;
-import net.minecraft.world.level.chunk.status.ChunkStep;
-import net.minecraft.world.level.chunk.status.WorldGenContext;
+import net.minecraft.core.world.chunk.ChunkAccess;
+import net.minecraft.core.world.chunk.status.ChunkStatusTasks;
+import net.minecraft.core.world.chunk.status.ChunkStep;
+import net.minecraft.core.world.chunk.status.WorldGenContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

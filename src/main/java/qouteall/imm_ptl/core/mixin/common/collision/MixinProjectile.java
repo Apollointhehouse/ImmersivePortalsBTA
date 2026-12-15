@@ -2,8 +2,8 @@ package qouteall.imm_ptl.core.mixin.common.collision;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.World;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.entity.projectile.Projectile;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;

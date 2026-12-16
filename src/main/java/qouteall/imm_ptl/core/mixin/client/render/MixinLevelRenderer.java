@@ -63,18 +63,14 @@ import qouteall.q_misc_util.Helper;
 
 @SuppressWarnings("JavadocReference")
 @Mixin(value = WorldRenderer.class)
-public abstract class MixinWorldRenderer implements IEWorldRenderer {
-
-    @Shadow
-    private World level;
+public abstract class MixinLevelRenderer implements IEWorldRenderer {
 
     @Shadow
     @Final
     private EntityRendererDispatcher entityRenderDispatcher;
 
     @Shadow
-    @Final
-    private Minecraft minecraft;
+    public Minecraft mc;
 
     @Shadow
     private ViewArea viewArea;
@@ -228,7 +224,7 @@ public abstract class MixinWorldRenderer implements IEWorldRenderer {
     }
 
     @Inject(
-        method = "renderLevel",
+        method = "renderWorld",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/WorldRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
@@ -236,7 +232,7 @@ public abstract class MixinWorldRenderer implements IEWorldRenderer {
         )
     )
     private void onAfterRenderingLayer(
-        DeltaTracker deltaTracker, boolean bl, Camera camera, GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f matrix4f, Matrix4f matrix4f2, CallbackInfo ci
+		float partialTicks, long updateRenderersUntil, CallbackInfo ci
     ) {
         if (PortalRendering.isRendering()) {
             FrontClipping.disableClipping();
@@ -257,22 +253,24 @@ public abstract class MixinWorldRenderer implements IEWorldRenderer {
         Camera camera, Frustum frustum, boolean hasForcedFrustum, boolean spectator,
         CallbackInfo ci
     ) {
+
+
         if (WorldRenderInfo.isRendering()) {
-            if (level.dimension() != RenderStates.originalPlayerDimension) {
+            if (mc.currentWorld.getDimension() != RenderStates.originalPlayerDimension.resolveBtaDimension()) {
                 sectionRenderDispatcher.setCamera(camera.getPosition());
             }
         }
 
         if (ip_allowOverrideTerrainSetup()) {
             if (WorldRenderInfo.isRendering()) {
-                level.getProfiler().push("ip_terrain_setup");
+                mc.currentWorld.getProfiler().push("ip_terrain_setup");
                 VisibleSectionDiscovery.discoverVisibleSections(
-                    level, ((ImmPtlViewArea) viewArea),
+                    mc.currentWorld, ((ImmPtlViewArea) viewArea),
                     camera,
                     new Frustum(frustum).offsetToFullyIncludeCameraCube(8),
                     visibleSections
                 );
-                level.getProfiler().pop();
+                mc.currentWorld.getProfiler().pop();
 
                 ci.cancel();
             }
@@ -298,25 +296,25 @@ public abstract class MixinWorldRenderer implements IEWorldRenderer {
                 if (MyGameRenderer.vanillaTerrainSetupOverride > 0) {
                     MyGameRenderer.vanillaTerrainSetupOverride--;
 
-                    level.getProfiler().push("ip_terrain_setup");
+                    mc.currentWorld.getProfiler().push("ip_terrain_setup");
                     VisibleSectionDiscovery.discoverVisibleSections(
-                        level, ((ImmPtlViewArea) viewArea),
+                        mc.currentWorld, ((ImmPtlViewArea) viewArea),
                         camera,
                         new Frustum(frustum).offsetToFullyIncludeCameraCube(8),
                         visibleSections
                     );
-                    level.getProfiler().pop();
+                    mc.currentWorld.getProfiler().pop();
                 }
                 else if (IPGlobal.alwaysOverrideTerrainSetup) {
                     // debug
-                    level.getProfiler().push("ip_terrain_setup_debug");
+                    mc.currentWorld.getProfiler().push("ip_terrain_setup_debug");
                     VisibleSectionDiscovery.discoverVisibleSections(
-                        level, ((ImmPtlViewArea) viewArea),
+                        mc.currentWorld, ((ImmPtlViewArea) viewArea),
                         camera,
                         new Frustum(frustum).offsetToFullyIncludeCameraCube(8),
                         visibleSections
                     );
-                    level.getProfiler().pop();
+                    mc.currentWorld.getProfiler().pop();
                 }
             }
         }
@@ -340,7 +338,7 @@ public abstract class MixinWorldRenderer implements IEWorldRenderer {
         method = "allChanged",
         at = @At(
             value = "NEW",
-            target = "(Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;Lnet/minecraft/world/level/World;ILnet/minecraft/client/renderer/WorldRenderer;)Lnet/minecraft/client/renderer/ViewArea;"
+            target = "(Lnet/minecraft/client/renderer/chunk/SectionRenderDispatcher;Lnet/minecraft/world/mc.currentWorld/World;ILnet/minecraft/client/renderer/WorldRenderer;)Lnet/minecraft/client/renderer/ViewArea;"
         )
     )
     private ViewArea redirectConstructingBuildChunkStorage(
@@ -658,7 +656,7 @@ public abstract class MixinWorldRenderer implements IEWorldRenderer {
             cloudBuffer.close();
         }
 
-        level = null;
+        mc.currentWorld = null;
     }
 
     @Override

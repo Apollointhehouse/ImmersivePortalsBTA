@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Mob.class)
-public class MixinMob {
+public class MixinLivingEntity {
 
     @Inject(method = "Lnet/minecraft/world/entity/Mob;tick()V", at = @At("RETURN"))
     private void onTickEnded(CallbackInfo ci) {

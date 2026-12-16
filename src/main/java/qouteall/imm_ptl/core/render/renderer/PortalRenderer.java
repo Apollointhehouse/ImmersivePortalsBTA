@@ -305,8 +305,6 @@ public abstract class PortalRenderer {
         return portal.hasScaling() && portal.isFuseView();
     }
 
-    public void onBeginIrisTranslucentRendering(Matrix4f modelView) {}
-
     private static boolean fabulousWarned = false;
 
     public static void switchToCorrectRenderer() {

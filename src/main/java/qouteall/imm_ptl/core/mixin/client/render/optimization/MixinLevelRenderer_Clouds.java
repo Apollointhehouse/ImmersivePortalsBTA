@@ -22,7 +22,7 @@ import qouteall.imm_ptl.core.render.context_management.RenderStates;
 // Optimize cloud rendering by storing the context and
 // avoiding rebuild the cloud mesh every time
 @Mixin(WorldRenderer.class)
-public abstract class MixinWorldRenderer_Clouds {
+public abstract class MixinLevelRenderer_Clouds {
 
     @Shadow
     private int prevCloudX;

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import qouteall.imm_ptl.core.render.ForceMainThreadRebuild;
 
 @Mixin(WorldRenderer.class)
-public class MixinWorldRenderer_ForceMainThreadRebuild {
+public class MixinLevelRenderer_ForceMainThreadRebuild {
     @ModifyVariable(
         method = "compileSections",
         at = @At(
